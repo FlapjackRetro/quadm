@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "about": "QuadM's shared-majors equivalence table (docs/ARCHITECTURE.md 'Shared-majors rules', DECISIONS.md #41). Each group is one item: a single copy is placed, and finding it gives every member to its own game. The first member present in the seed is the copy placed; the rest leave the pool, and their checks hold nothing or extra ammo (the seed's freed_checks). Energy Tanks and ammo are per game.",
+  "groups": {
+    "Morph Ball":    {"m1": "Morph Ball",   "m3": "Morph Ball",     "m4": "Morph Ball"},
+    "Bombs":         {"m1": "Bomb",         "m2": "Bombs",          "m3": "Bomb",           "m4": "Bomb Data"},
+    "Charge Beam":   {"m1": "Charge Beam",  "m2": "Charge Beam",    "m3": "Charge Beam",    "m4": "Charge Beam"},
+    "Ice Beam":      {"m1": "Ice Beam",     "m2": "Ice Beam",       "m3": "Ice Beam",       "m4": "Ice Beam"},
+    "Wave Beam":     {"m1": "Wave Beam",    "m2": "Wave Beam",      "m3": "Wave Beam",      "m4": "Wave Beam"},
+    "Plasma Beam":   {"m1": "Plasma Beam",  "m2": "Plasma Beam",    "m3": "Plasma Beam",    "m4": "Plasma Beam"},
+    "Spazer":        {"m2": "Spazer",       "m3": "Spazer",         "m4": "Wide Beam"},
+    "Varia Suit":    {"m1": "Varia Suit",   "m2": "Varia Suit",     "m3": "Varia Suit",     "m4": "Varia Suit"},
+    "Gravity Suit":  {"m1": "Gravity Suit", "m2": "Gravity Suit",   "m3": "Gravity Suit",   "m4": "Gravity Suit"},
+    "Hi-Jump":       {"m1": "Hi-Jump",      "m2": "Hi Jump",        "m3": "Hi-Jump Boots",  "m4": "Hi-Jump"},
+    "Space Jump":    {"m1": "Space Jump",   "m2": "Space Jump",     "m3": "Space Jump",     "m4": "Space Jump"},
+    "Speed Booster": {"m1": "Speed Booster","m2": "Speed Booster",  "m3": "Speed Booster",  "m4": "Speed Booster"},
+    "Screw Attack":  {"m1": "Screw Attack", "m2": "Screw Attack",   "m3": "Screw Attack",   "m4": "Screw Attack"},
+    "Spring Ball":   {"m2": "Spring Ball",  "m3": "Spring Ball"}
+  },
+  "ammo": {
+    "m1": {"Missile Tank": 51, "Super Missile Tank": 15, "Power Bomb Tank": 9},
+    "m2": {"Missile": 42, "Super Missile": 9, "Power Bomb": 9},
+    "m3": {"Missile": 3, "Super Missile": 2, "Power Bomb": 1},
+    "m4": {"Missile Tank": 48, "Power Bomb Tank": 31}
+  }
+}

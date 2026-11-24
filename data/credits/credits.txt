@@ -1,0 +1,267 @@
+# QuadM credits (docs/TODO.md, "Credits roll"). Drafted 2026-11-20 from contributors-raw.tsv:
+# GitHub usernames (commit names merged into them), bots and machine names dropped, alphabetical.
+# '# ' comment, '= ' section, '- ' source, '~ ' role within a source (kept as the source credits it);
+# other lines are names. TODO marks gaps to fill by hand.
+
+= METROID: ZERO MISSION
+- Zero Mission apworld
+gerbiljames
+ladybunne
+lilDavid
+NoiseCrush
+Paperkoopa
+Scrungip
+
+- Zero Mission PopTracker pack
+ladybunne
+lilDavid
+
+- Zero Mission disassembly
+0xb01u
+biosp4rk
+BloodLantern
+buffet
+CharlesVanEeckhout
+elkowar
+H-A-M-G-E-R
+hatal175
+Kekun
+kiliwily
+lilDavid
+Niclas
+raygunpewpewpew
+Ryan-Myers
+testyourmine
+YohannDR
+
+= AM2R
+- AM2R apworld
+AbyssalCreature
+ANXvariable
+DodoBirby
+Ehseezed
+rm-steele
+Scrungip
+
+# AM2R Community Updates: from its own credits (userdata/am2r/readme.txt)
+- AM2R Community Updates
+~ Source Code Reconstruction
+YellowAfterlife
+~ Development
+Gatordile
+Alex 'Wanderer' Mack
+Lojemiru
+~ Programming
+Metroid3D
+Scooterboot
+Craig Kostelecky
+milesthenerd
+~ Art Lead
+Dannon 'Shmegleskimo' Yates
+~ Art
+ShirtyScarab
+Cooper Garvin
+Chris 'Messianic' Oliveira
+ChloePlz
+~ Localization
+Imsu
+Diegomg
+m3Zz
+LPCaiser
+Miepee
+unknown
+fedprod
+ReNext
+LetsPlayNintendoITA
+SadNES cITy e Vecna
+Atver
+Gponys
+DarkEspeon
+Vectrex28
+R3VOWOOD
+Ritinha
+LiveLM
+pMega0n
+peachflavored
+Katherine_S2003
+PanHooHa
+realgard
+Mister Bond
+joe_urahara
+RippeR1692
+LudvigNG
+Andréas
+~ Special Thanks
+Banjo
+Grom PE
+King Bore
+Jean-Samuel Pelletier
+Reaku The Crate
+Scooterboot
+Sylandro
+TheKhaosDemon
+Unknown
+Iwantdevil
+PixHammer
+CaptGlitch
+Nokbient
+EODTex
+Electrix
+gponys
+Japanese Community
+# Patch data: AM2R-Autopatcher-Windows' GitHub contributors
+~ Patch data
+leomontenegro6
+Lojemiru
+Miepee
+
+- AM2R Multisquared
+rm-steele
+
+- AM2R PopTracker pack
+AbyssalCreature
+ANXvariable
+Ehseezed
+
+# Original AM2R: AM2R 1.1's own credits
+- Original AM2R
+~ Producer
+Milton 'DoctorM64' Guasti
+~ Graphic Design
+Ramiro Negri
+Steve 'Sabre230' Rothlisberger
+Jack Witty
+Kirill '1Eni1' Fevralev
+Jasper
+MichaelGabrielR
+~ Promo Art
+Azima 'Zim' Khan
+~ Writing Assistant
+James 'Ridley' Hobbs
+Paulo 'Latinlingo' Villalobos
+~ Platform Engine Code
+Martin Piecyk
+~ Music Composition
+Milton 'DoctorM64' Guasti
+Darren Kerwin
+Torbjørn 'Falcool' Brandrud
+~ Debug
+Hemse
+Dragondarch
+Esteban 'DruidVorse' Criado
+Verneri 'Naatiska' Viljanen
+~ Playtest
+Jennifer Potter
+Mario Crestanello
+Live4Truths
+Torbjørn 'Falcool' Brandrud
+Lise Trehjørningen
+Nommiin
+Gabriel Kaplan
+Nicolas 'Skol' Del Negro
+Darren Kerwin
+Robert Sephazon
+~ Community Management
+Dragonheart91
+Ammypendent
+Karrde
+~ Special Thanks
+Nommiin
+Nathan 'wickedclown' Hess
+Tyler Rogers
+Kousoru
+Infinity's End
+CapCom
+Isabelle Amponin
+The Metroid Community
+
+= SUPER METROID
+- VARIA Randomizer
+casscauley
+cout
+dagit
+dhmdmdhm
+DorkmasterFlek
+egorse
+flohgh
+H-A-M-G-E-R
+Jon Alberdi
+kupppo
+Ponktus
+randomcodegen
+Roemml
+serprex
+strotlog
+theonlydude
+z26egors
+Zannick
+
+- Super Metroid PopTracker pack
+Cyb3RGER
+
+- Super Metroid disassembly & port
+blakesmith
+CowSoftware
+H-A-M-G-E-R
+idlechild
+InsaneFirebat
+KiritoDv
+oMrRexD
+PJBoy
+snesrev
+strager
+yuriks
+
+= METROID FUSION
+- Fusion apworld
+Alexander Pas
+JaggerTSG
+lilDavid
+Miepee
+npcpotpie
+palmtree5
+Rosalie-A
+snowflav-goob
+StalledStorm
+UltiNaruto
+
+- MARS patcher
+AntyMew
+biosp4rk
+cluekitty
+duncathan
+henriquegemignani
+JeffGainsNGames
+Miepee
+StalledStorm
+Wollom-code
+zarakava
+
+- Fusion PopTracker pack
+AkagiCritMagnet
+lilDavid
+RunInAWeek
+
+- Fusion disassembly
+0xb01u
+biosp4rk
+CharlesAverill
+cluekitty
+eilene-ftf
+H-A-M-G-E-R
+JeffGainsNGames
+SpineSh4rk
+YohannDR
+
+= CREATIVE ACKNOWLEDGEMENTS
+Archipelago
+SMZ3
+Quad Rando
+Super Metroid Map Rando
+
+= SPECIAL THANKS
+Anyone who has worked on a Metroid game, for contributing to the franchise
+
+The Metroid fan community, for evolving the fun ways to play Metroid
+
+My spouse, for putting up with this ridiculous obsession

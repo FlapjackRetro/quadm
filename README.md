@@ -1,0 +1,43 @@
+# QuadM Randomizer
+
+QuadM combines four Metroid games into one randomizer:
+
+- Super Metroid (SNES)
+- Metroid: Zero Mission (GBA)
+- Metroid Fusion (GBA)
+- AM2R 1.1 (PC)
+
+It will offer an offline randomizer and an Archipelago mode, built from one shared logic source.
+
+## Legal model
+
+QuadM ships code, patches and logic only. Users supply their own copies of all four games:
+three US ROMs plus the official AM2R 1.1 release zip. Each file is verified by hash on first run,
+and assets are extracted locally. No game data, graphics or map images are ever committed or distributed.
+
+See [docs/SOURCES.md](docs/SOURCES.md) for required hashes.
+
+## Distribution
+
+QuadM's AM2R support patches Multisquared on the player's machine; Multisquared itself is never
+included. Its license covers QuadM as an AM2R-related project (the original author's public reply,
+docs/DECISIONS.md #34), so the release hold of #12 is lifted. QuadM ships no game files: ROMs, AM2R
+and every sprite or patch derived from them come from the player.
+
+## Status
+
+Milestone-1 groundwork: the hub verifies a ROM and plays it through a libretro core.
+See [docs/BUILD.md](docs/BUILD.md).
+
+## Docs
+
+- [docs/SETUP.md](docs/SETUP.md): playing QuadM from the Windows release (installing, controls, New Game, AM2R, Archipelago)
+- [docs/SOURCES.md](docs/SOURCES.md): the eight community logic sources, versions, licenses and required originals
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): planned design and how each source's logic will be extracted
+- [docs/DECISIONS.md](docs/DECISIONS.md): settled decisions
+- [docs/BUILD.md](docs/BUILD.md): building and running
+- [docs/TODO.md](docs/TODO.md): next steps
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).

@@ -1,0 +1,47 @@
+QuadM: expose work RAM and cartridge RAM through the libretro memory interface.
+Accessors are added to sfc/interface/interface.cpp, which sees the emulator internals.
+
+--- a/bsnes/sfc/interface/interface.cpp	2026-11-15 09:14:50.775397562 -0600
++++ b/bsnes/sfc/interface/interface.cpp	2026-11-15 09:14:50.821986634 -0600
+@@ -341,4 +341,10 @@
+   system.runAhead = runAhead;
+ }
+ 
++// QuadM: raw memory access for the libretro target, which only sees the Interface API.
++auto quadmWorkRAM() -> void* { return cpu.wram; }
++auto quadmWorkRAMSize() -> unsigned { return sizeof(cpu.wram); }
++auto quadmCartRAM() -> void* { return cartridge.ram.data(); }
++auto quadmCartRAMSize() -> unsigned { return cartridge.ram.size(); }
++
+ }
+--- a/bsnes/target-libretro/libretro.cpp	2026-11-15 09:14:50.777560921 -0600
++++ b/bsnes/target-libretro/libretro.cpp	2026-11-15 09:14:50.823134376 -0600
+@@ -708,14 +708,26 @@
+ 	return program->superFamicom.region == "NTSC" ? RETRO_REGION_NTSC : RETRO_REGION_PAL;
+ }
+ 
+-// Currently, there is no safe/sensible way to use the memory interface without severe hackery.
+-// Rely on higan to load and save SRAM until there is really compelling reason not to.
++// QuadM: expose work RAM and cartridge RAM for reading game state. bsnes still loads and saves
++// SRAM itself (save.ram); hosts must treat RETRO_MEMORY_SAVE_RAM as read-mostly.
++// Accessors live in sfc/interface/interface.cpp, which can see the emulator's internals.
++namespace SuperFamicom {
++	auto quadmWorkRAM() -> void*;
++	auto quadmWorkRAMSize() -> unsigned;
++	auto quadmCartRAM() -> void*;
++	auto quadmCartRAMSize() -> unsigned;
++}
++
+ RETRO_API void *retro_get_memory_data(unsigned id)
+ {
++	if (id == RETRO_MEMORY_SYSTEM_RAM) return SuperFamicom::quadmWorkRAM();
++	if (id == RETRO_MEMORY_SAVE_RAM) return SuperFamicom::quadmCartRAM();
+ 	return nullptr;
+ }
+ 
+ RETRO_API size_t retro_get_memory_size(unsigned id)
+ {
++	if (id == RETRO_MEMORY_SYSTEM_RAM) return SuperFamicom::quadmWorkRAMSize();
++	if (id == RETRO_MEMORY_SAVE_RAM) return SuperFamicom::quadmCartRAMSize();
+ 	return 0;
+ }

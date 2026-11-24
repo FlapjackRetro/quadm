@@ -1,0 +1,277 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The hub menu's hint (hint.h, DECISIONS.md #56): the next item worth fetching, taken from
+// the seed's spheres in order and judged against what each game has received so far.
+#include "hint.h"
+
+#include "logic.h"
+#include "seed.h"
+
+#include <cctype>
+
+namespace quadm::hint {
+
+namespace {
+
+// Super Metroid's areas: VARIA's GraphArea, kept in each location region's "hint".
+std::string sm_area(const std::string &graph_area) {
+    static const std::map<std::string, std::string> names = {
+        {"Crateria", "Crateria"},         {"GreenPinkBrinstar", "Green/Pink Brinstar"},
+        {"RedBrinstar", "Red Brinstar"},  {"Kraid", "Kraid's Lair"},
+        {"WreckedShip", "Wrecked Ship"},  {"Norfair", "Norfair"},
+        {"Crocomire", "Crocomire's area"}, {"LowerNorfair", "Lower Norfair"},
+        {"WestMaridia", "West Maridia"},  {"EastMaridia", "East Maridia"},
+        {"Tourian", "Tourian"}};
+    auto it = names.find(graph_area);
+    return it != names.end() ? it->second : graph_area;
+}
+
+}  // namespace
+
+// (hint.h) The area a location is in, as the soft hint names it: from the location's name
+// (Zero Mission, AM2R, Fusion) or its region's VARIA area (Super Metroid).
+std::string area_of(const std::string &tag, const std::string &location, const Json &game_logic) {
+    const Json &loc = game_logic["locations"][location];
+    if (tag == "m1") {   // "Brinstar Morph Ball", "Chozodia Lower Tunnel", ...
+        const std::string first = location.substr(0, location.find(' '));
+        if (first == "Chozo" || first == "Mecha") return "Chozodia";
+        if (first == "Mother") return "Tourian";
+        return first;
+    }
+    if (tag == "m2") {   // "Golden Temple: Spider Ball"; a few have no area prefix
+        const size_t c = location.find(':');
+        if (c != std::string::npos) return location.substr(0, c);
+        return loc["region"].is_string() ? loc["region"].as_string() : location;
+    }
+    if (tag == "m3") {
+        const Json &region = game_logic["regions"][loc["region"].as_string()];
+        if (region["hint"].is_string()) return sm_area(region["hint"].as_string());
+        return location;
+    }
+    if (tag == "m4") {   // "Sector 2 (TRO) -- Data Courtyard"
+        const size_t c = location.find(" -- ");
+        return c != std::string::npos ? location.substr(0, c) : location;
+    }
+    return location;
+}
+
+// (hint.h) Kind and area only: "Something important in Fusion: Sector 3 (PYR)."
+std::string Hint::soft() const {
+    if (state == Done) return "You have everything you need: every goal is in reach.";
+    if (state == Waiting) return "Your next item is in another player's world.";
+    if (state != Next) return "No hint for this slot.";
+    return std::string(major ? "Something important" : "An expansion you need") + " in " +
+           delivery::game_title(at) + ": " + area + ".";
+}
+
+std::string Hint::where() const {
+    // the area, unless the location's name already says it ("Golden Temple: Spider Ball",
+    // "Missile (Wrecked Ship middle)")
+    auto lower = [](std::string t) {
+        for (char &c : t) c = char(std::tolower(static_cast<unsigned char>(c)));
+        return t;
+    };
+    const bool named = lower(location).find(lower(area)) != std::string::npos;
+    return std::string(delivery::game_title(at)) + ", " + (named ? location : area + ": " + location);
+}
+
+// (hint.h) The item and its exact location.
+std::string Hint::full() const {
+    if (state != Next) return soft();
+    return labeled_item_name(owner, item) + " at " + where() + ".";
+}
+
+// (hint.h) Per randomized game: its logic (the preset it was filled with), its progression
+// items and majors. Then the seed's spheres as entries, keeping only items some game
+// needs, each marked major, Metroid or expansion.
+bool Hints::load(const std::string &logic_dir, const Json &seed, std::string &error) {
+    spheres_.clear();
+    areas_.clear();
+    games_.clear();
+    std::map<std::string, std::set<std::string>> prog, major;
+    std::map<std::string, Json> docs;
+    for (const auto &[tag, g] : seed["games"].members()) {
+        if (!g["randomized"].as_bool()) continue;
+        Json &doc = docs[tag];
+        // the logic the game was filled with (DECISIONS.md #48: a preset's own file)
+        const Json &file = g["logic"]["file"];
+        const std::string name = file.is_string() && !file.as_string().empty() ? file.as_string() : tag + ".json";
+        if (!read_json_file(logic_dir + "/" + name, doc, error)) return false;
+        auto loaded = std::make_unique<Game>();
+        logic::Game &game = loaded->logic;
+        if (!logic::load_game(doc, game, error)) return false;
+        if (game.uses_natives()) {
+            if (!loaded->bosses.load(game.native, game, error)) return false;
+            loaded->native = loaded->bosses.native_fn();
+        }
+        // the goal-only collectibles (#56): AM2R's 46 Metroids open its last area, Fusion's
+        // Infant Metroids its ending
+        if (tag == "m2") loaded->metroids = {"Metroid"};
+        if (tag == "m4") loaded->metroids = {"Infant Metroid"};
+        const auto flags = logic::progression_items(game);
+        for (size_t i = 0; i < flags.size(); ++i)
+            if (flags[i]) prog[tag].insert(game.items[i]);
+        // major: one of a kind in its game (Morph Ball is "early", outside the pool)
+        // (Super Metroid's random filler adds more Missiles, Supers and Power Bombs: not majors)
+        std::set<int> filler;
+        for (const auto &[item, weight] : game.random_fill_weights) filler.insert(item);
+        for (const auto &[item, count] : game.pool)
+            if (count == 1 && !filler.count(item)) major[tag].insert(game.items[item]);
+        for (int item : game.early) major[tag].insert(game.items[item]);
+        games_[tag] = std::move(loaded);
+    }
+    for (const Json &sphere : seed["spheres"].items()) {
+        std::vector<Entry> entries;
+        for (const Json &ref : sphere.items()) {
+            const std::string r = ref.as_string();
+            const size_t c = r.find(':');
+            if (c == std::string::npos) continue;
+            Entry e{r.substr(0, c), r.substr(c + 1), "", "", false};
+            const Json &p = seed["games"][e.at]["placements"][e.location];
+            if (!p.is_object()) continue;
+            e.owner = p["game"].as_string();
+            e.item = p["item"].as_string();
+            e.shared = p["shared"].is_string();
+            bool needed = prog[e.owner].count(e.item) > 0;
+            if (e.shared)   // a shared major is needed if any of its games needs it (#41)
+                for (const auto &[tag, item] : seed["shared_majors"][p["shared"].as_string()].members())
+                    needed = needed || prog[tag].count(item.as_string()) > 0;
+            if (!needed) continue;
+            e.major = e.shared || major[e.owner].count(e.item) > 0;
+            const auto og = games_.find(e.owner);
+            e.kind = e.major ? Major
+                     : og != games_.end() && og->second->metroids.count(e.item) ? Metroid
+                                                                                 : Expansion;
+            const auto ag = games_.find(e.at);
+            if (ag != games_.end()) {
+                const auto li = ag->second->logic.location_ids.find(e.location);
+                if (li != ag->second->logic.location_ids.end()) e.loc = li->second;
+            }
+            if (!areas_[e.at].count(e.location)) areas_[e.at][e.location] = area_of(e.at, e.location, docs[e.at]);
+            entries.push_back(std::move(e));
+        }
+        spheres_.push_back(std::move(entries));
+    }
+    return true;
+}
+
+// (hint.h) The earliest reachable unchecked entry of the best tier: 1 a major, 2 the first
+// copy of an expansion the game doesn't own yet, 3 a Metroid once only Metroids stand
+// between a game and its goal, 4 a further copy. Items count only while they still help
+// (more of them reaches a new location or the goal). Nothing reachable: the earliest
+// unreachable one; nothing at all: Done.
+Hint Hints::next(const Json &seed, const delivery::Ledger &ledger) const {
+    // Per game: what it has received, what that reaches, whether its goal is in reach, and whether
+    // its Metroids are all that stands between it and its goal (late game, #56).
+    struct State {
+        logic::Inventory inv;
+        logic::Reach reach;
+        size_t reached = 0;
+        bool goal = false, late = false;
+        std::map<std::string, bool> helps;   // item -> more of it opens a location or the goal
+    };
+    std::map<std::string, State> st;
+    auto count_locs = [](const logic::Reach &r) {
+        size_t n = 0;
+        for (char c : r.loc) n += c != 0;
+        return n;
+    };
+    for (const auto &[tag, g] : games_) {
+        const logic::Game &lg = g->logic;
+        const logic::NativeFn *native = g->native ? &g->native : nullptr;
+        State &s = st[tag];
+        s.inv.assign(lg.items.size(), 0);
+        for (const delivery::Owed &o : delivery::owed(seed, ledger, tag)) {
+            const auto it = lg.item_ids.find(o.item);
+            if (it != lg.item_ids.end()) ++s.inv[static_cast<size_t>(it->second)];
+        }
+        logic::SweepResult r = logic::sweep(lg, s.inv, nullptr, native);
+        s.reach = std::move(r.reach);
+        s.reached = count_locs(s.reach);
+        s.goal = lg.goal_item >= 0 && r.inventory[static_cast<size_t>(lg.goal_item)] > 0;
+        logic::Inventory all = s.inv;
+        for (const auto &[item, count] : lg.pool)
+            if (g->metroids.count(lg.items[static_cast<size_t>(item)]))
+                all[static_cast<size_t>(item)] = std::max(all[static_cast<size_t>(item)], count);
+        s.late = lg.goal_item >= 0 && logic::sweep(lg, all, nullptr, native).inventory[static_cast<size_t>(lg.goal_item)] > 0;
+    }
+    // Does more of `item` let game `tag` reach somewhere new, or its goal? (memoised per call)
+    auto helps = [&](const std::string &tag, const std::string &item) {
+        State &s = st[tag];
+        const auto known = s.helps.find(item);
+        if (known != s.helps.end()) return known->second;
+        const Game &g = *games_.at(tag);
+        const auto it = g.logic.item_ids.find(item);
+        bool yes = false;
+        if (it != g.logic.item_ids.end()) {
+            logic::Inventory more = s.inv;
+            more[static_cast<size_t>(it->second)] += 99;
+            const logic::SweepResult r = logic::sweep(g.logic, more, nullptr, g.native ? &g.native : nullptr);
+            yes = count_locs(r.reach) > s.reached ||
+                  (!s.goal && g.logic.goal_item >= 0 && r.inventory[static_cast<size_t>(g.logic.goal_item)] > 0);
+        }
+        return s.helps[item] = yes;
+    };
+    auto useful = [&](const Entry &e) {   // some game still gains from it
+        if (!games_.count(e.owner)) return true;
+        if (e.shared)   // a shared major: any game of its group
+            for (const auto &[tag, item] : seed["shared_majors"][seed["games"][e.at]["placements"][e.location]["shared"].as_string()].members())
+                if (games_.count(tag) && helps(tag, item.as_string())) return true;
+        return helps(e.owner, e.item);
+    };
+    auto owned = [&](const std::string &tag, const std::string &item) {
+        const auto g = games_.find(tag);
+        if (g == games_.end()) return 0;
+        const auto it = g->second->logic.item_ids.find(item);
+        return it == g->second->logic.item_ids.end() ? 0 : st[tag].inv[static_cast<size_t>(it->second)];
+    };
+    auto reachable = [&](const Entry &e) {
+        const auto s = st.find(e.at);
+        return e.loc < 0 || s == st.end() || s->second.reach.loc[static_cast<size_t>(e.loc)];
+    };
+    // 0: not hinted (a Metroid before late game, or nothing gained from it)
+    auto tier_of = [&](const Entry &e) {
+        if (e.kind == Metroid) return st[e.owner].late && !st[e.owner].goal ? 3 : 0;
+        if (!useful(e)) return 0;
+        if (e.kind == Major) return 1;
+        return owned(e.owner, e.item) == 0 ? 2 : 4;
+    };
+
+    Hint h;
+    h.state = Hint::Done;
+    const Entry *pick = nullptr, *first_open = nullptr;
+    int pick_tier = 5, pick_sphere = 0, first_sphere = 0;
+    for (size_t s = 0; s < spheres_.size(); ++s)
+        for (const Entry &e : spheres_[s]) {
+            // checked, or an item for a game that is already finished
+            if (ledger.has(e.at, e.location) || (ledger.finished(e.owner) && !e.shared)) continue;
+            if (!reachable(e)) {
+                if (!first_open && tier_of(e) > 0) first_open = &e, first_sphere = int(s);
+                continue;
+            }
+            if (pick_tier == 1) continue;   // nothing beats an earlier major
+            const int t = tier_of(e);
+            if (t > 0 && t < pick_tier) pick = &e, pick_tier = t, pick_sphere = int(s);
+        }
+    if (!pick && ledger.archipelago()) {
+        // Nothing reachable helps. Offline that means the logic and play disagree (below); in a
+        // multiworld it is usually another world's item still to come: say so, unless every
+        // goal is in reach (or done) already.
+        for (const auto &[tag, s] : st)
+            if (!s.goal && !ledger.finished(tag)) h.state = Hint::Waiting;
+        return h;
+    }
+    if (!pick && first_open) pick = first_open, pick_sphere = first_sphere, pick_tier = 4;   // logic and play disagree
+    if (!pick) return h;
+    h.state = Hint::Next;
+    h.sphere = pick_sphere + 1;
+    h.tier = pick_tier;
+    h.at = pick->at;
+    h.location = pick->location;
+    h.area = areas_.at(pick->at).at(pick->location);
+    h.owner = pick->owner;
+    h.item = pick->item;
+    h.major = pick->major;
+    return h;
+}
+
+}  // namespace quadm::hint

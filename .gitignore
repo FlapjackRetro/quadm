@@ -1,0 +1,39 @@
+# User-supplied game files — never commit
+*.smc
+*.sfc
+*.gba
+*.zip
+*.iso
+data.win
+game.unx
+AM2R*/
+# ...but QuadM's own AM2R patch script is ours (AM2R*/ matches am2r/ where git ignores case)
+!patches/am2r/
+!data/am2r/
+
+# Local-only reference material (sprite sheets etc.) and third-party packages
+reference/
+*.apworld
+vendor/
+
+# Fetched dependencies, built cores, user data, build output
+deps/
+cores/
+userdata/
+extracted/
+build/
+build-*/
+dist/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

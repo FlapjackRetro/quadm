@@ -1,0 +1,4236 @@
+{
+ "format": 1,
+ "game": "m2",
+ "title": "AM2R",
+ "source": {
+  "apworld": "am2r",
+  "world_version": "1.4.6",
+  "options": {
+   "LocationSettings": "add_metroids_no_A6",
+   "MetroidsRequired": 46,
+   "MetroidsInPool": 46,
+   "MissileWeight": 44,
+   "SuperMissileWeight": 10,
+   "PowerBombWeight": 10,
+   "EnergyTankWeight": 10,
+   "TrapFillPercentage": 0
+  },
+  "quadm_additions": [
+   "Main Caves -> Deep Caves needs 46 Metroids (the game's Omega Nest gate)",
+   "The Last Metroid is in Captivity needs 46 Metroids",
+   "medium: The Tower: After Tester also needs {\"and\": [{\"count\": 3, \"item\": \"Power Bomb\"}, {\"count\": 3, \"item\": \"Energy Tank\"}, {\"item\": \"Super Missile\"}]}",
+   "medium: The Tower: Variable \"GUH\" also needs {\"or\": [{\"item\": \"Space Jump\"}, {\"item\": \"Spider Ball\"}]}",
+   "medium: The Tower: Slagathor, the Ruler also needs {\"and\": [{\"or\": [{\"item\": \"Spider Ball\"}, {\"item\": \"Space Jump\"}]}, {\"item\": \"Super Missile\"}]}",
+   "medium: The Tower: Xander also needs {\"and\": [{\"item\": \"Space Jump\"}, {\"item\": \"Super Missile\"}]}",
+   "medium: The Tower: Anakin also needs {\"item\": \"Super Missile\"}",
+   "medium: The Tower: Mr.Sandman also needs {\"and\": [{\"or\": [{\"item\": \"Space Jump\"}, {\"and\": [{\"item\": \"Hi Jump\"}, {\"item\": \"Speed Booster\"}]}]}, {\"item\": \"Super Missile\"}]}",
+   "medium: The Tower: Plasma Beam also needs {\"and\": [{\"count\": 3, \"item\": \"Power Bomb\"}, {\"count\": 3, \"item\": \"Energy Tank\"}, {\"item\": \"Super Missile\"}]}",
+   "medium: The Tower: Patricia needs {\"and\": [{\"or\": [{\"item\": \"Space Jump\"}, {\"item\": \"Spider Ball\"}]}, {\"item\": \"Super Missile\"}]} (replaced)",
+   "medium: The Tower: Dark Maze needs {\"and\": [{\"or\": [{\"item\": \"Bombs\"}, {\"count\": 4, \"item\": \"Power Bomb\"}]}, {\"or\": [{\"item\": \"Spider Ball\"}, {\"item\": \"Space Jump\"}]}]} (replaced)",
+   "medium: The Tower: After Dark Maze needs {\"and\": [{\"or\": [{\"item\": \"Bombs\"}, {\"count\": 4, \"item\": \"Power Bomb\"}]}, {\"or\": [{\"item\": \"Spider Ball\"}, {\"item\": \"Space Jump\"}]}]} (replaced)",
+   "medium: The Tower: In the Ceiling needs {\"or\": [{\"and\": [{\"count\": 2, \"item\": \"Power Bomb\"}, {\"or\": [{\"item\": \"Space Jump\"}, {\"item\": \"Spider Ball\"}]}]}, {\"and\": [{\"item\": \"Spider Ball\"}, {\"item\": \"Bombs\"}]}]} (replaced)"
+  ]
+ },
+ "start": {
+  "region": "Menu",
+  "inventory": []
+ },
+ "goal": {
+  "item": "The Galaxy is at Peace"
+ },
+ "items": {
+  "pool": {
+   "Super Missile": 9,
+   "Power Bomb": 9,
+   "Energy Tank": 9,
+   "Bombs": 1,
+   "Spider Ball": 1,
+   "Hi Jump": 1,
+   "Spring Ball": 1,
+   "Space Jump": 1,
+   "Speed Booster": 1,
+   "Screw Attack": 1,
+   "Varia Suit": 1,
+   "Gravity Suit": 1,
+   "Charge Beam": 1,
+   "Wave Beam": 1,
+   "Spazer": 1,
+   "Plasma Beam": 1,
+   "Ice Beam": 1,
+   "Metroid": 46,
+   "Missile": 42
+  },
+  "early": [],
+  "game_ids": {
+   "Bombs": 0,
+   "Spider Ball": 2,
+   "Spring Ball": 3,
+   "Hi Jump": 4,
+   "Varia Suit": 5,
+   "Space Jump": 6,
+   "Speed Booster": 7,
+   "Screw Attack": 8,
+   "Gravity Suit": 9,
+   "Charge Beam": 10,
+   "Ice Beam": 11,
+   "Wave Beam": 12,
+   "Spazer": 13,
+   "Plasma Beam": 14,
+   "Missile": 15,
+   "Super Missile": 16,
+   "Energy Tank": 17,
+   "Power Bomb": 18,
+   "Metroid": 19,
+   "Flood Trap": 21,
+   "Big Toss Trap": 22,
+   "Short Beam": 23,
+   "EMP Trap": 24,
+   "OHKO Trap": 25,
+   "Touhou Trap": 26,
+   "Wrong Warp": 27,
+   "Ice Trap": 28
+  }
+ },
+ "regions": {
+  "Menu": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Menu -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    }
+   ]
+  },
+  "Main Caves": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Main Caves -> Guardian",
+     "to": "Guardian",
+     "rule": true
+    },
+    {
+     "name": "Main Caves -> First Alpha",
+     "to": "First Alpha",
+     "rule": true
+    },
+    {
+     "name": "Main Caves -> Hydro Station",
+     "to": "Hydro Station",
+     "rule": true
+    },
+    {
+     "name": "Main Caves -> Mines",
+     "to": "Mines",
+     "rule": {
+      "item": "Super Missile"
+     }
+    },
+    {
+     "name": "Main Caves -> Industrial Complex Nest",
+     "to": "Industrial Complex Nest",
+     "rule": true
+    },
+    {
+     "name": "Main Caves -> The Tower",
+     "to": "The Tower",
+     "rule": true
+    },
+    {
+     "name": "Main Caves -> Underwater Distribution Center",
+     "to": "Underwater Distribution Center",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Power Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Main Caves -> Deep Caves",
+     "to": "Deep Caves",
+     "rule": {
+      "and": [
+       {
+        "item": "Metroid",
+        "count": 46
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Power Bomb",
+            "count": 2
+           },
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Space Jump"
+           },
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Super Missile"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Bombs"
+           },
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Power Bomb"
+           },
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Super Missile"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Bombs"
+           },
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Screw Attack"
+           },
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Super Missile"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Main Caves -> GFS Thoth",
+     "to": "GFS Thoth",
+     "rule": true
+    }
+   ]
+  },
+  "First Alpha": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "First Alpha -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    }
+   ]
+  },
+  "Guardian": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Guardian -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    },
+    {
+     "name": "Guardian -> Golden Temple",
+     "to": "Golden Temple",
+     "rule": true
+    },
+    {
+     "name": "Guardian -> Golden Temple Nest",
+     "to": "Golden Temple Nest",
+     "rule": true
+    }
+   ]
+  },
+  "Golden Temple": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Golden Temple -> Guardian",
+     "to": "Guardian",
+     "rule": true
+    },
+    {
+     "name": "Golden Temple -> Fast Travel",
+     "to": "Fast Travel",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    }
+   ]
+  },
+  "Golden Temple Nest": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Golden Temple Nest -> Guardian",
+     "to": "Guardian",
+     "rule": true
+    }
+   ]
+  },
+  "Hydro Station": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Hydro Station -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    },
+    {
+     "name": "Hydro Station -> Hydro Nest",
+     "to": "Hydro Nest",
+     "rule": {
+      "or": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Hydro Station -> The Tower",
+     "to": "The Tower",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Hydro Station -> The Lab",
+     "to": "The Lab",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Power Bomb",
+          "count": 2
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Power Bomb"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Hydro Station -> Arachnus",
+     "to": "Arachnus",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 4
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Hydro Station -> Inner Hydro Station",
+     "to": "Inner Hydro Station",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Inner Hydro Station": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Inner Hydro Station -> Hydro Station",
+     "to": "Hydro Station",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Hydro Nest": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Hydro Nest -> Hydro Station",
+     "to": "Hydro Station",
+     "rule": true
+    }
+   ]
+  },
+  "Arachnus": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Arachnus -> Hydro Station",
+     "to": "Hydro Station",
+     "rule": true
+    }
+   ]
+  },
+  "Mines": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Mines -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    }
+   ]
+  },
+  "Industrial Complex Nest": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Industrial Complex Nest -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    },
+    {
+     "name": "Industrial Complex Nest -> Pre Industrial Complex",
+     "to": "Pre Industrial Complex",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Hi Jump"
+         },
+         {
+          "item": "Speed Booster"
+         }
+        ]
+       },
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Pre Industrial Complex": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Pre Industrial Complex -> Industrial Complex Nest",
+     "to": "Industrial Complex Nest",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Pre Industrial Complex -> Industrial Complex",
+     "to": "Industrial Complex",
+     "rule": true
+    },
+    {
+     "name": "Pre Industrial Complex -> Fast Travel",
+     "to": "Fast Travel",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Pre Industrial Complex -> Torizo Ascended",
+     "to": "Torizo Ascended",
+     "rule": true
+    }
+   ]
+  },
+  "Industrial Complex": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Industrial Complex -> Pre Industrial Complex",
+     "to": "Pre Industrial Complex",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    }
+   ]
+  },
+  "Torizo Ascended": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Torizo Ascended -> Pre Industrial Complex",
+     "to": "Pre Industrial Complex",
+     "rule": true
+    }
+   ]
+  },
+  "The Tower": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "The Tower -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    },
+    {
+     "name": "The Tower -> Hydro Station",
+     "to": "Hydro Station",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "The Tower -> Geothermal",
+     "to": "Geothermal",
+     "rule": {
+      "and": [
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    },
+    {
+     "name": "The Tower -> Fast Travel",
+     "to": "Fast Travel",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "The Tower -> Tester Lower",
+     "to": "Tester Lower",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    },
+    {
+     "name": "The Tower -> Tester Upper",
+     "to": "Tester Upper",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Geothermal": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Geothermal -> The Tower",
+     "to": "The Tower",
+     "rule": {
+      "and": [
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Tester": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Tester -> Tester Lower",
+     "to": "Tester Lower",
+     "rule": true
+    },
+    {
+     "name": "Tester -> Tester Upper",
+     "to": "Tester Upper",
+     "rule": true
+    }
+   ]
+  },
+  "Tester Upper": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Tester Upper -> Tester",
+     "to": "Tester",
+     "rule": true
+    },
+    {
+     "name": "Tester Upper -> The Tower",
+     "to": "The Tower",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Tester Lower": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Tester Lower -> Tester",
+     "to": "Tester",
+     "rule": true
+    },
+    {
+     "name": "Tester Lower -> The Tower",
+     "to": "The Tower",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Underwater Distribution Center": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Underwater Distribution Center -> Main Caves",
+     "to": "Main Caves",
+     "rule": {
+      "item": "Ice Beam"
+     }
+    },
+    {
+     "name": "Underwater Distribution Center -> EMP",
+     "to": "EMP",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Underwater Distribution Center -> Serris",
+     "to": "Serris",
+     "rule": true
+    },
+    {
+     "name": "Underwater Distribution Center -> Fast Travel",
+     "to": "Fast Travel",
+     "rule": {
+      "region": "Fast Travel"
+     }
+    },
+    {
+     "name": "Underwater Distribution Center -> Underwater Distro Connection",
+     "to": "Underwater Distro Connection",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Gravity Suit"
+         },
+         {
+          "item": "Speed Booster"
+         }
+        ]
+       },
+       {
+        "item": "Ice Beam"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Underwater Distro Connection": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Underwater Distro Connection -> Underwater Distribution Center",
+     "to": "Underwater Distribution Center",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Gravity Suit"
+         },
+         {
+          "item": "Speed Booster"
+         }
+        ]
+       },
+       {
+        "item": "Ice Beam"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Underwater Distro Connection -> Pipe Hell R",
+     "to": "Pipe Hell R",
+     "rule": true
+    }
+   ]
+  },
+  "Serris": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Serris -> Underwater Distribution Center",
+     "to": "Underwater Distribution Center",
+     "rule": {
+      "item": "Gravity Suit"
+     }
+    },
+    {
+     "name": "Serris -> Ice Beam",
+     "to": "Ice Beam",
+     "rule": {
+      "item": "Gravity Suit"
+     }
+    }
+   ]
+  },
+  "Ice Beam": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Ice Beam -> Serris",
+     "to": "Serris",
+     "rule": true
+    }
+   ]
+  },
+  "Pipe Hell BL": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Pipe Hell BL -> EMP",
+     "to": "EMP",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    },
+    {
+     "name": "Pipe Hell BL -> Pipe Hell BR",
+     "to": "Pipe Hell BR",
+     "rule": true
+    },
+    {
+     "name": "Pipe Hell BL -> Pipe Hell L",
+     "to": "Pipe Hell L",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    }
+   ]
+  },
+  "Pipe Hell BR": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Pipe Hell BR -> Pipe Hell BL",
+     "to": "Pipe Hell BL",
+     "rule": true
+    },
+    {
+     "name": "Pipe Hell BR -> Pipe Hell L",
+     "to": "Pipe Hell L",
+     "rule": true
+    },
+    {
+     "name": "Pipe Hell BR -> Pipe Hell R",
+     "to": "Pipe Hell R",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    }
+   ]
+  },
+  "Pipe Hell L": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Pipe Hell L -> Pipe Hell BL",
+     "to": "Pipe Hell BL",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Pipe Hell L -> Pipe Hell BR",
+     "to": "Pipe Hell BR",
+     "rule": true
+    },
+    {
+     "name": "Pipe Hell L -> Pipe Hell R",
+     "to": "Pipe Hell R",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Pipe Hell L -> Fast Travel",
+     "to": "Fast Travel",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    }
+   ]
+  },
+  "Pipe Hell R": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Pipe Hell R -> Pipe Hell BR",
+     "to": "Pipe Hell BR",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Pipe Hell R -> Pipe Hell L",
+     "to": "Pipe Hell L",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Pipe Hell R -> Pipe Hell Outside",
+     "to": "Pipe Hell Outside",
+     "rule": {
+      "region": "Pipe Hell Outside"
+     }
+    },
+    {
+     "name": "Pipe Hell R -> Screw Attack",
+     "to": "Screw Attack",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "item": "Screw Attack"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Spider Ball"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Pipe Hell R -> Underwater Distro Connection",
+     "to": "Underwater Distro Connection",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Gravity Suit"
+         },
+         {
+          "item": "Speed Booster"
+         }
+        ]
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Pipe Hell Outside": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Pipe Hell Outside -> Gravity",
+     "to": "Gravity",
+     "rule": true
+    },
+    {
+     "name": "Pipe Hell Outside -> Pipe Hell R",
+     "to": "Pipe Hell R",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Fast Travel": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Fast Travel -> Golden Temple",
+     "to": "Golden Temple",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Fast Travel -> Pre Industrial Complex",
+     "to": "Pre Industrial Complex",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Fast Travel -> The Tower",
+     "to": "The Tower",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Fast Travel -> Pipe Hell L",
+     "to": "Pipe Hell L",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Fast Travel -> Gravity",
+     "to": "Gravity",
+     "rule": {
+      "and": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Fast Travel -> Underwater Distribution Center",
+     "to": "Underwater Distribution Center",
+     "rule": true
+    }
+   ]
+  },
+  "Gravity": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Gravity -> Pipe Hell Outside",
+     "to": "Pipe Hell Outside",
+     "rule": {
+      "and": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "EMP": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "EMP -> Underwater Distribution Center",
+     "to": "Underwater Distribution Center",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     }
+    },
+    {
+     "name": "EMP -> Pipe Hell BL",
+     "to": "Pipe Hell BL",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    }
+   ]
+  },
+  "Screw Attack": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Screw Attack -> Pipe Hell R",
+     "to": "Pipe Hell R",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "item": "Screw Attack"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Hi Jump"
+         },
+         {
+          "item": "Screw Attack"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Spider Ball"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "GFS Thoth": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "GFS Thoth -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    },
+    {
+     "name": "GFS Thoth -> Genesis",
+     "to": "Genesis",
+     "rule": true
+    }
+   ]
+  },
+  "Genesis": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Genesis -> GFS Thoth",
+     "to": "GFS Thoth",
+     "rule": true
+    }
+   ]
+  },
+  "Deep Caves": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Deep Caves -> Main Caves",
+     "to": "Main Caves",
+     "rule": true
+    },
+    {
+     "name": "Deep Caves -> Omega Nest",
+     "to": "Omega Nest",
+     "rule": true
+    }
+   ]
+  },
+  "Omega Nest": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Omega Nest -> Deep Caves",
+     "to": "Deep Caves",
+     "rule": true
+    },
+    {
+     "name": "Omega Nest -> The Lab",
+     "to": "The Lab",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Power Bomb",
+          "count": 2
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Power Bomb"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Super Missile"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "The Lab": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "The Lab -> Hydro Station",
+     "to": "Hydro Station",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "The Lab -> Omega Nest",
+     "to": "Omega Nest",
+     "rule": true
+    },
+    {
+     "name": "The Lab -> Research Station",
+     "to": "Research Station",
+     "rule": true
+    }
+   ]
+  },
+  "Research Station": {
+   "hint": null,
+   "exits": []
+  }
+ },
+ "locations": {
+  "Main Caves: Spider Ball Challenge Upper": {
+   "region": "Main Caves",
+   "id": 108680000,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 53
+  },
+  "Main Caves: Spider Ball Challenge Lower": {
+   "region": "Main Caves",
+   "id": 108680001,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 3
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 52
+  },
+  "Main Caves: Hi-Jump Challenge": {
+   "region": "Main Caves",
+   "id": 108680002,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Hi Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 57
+  },
+  "Main Caves: Spiky Maze": {
+   "region": "Main Caves",
+   "id": 108680003,
+   "rule": true,
+   "game_id": 210
+  },
+  "Main Caves: Shinespark Before The Pit": {
+   "region": "Main Caves",
+   "id": 108680004,
+   "rule": {
+    "item": "Speed Booster"
+   },
+   "game_id": 54
+  },
+  "Main Caves: Shinespark After The Pit": {
+   "region": "Main Caves",
+   "id": 108680005,
+   "rule": {
+    "item": "Speed Booster"
+   },
+   "game_id": 55
+  },
+  "Main Caves: Freddy Fazbear": {
+   "region": "Main Caves",
+   "id": 108680105,
+   "rule": true,
+   "game_id": 315
+  },
+  "The Forgotten Alpha": {
+   "region": "First Alpha",
+   "id": 108680100,
+   "rule": true,
+   "game_id": 310
+  },
+  "Guardian: Up Above": {
+   "region": "Guardian",
+   "id": 108680020,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 111
+  },
+  "Guardian: Behind The Door": {
+   "region": "Guardian",
+   "id": 108680021,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 112
+  },
+  "Golden Temple: Bombs": {
+   "region": "Golden Temple",
+   "id": 108680006,
+   "rule": true,
+   "game_id": 0
+  },
+  "Golden Temple: Below Bombs": {
+   "region": "Golden Temple",
+   "id": 108680007,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 100
+  },
+  "Golden Temple: Hidden Energy Tank": {
+   "region": "Golden Temple",
+   "id": 108680008,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 103
+  },
+  "Golden Temple: Charge Beam": {
+   "region": "Golden Temple",
+   "id": 108680009,
+   "rule": true,
+   "game_id": 10
+  },
+  "Golden Temple: Armory Left": {
+   "region": "Golden Temple",
+   "id": 108680010,
+   "rule": true,
+   "game_id": 104
+  },
+  "Golden Temple: Armory Upper": {
+   "region": "Golden Temple",
+   "id": 108680011,
+   "rule": true,
+   "game_id": 106
+  },
+  "Golden Temple: Armory Lower": {
+   "region": "Golden Temple",
+   "id": 108680012,
+   "rule": true,
+   "game_id": 105
+  },
+  "Golden Temple: Armory False Wall": {
+   "region": "Golden Temple",
+   "id": 108680013,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 107
+  },
+  "Golden Temple: 3-Orb Hallway Left": {
+   "region": "Golden Temple",
+   "id": 108680014,
+   "rule": true,
+   "game_id": 101
+  },
+  "Golden Temple: 3-Orb Hallway Middle": {
+   "region": "Golden Temple",
+   "id": 108680015,
+   "rule": true,
+   "game_id": 108
+  },
+  "Golden Temple: 3-Orb Hallway Right": {
+   "region": "Golden Temple",
+   "id": 108680016,
+   "rule": true,
+   "game_id": 102
+  },
+  "Golden Temple: Spider Ball": {
+   "region": "Golden Temple",
+   "id": 108680017,
+   "rule": true,
+   "game_id": 2
+  },
+  "Golden Temple: Exterior Ceiling": {
+   "region": "Golden Temple",
+   "id": 108680018,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 109
+  },
+  "Golden Temple: EMP Room": {
+   "region": "Golden Temple",
+   "id": 108680019,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spring Ball"
+       },
+       {
+        "item": "Super Missile"
+       },
+       {
+        "region": "EMP"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spring Ball"
+       },
+       {
+        "item": "Super Missile"
+       },
+       {
+        "region": "EMP"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 110
+  },
+  "Golden Temple: Friendly Spider": {
+   "region": "Golden Temple",
+   "id": 108680101,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 311
+  },
+  "Golden Temple Nest: Moe": {
+   "region": "Golden Temple Nest",
+   "id": 108680102,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 312
+  },
+  "Golden Temple Nest: Larry": {
+   "region": "Golden Temple Nest",
+   "id": 108680103,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 313
+  },
+  "Golden Temple Nest: Curly": {
+   "region": "Golden Temple Nest",
+   "id": 108680104,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 314
+  },
+  "Hydro Station: Cliff": {
+   "region": "Hydro Station",
+   "id": 108680022,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 163
+  },
+  "Hydro Station: Side Morph Tunnel": {
+   "region": "Hydro Station",
+   "id": 108680023,
+   "rule": true,
+   "game_id": 152
+  },
+  "Hydro Station: Turbine Room": {
+   "region": "Hydro Station",
+   "id": 108680024,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 150
+  },
+  "Hydro Station: Not so Secret Tunnel": {
+   "region": "Hydro Station",
+   "id": 108680025,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Hi Jump"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 151
+  },
+  "Hydro Station: Water Pressure Pre-Varia": {
+   "region": "Hydro Station",
+   "id": 108680026,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 159
+  },
+  "Hydro Station: Varia Suit": {
+   "region": "Hydro Station",
+   "id": 108680027,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 5
+  },
+  "Hydro Station: EMP Room": {
+   "region": "Hydro Station",
+   "id": 108680028,
+   "rule": {
+    "and": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Super Missile"
+     },
+     {
+      "region": "EMP"
+     }
+    ]
+   },
+   "game_id": 162
+  },
+  "Hydro Station: Turbine Terror": {
+   "region": "Hydro Station",
+   "id": 108680106,
+   "rule": true,
+   "game_id": 316
+  },
+  "Hydro Station: The Lookout": {
+   "region": "Hydro Station",
+   "id": 108680107,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Hi Jump"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 318
+  },
+  "Hydro Station: Recent Guardian": {
+   "region": "Hydro Station",
+   "id": 108680108,
+   "rule": true,
+   "game_id": 317
+  },
+  "Hydro Station: Wave Beam": {
+   "region": "Inner Hydro Station",
+   "id": 108680030,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 12
+  },
+  "Hydro Station: Below Tower Pipe Upper": {
+   "region": "Inner Hydro Station",
+   "id": 108680031,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 153
+  },
+  "Hydro Station: Below Tower Pipe Lower": {
+   "region": "Inner Hydro Station",
+   "id": 108680032,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 154
+  },
+  "Hydro Station: Dead End": {
+   "region": "Inner Hydro Station",
+   "id": 108680033,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 155
+  },
+  "Hydro Station: Hi-Jump Boots": {
+   "region": "Inner Hydro Station",
+   "id": 108680034,
+   "rule": true,
+   "game_id": 4
+  },
+  "Hydro Station: Behind Hi-Jump Boots Upper": {
+   "region": "Inner Hydro Station",
+   "id": 108680035,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 156
+  },
+  "Hydro Station: Behind Hi-Jump Boots Lower": {
+   "region": "Inner Hydro Station",
+   "id": 108680036,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 157
+  },
+  "Hydro Nest: Below the Walkway": {
+   "region": "Hydro Nest",
+   "id": 108680037,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 158
+  },
+  "Hydro Nest: Speed Ceiling": {
+   "region": "Hydro Nest",
+   "id": 108680038,
+   "rule": {
+    "item": "Speed Booster"
+   },
+   "game_id": 161
+  },
+  "Hydro Nest: Behind The Wall": {
+   "region": "Hydro Nest",
+   "id": 108680039,
+   "rule": {
+    "and": [
+     {
+      "item": "Power Bomb"
+     },
+     {
+      "item": "Screw Attack"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 160
+  },
+  "Hydro Nest: EnderMahan": {
+   "region": "Hydro Nest",
+   "id": 108680109,
+   "rule": true,
+   "game_id": 319
+  },
+  "Hydro Nest: Carnage Awful": {
+   "region": "Hydro Nest",
+   "id": 108680110,
+   "rule": true,
+   "game_id": 320
+  },
+  "Hydro Nest: Venom Awesome": {
+   "region": "Hydro Nest",
+   "id": 108680111,
+   "rule": true,
+   "game_id": 321
+  },
+  "Hydro Nest: Something More, Something Awesome": {
+   "region": "Hydro Nest",
+   "id": 108680112,
+   "rule": true,
+   "game_id": 322
+  },
+  "Arachnus: Boss": {
+   "region": "Arachnus",
+   "id": 108680029,
+   "rule": true,
+   "game_id": 3
+  },
+  "Mines: Unga": {
+   "region": "Mines",
+   "id": 108680125,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 335
+  },
+  "Mines: Gunga": {
+   "region": "Mines",
+   "id": 108680126,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 336
+  },
+  "Industrial Complex: Above Save": {
+   "region": "Industrial Complex Nest",
+   "id": 108680040,
+   "rule": true,
+   "game_id": 214
+  },
+  "Industrial Complex: EMP Room": {
+   "region": "Industrial Complex Nest",
+   "id": 108680041,
+   "rule": {
+    "and": [
+     {
+      "item": "Power Bomb"
+     },
+     {
+      "item": "Super Missile"
+     },
+     {
+      "region": "EMP"
+     }
+    ]
+   },
+   "game_id": 213
+  },
+  "Industrial Complex Nest: Nest Shinespark": {
+   "region": "Industrial Complex Nest",
+   "id": 108680042,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 209
+  },
+  "Industrial Nest: Mimolette": {
+   "region": "Industrial Complex Nest",
+   "id": 108680113,
+   "rule": {
+    "or": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Super Missile"
+     }
+    ]
+   },
+   "game_id": 326
+  },
+  "Industrial Nest: The Big Cheese": {
+   "region": "Industrial Complex Nest",
+   "id": 108680114,
+   "rule": {
+    "or": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Super Missile"
+     }
+    ]
+   },
+   "game_id": 327
+  },
+  "Industrial Nest: Mohwir": {
+   "region": "Industrial Complex Nest",
+   "id": 108680115,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 328
+  },
+  "Industrial Nest: Chirn": {
+   "region": "Industrial Complex Nest",
+   "id": 108680116,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 329
+  },
+  "Industrial Nest: BHHarbinger": {
+   "region": "Industrial Complex Nest",
+   "id": 108680117,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 330
+  },
+  "Industrial Nest: AbyssalCreature": {
+   "region": "Industrial Complex Nest",
+   "id": 108680118,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 331
+  },
+  "Industrial Complex: In the Sand": {
+   "region": "Pre Industrial Complex",
+   "id": 108680043,
+   "rule": true,
+   "game_id": 211
+  },
+  "Industrial Complex: Complex Side After Tunnel": {
+   "region": "Pre Industrial Complex",
+   "id": 108680044,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 202
+  },
+  "Industrial Complex: Complex Side Tunnel": {
+   "region": "Pre Industrial Complex",
+   "id": 108680045,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 200
+  },
+  "Industrial Complex: Behind the Green Door": {
+   "region": "Pre Industrial Complex",
+   "id": 108680146,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 212
+  },
+  "Industrial Complex: Save Room": {
+   "region": "Pre Industrial Complex",
+   "id": 108680046,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 203
+  },
+  "Industrial Complex: Spazer Beam": {
+   "region": "Pre Industrial Complex",
+   "id": 108680047,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 13
+  },
+  "Industrial Complex: Sisyphus Spark": {
+   "region": "Pre Industrial Complex",
+   "id": 108680048,
+   "rule": {
+    "item": "Speed Booster"
+   },
+   "game_id": 204
+  },
+  "Industrial Complex: Speed Booster": {
+   "region": "Pre Industrial Complex",
+   "id": 108680049,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 7
+  },
+  "Industrial Complex: Sisyphus": {
+   "region": "Pre Industrial Complex",
+   "id": 108680119,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 323
+  },
+  "Industrial Complex: And then there's this Asshole": {
+   "region": "Pre Industrial Complex",
+   "id": 108680120,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 332
+  },
+  "Industrial Complex: Conveyor Belt Room": {
+   "region": "Industrial Complex",
+   "id": 108680051,
+   "rule": {
+    "item": "Speed Booster"
+   },
+   "game_id": 205
+  },
+  "Industrial Complex: Doom Treadmill": {
+   "region": "Industrial Complex",
+   "id": 108680052,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 201
+  },
+  "Industrial Complex: Complex Hub Shinespark": {
+   "region": "Industrial Complex",
+   "id": 108680053,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 208
+  },
+  "Industrial Complex: Complex Hub in the Floor": {
+   "region": "Industrial Complex",
+   "id": 108680054,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 207
+  },
+  "Industrial Complex: Skippy Reward": {
+   "region": "Industrial Complex",
+   "id": 108680055,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 206
+  },
+  "Inside Industrial: Guardian of Doom Treadmill": {
+   "region": "Industrial Complex",
+   "id": 108680121,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 324
+  },
+  "Inside Industrial: Rawsome1234 by the Lava Lake": {
+   "region": "Industrial Complex",
+   "id": 108680122,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 325
+  },
+  "Torizo Ascended: Boss": {
+   "region": "Torizo Ascended",
+   "id": 108680050,
+   "rule": {
+    "or": [
+     {
+      "item": "Bombs"
+     },
+     {
+      "item": "Hi Jump"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Spider Ball"
+     }
+    ]
+   },
+   "game_id": 6
+  },
+  "The Tower: Beside Hydro Pipe": {
+   "region": "The Tower",
+   "id": 108680060,
+   "rule": {
+    "item": "Screw Attack"
+   },
+   "game_id": 259
+  },
+  "The Tower: Right Side of Tower": {
+   "region": "The Tower",
+   "id": 108680061,
+   "rule": true,
+   "game_id": 250
+  },
+  "The Tower: In the Ceiling": {
+   "region": "The Tower",
+   "id": 108680062,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "or": [
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Spider Ball"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 257
+  },
+  "The Tower: Dark Maze": {
+   "region": "The Tower",
+   "id": 108680063,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 4
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 252
+  },
+  "The Tower: After Dark Maze": {
+   "region": "The Tower",
+   "id": 108680064,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 4
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 251
+  },
+  "The Tower: Plasma Beam": {
+   "region": "The Tower",
+   "id": 108680065,
+   "rule": {
+    "and": [
+     {
+      "item": "Energy Tank",
+      "count": 3
+     },
+     {
+      "item": "Power Bomb",
+      "count": 3
+     },
+     {
+      "item": "Super Missile"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Power Bomb",
+          "count": 2
+         },
+         {
+          "region": "Tester"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Bombs"
+         },
+         {
+          "region": "Tester"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 14
+  },
+  "The Tower: After Tester": {
+   "region": "The Tower",
+   "id": 108680066,
+   "rule": {
+    "and": [
+     {
+      "item": "Energy Tank",
+      "count": 3
+     },
+     {
+      "item": "Power Bomb",
+      "count": 3
+     },
+     {
+      "item": "Super Missile"
+     }
+    ]
+   },
+   "game_id": 256
+  },
+  "The Tower: Outside Reactor": {
+   "region": "The Tower",
+   "id": 108680067,
+   "rule": {
+    "item": "Power Bomb"
+   },
+   "game_id": 258
+  },
+  "The Tower: Patricia": {
+   "region": "The Tower",
+   "id": 108680127,
+   "rule": {
+    "and": [
+     {
+      "item": "Super Missile"
+     },
+     {
+      "or": [
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 337
+  },
+  "The Tower: Variable \"GUH\"": {
+   "region": "The Tower",
+   "id": 108680128,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 338
+  },
+  "The Tower: Slagathor, the Ruler": {
+   "region": "The Tower",
+   "id": 108680129,
+   "rule": {
+    "and": [
+     {
+      "item": "Super Missile"
+     },
+     {
+      "or": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Bombs"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 340
+  },
+  "The Tower: Mr.Sandman": {
+   "region": "The Tower",
+   "id": 108680130,
+   "rule": {
+    "and": [
+     {
+      "item": "Super Missile"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Hi Jump"
+         },
+         {
+          "item": "Speed Booster"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 339
+  },
+  "The Tower: Anakin": {
+   "region": "The Tower",
+   "id": 108680131,
+   "rule": {
+    "and": [
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Super Missile"
+     }
+    ]
+   },
+   "game_id": 341
+  },
+  "The Tower: Xander": {
+   "region": "The Tower",
+   "id": 108680132,
+   "rule": {
+    "and": [
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Super Missile"
+     }
+    ]
+   },
+   "game_id": 342
+  },
+  "The Tower: Geothermal Reactor": {
+   "region": "Geothermal",
+   "id": 108680068,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 253
+  },
+  "The Tower: Post Reactor Chozo": {
+   "region": "Geothermal",
+   "id": 108680069,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 254
+  },
+  "The Tower: Post Reactor Shinespark": {
+   "region": "Geothermal",
+   "id": 108680070,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Hi Jump"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 3
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Spider Ball"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 255
+  },
+  "Distribution Center: Main Room Shinespark": {
+   "region": "Underwater Distribution Center",
+   "id": 108680071,
+   "rule": {
+    "and": [
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 309
+  },
+  "Distribution Center: Underwater Speed Hallway": {
+   "region": "Underwater Distribution Center",
+   "id": 108680072,
+   "rule": {
+    "and": [
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 307
+  },
+  "Distribution Center: Spider Ball Crumble Spiky \"Maze\"": {
+   "region": "Underwater Distro Connection",
+   "id": 108680074,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Power Bomb",
+        "count": 2
+       },
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Spider Ball"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 303
+  },
+  "Distribution Center: Before Spiky Trial": {
+   "region": "Underwater Distro Connection",
+   "id": 108680075,
+   "rule": true,
+   "game_id": 304
+  },
+  "Distribution Center: Spiky Trial Shinespark": {
+   "region": "Underwater Distro Connection",
+   "id": 108680076,
+   "rule": {
+    "and": [
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 305
+  },
+  "Distribution Center: After Spiky Trial": {
+   "region": "Underwater Distro Connection",
+   "id": 108680078,
+   "rule": {
+    "and": [
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Power Bomb"
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 306
+  },
+  "Distribution Center: Gamma Bros Mario": {
+   "region": "Underwater Distro Connection",
+   "id": 108680139,
+   "rule": true,
+   "game_id": 349
+  },
+  "Distribution Center: Gamma Bros Luigi": {
+   "region": "Underwater Distro Connection",
+   "id": 108680140,
+   "rule": true,
+   "game_id": 350
+  },
+  "Serris: Ice Beam": {
+   "region": "Ice Beam",
+   "id": 108680085,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "item": "Super Missile"
+       }
+      ]
+     }
+    ]
+   },
+   "game_id": 11
+  },
+  "EMP: Sir Zeta Commander of the Alpha Squadron": {
+   "region": "Pipe Hell BL",
+   "id": 108680133,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 343
+  },
+  "Distribution Center: Spectator Jail": {
+   "region": "Pipe Hell R",
+   "id": 108680082,
+   "rule": {
+    "and": [
+     {
+      "item": "Power Bomb"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 301
+  },
+  "Distribution Center Alpha Squadron: Timmy": {
+   "region": "Pipe Hell R",
+   "id": 108680134,
+   "rule": true,
+   "game_id": 346
+  },
+  "Distribution Center Alpha Squadron: Tommy": {
+   "region": "Pipe Hell R",
+   "id": 108680135,
+   "rule": true,
+   "game_id": 345
+  },
+  "Distribution Center Alpha Squadron: Terry": {
+   "region": "Pipe Hell R",
+   "id": 108680136,
+   "rule": true,
+   "game_id": 348
+  },
+  "Distribution Center Alpha Squadron: Telly": {
+   "region": "Pipe Hell R",
+   "id": 108680137,
+   "rule": true,
+   "game_id": 347
+  },
+  "Distribution Center Alpha Squadron: Martin": {
+   "region": "Pipe Hell R",
+   "id": 108680138,
+   "rule": true,
+   "game_id": 344
+  },
+  "Distribution Center: Exterior Post-Gravity": {
+   "region": "Pipe Hell Outside",
+   "id": 108680081,
+   "rule": {
+    "and": [
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Power Bomb"
+     },
+     {
+      "item": "Space Jump"
+     }
+    ]
+   },
+   "game_id": 302
+  },
+  "Distribution Center: Before Gravity": {
+   "region": "Gravity",
+   "id": 108680083,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Charge Beam"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Bombs"
+       },
+       {
+        "item": "Gravity Suit"
+       }
+      ]
+     },
+     {
+      "item": "Power Bomb"
+     }
+    ]
+   },
+   "game_id": 308
+  },
+  "Distribution Center: Gravity Suit": {
+   "region": "Gravity",
+   "id": 108680084,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb",
+      "count": 2
+     },
+     {
+      "item": "Bombs"
+     }
+    ]
+   },
+   "game_id": 9
+  },
+  "Distribution Center: After EMP Activation": {
+   "region": "EMP",
+   "id": 108680073,
+   "rule": {
+    "and": [
+     {
+      "item": "Screw Attack"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   },
+   "game_id": 300
+  },
+  "Distribution Center: Screw Attack": {
+   "region": "Screw Attack",
+   "id": 108680080,
+   "rule": true,
+   "game_id": 8
+  },
+  "GFS Thoth: Research Camp": {
+   "region": "GFS Thoth",
+   "id": 108680056,
+   "rule": true,
+   "game_id": 215
+  },
+  "GFS Thoth: Hornoad Room": {
+   "region": "GFS Thoth",
+   "id": 108680057,
+   "rule": {
+    "item": "Power Bomb"
+   },
+   "game_id": 58
+  },
+  "GFS Thoth: Outside the Front of the Ship": {
+   "region": "GFS Thoth",
+   "id": 108680058,
+   "rule": {
+    "item": "Power Bomb"
+   },
+   "game_id": 59
+  },
+  "Research Camp Dual Alphas: Marco": {
+   "region": "GFS Thoth",
+   "id": 108680123,
+   "rule": true,
+   "game_id": 333
+  },
+  "Research Camp Dual Alphas: Polo": {
+   "region": "GFS Thoth",
+   "id": 108680124,
+   "rule": true,
+   "game_id": 334
+  },
+  "Genesis: Boss": {
+   "region": "Genesis",
+   "id": 108680059,
+   "rule": {
+    "item": "Power Bomb",
+    "count": 2
+   },
+   "game_id": 50
+  },
+  "Deep Caves: Drivel Ballspark": {
+   "region": "Deep Caves",
+   "id": 108680086,
+   "rule": {
+    "and": [
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Spring Ball"
+     }
+    ]
+   },
+   "game_id": 56,
+   "excluded": true
+  },
+  "Deep Caves: Ramulken Lava Pool": {
+   "region": "Deep Caves",
+   "id": 108680087,
+   "rule": {
+    "item": "Gravity Suit"
+   },
+   "game_id": 60,
+   "excluded": true
+  },
+  "Deep Caves: After Omega": {
+   "region": "Deep Caves",
+   "id": 108680088,
+   "rule": true,
+   "game_id": 51,
+   "excluded": true
+  },
+  "Deep Caves: Lil' Bro": {
+   "region": "Deep Caves",
+   "id": 108680141,
+   "rule": true,
+   "game_id": 351,
+   "locked": "Metroid"
+  },
+  "Deep Caves: Big Sis": {
+   "region": "Deep Caves",
+   "id": 108680142,
+   "rule": true,
+   "game_id": 352,
+   "locked": "Metroid"
+  },
+  "Omega Nest: SA-X Queen Lucina": {
+   "region": "Omega Nest",
+   "id": 108680143,
+   "rule": true,
+   "game_id": 355,
+   "locked": "Metroid"
+  },
+  "Omega Nest: Epsilon": {
+   "region": "Omega Nest",
+   "id": 108680144,
+   "rule": true,
+   "game_id": 354,
+   "locked": "Metroid"
+  },
+  "Omega Nest: Druid": {
+   "region": "Omega Nest",
+   "id": 108680145,
+   "rule": true,
+   "game_id": 353,
+   "locked": "Metroid"
+  },
+  "The Last Metroid is in Captivity": {
+   "region": "Research Station",
+   "id": null,
+   "rule": {
+    "item": "Metroid",
+    "count": 46
+   },
+   "event": "The Galaxy is at Peace"
+  }
+ },
+ "preset": {
+  "logic": "medium"
+ }
+}

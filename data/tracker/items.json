@@ -1,0 +1,50 @@
+{
+    "format": 1,
+    "about": "QuadM's PopTracker pack (DECISIONS.md #59): the items each game's grid shows, row by row, and which of them count (tanks, ammo, Metroids) rather than toggle. Display order only; the hub writes the pack's items, layouts and pictures from this file and the sprite bank. Shared majors use the groups in data/logic/shared_majors.json; a group's picture is its member from the first game in image_order.",
+    "image_order": ["m3", "m1", "m4", "m2"],
+    "games": {
+        "m1": {
+            "rows": [
+                ["Long Beam", "Charge Beam", "Ice Beam", "Wave Beam", "Plasma Beam"],
+                ["Morph Ball", "Bomb", "Power Grip", "Varia Suit", "Gravity Suit"],
+                ["Hi-Jump", "Speed Booster", "Space Jump", "Screw Attack"],
+                ["Energy Tank", "Missile Tank", "Super Missile Tank", "Power Bomb Tank"]
+            ],
+            "counts": ["Energy Tank", "Missile Tank", "Super Missile Tank", "Power Bomb Tank"]
+        },
+        "m2": {
+            "rows": [
+                ["Charge Beam", "Ice Beam", "Wave Beam", "Spazer", "Plasma Beam"],
+                ["Bombs", "Spider Ball", "Spring Ball", "Varia Suit", "Gravity Suit"],
+                ["Hi Jump", "Speed Booster", "Space Jump", "Screw Attack"],
+                ["Energy Tank", "Missile", "Super Missile", "Power Bomb", "Metroid"]
+            ],
+            "counts": ["Energy Tank", "Missile", "Super Missile", "Power Bomb", "Metroid"]
+        },
+        "m3": {
+            "rows": [
+                ["Charge Beam", "Ice Beam", "Wave Beam", "Spazer", "Plasma Beam"],
+                ["Morph Ball", "Bomb", "Spring Ball", "Varia Suit", "Gravity Suit"],
+                ["Hi-Jump Boots", "Speed Booster", "Space Jump", "Screw Attack", "Grappling Beam", "X-Ray Scope"],
+                ["Energy Tank", "Reserve Tank", "Missile", "Super Missile", "Power Bomb"]
+            ],
+            "counts": ["Energy Tank", "Reserve Tank", "Missile", "Super Missile", "Power Bomb"]
+        },
+        "m4": {
+            "rows": [
+                ["Charge Beam", "Wide Beam", "Plasma Beam", "Wave Beam", "Ice Beam"],
+                ["Missile Data", "Super Missile", "Ice Missile", "Diffusion Missile", "Power Bomb Data"],
+                ["Morph Ball", "Bomb Data", "Varia Suit", "Gravity Suit"],
+                ["Hi-Jump", "Speed Booster", "Space Jump", "Screw Attack"],
+                ["Level 1 Keycard", "Level 2 Keycard", "Level 3 Keycard", "Level 4 Keycard"],
+                ["Energy Tank", "Missile Tank", "Power Bomb Tank", "Infant Metroid"]
+            ],
+            "counts": ["Energy Tank", "Missile Tank", "Power Bomb Tank", "Infant Metroid"]
+        }
+    },
+    "shared_rows": [
+        ["Charge Beam", "Ice Beam", "Wave Beam", "Spazer", "Plasma Beam"],
+        ["Morph Ball", "Bombs", "Spring Ball", "Varia Suit", "Gravity Suit"],
+        ["Hi-Jump", "Speed Booster", "Space Jump", "Screw Attack"]
+    ]
+}

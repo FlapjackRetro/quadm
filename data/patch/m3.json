@@ -1,0 +1,1805 @@
+{
+ "format": 1,
+ "source": {
+  "apworld": "sm",
+  "archipelago": "0.6.8",
+  "options": "apworld defaults"
+ },
+ "patches": [
+  {
+   "file": "data/SMBasepatch_prebuilt/multiworld-basepatch.ips"
+  },
+  {
+   "file": "data/SMBasepatch_prebuilt/variapatches.ips"
+  },
+  {
+   "name": "Mother_Brain_Cutscene_Edits",
+   "records": [
+    [
+     1345572,
+     null,
+     "0100"
+    ],
+    [
+     1345608,
+     null,
+     "0100"
+    ],
+    [
+     1345639,
+     null,
+     "0100"
+    ],
+    [
+     1345663,
+     null,
+     "0100"
+    ],
+    [
+     1346523,
+     null,
+     "0400"
+    ],
+    [
+     1345917,
+     null,
+     "1000"
+    ],
+    [
+     1345967,
+     null,
+     "1000"
+    ],
+    [
+     1346017,
+     null,
+     "1000"
+    ],
+    [
+     1346057,
+     null,
+     "1000"
+    ],
+    [
+     1346097,
+     null,
+     "1000"
+    ],
+    [
+     1346147,
+     null,
+     "1000"
+    ],
+    [
+     1346197,
+     null,
+     "1000"
+    ],
+    [
+     1346355,
+     null,
+     "1000"
+    ],
+    [
+     1347014,
+     null,
+     "b0"
+    ],
+    [
+     1346445,
+     null,
+     "1200"
+    ],
+    [
+     1346932,
+     null,
+     "0000"
+    ],
+    [
+     1346950,
+     null,
+     "0000"
+    ],
+    [
+     1346991,
+     null,
+     "0001"
+    ],
+    [
+     1347153,
+     null,
+     "0100"
+    ],
+    [
+     1358138,
+     null,
+     "0001"
+    ],
+    [
+     1347311,
+     null,
+     "0a00"
+    ],
+    [
+     1347343,
+     null,
+     "6000"
+    ],
+    [
+     1355598,
+     null,
+     "0a00"
+    ],
+    [
+     1355533,
+     null,
+     "0a00"
+    ],
+    [
+     1355789,
+     null,
+     "0000"
+    ],
+    [
+     1356082,
+     null,
+     "4000"
+    ],
+    [
+     1356141,
+     null,
+     "0000"
+    ],
+    [
+     1356191,
+     null,
+     "2000"
+    ],
+    [
+     1356210,
+     null,
+     "3000"
+    ],
+    [
+     1356300,
+     null,
+     "0300"
+    ]
+   ]
+  },
+  {
+   "name": "Removes_Gravity_Suit_heat_protection",
+   "records": [
+    [
+     451453,
+     null,
+     "01"
+    ],
+    [
+     551389,
+     null,
+     "01"
+    ]
+   ]
+  },
+  {
+   "file": "variaRandomizer/patches/common/ips/door_indicators_plms.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/dachora.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/early_super_bridge.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/high_jump.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/moat.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/spospo_save.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/nova_boost_platform.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/red_tower.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/spazer.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/brinstar_map_room.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/kraid_save.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/vanilla/ips/mission_impossible.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/common/ips/elevators_speed.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/common/ips/fast_doors.ips"
+  },
+  {
+   "file": "variaRandomizer/patches/common/ips/area_ids_alt.ips"
+  },
+  {
+   "name": "Indicator[KihunterBottom]",
+   "records": [
+    [
+     492118,
+     null,
+     "f2fb06020e00"
+    ]
+   ]
+  },
+  {
+   "name": "StartAP",
+   "records": [
+    [
+     1110528,
+     null,
+     "0000103200"
+    ]
+   ]
+  },
+  {
+   "name": "PLM_Spawn_Tables",
+   "records": [
+    [
+     518560,
+     null,
+     "cefb010600000000e6fb01060d000000cefb014633000000b6fb010622000000cefb010629000000e0fb2e063c000000cefb01060c000000f2fb06020f000000b6fb01064a000000cefb010649000000b6fb01068d000000cefb01168f000000ffff45291a000000"
+    ],
+    [
+     520080,
+     null,
+     "00000000000000009f9ecb9e000000eaa7d500000000f8e98ad000000000f0e9a3af00000000e8e988a700000000e0e9cc9400000000d8e908ca00000000d0e9f7a200000000c8e9529e00000000c0e9b39c00000000b8e953a200000000b0e9ff9500000000a8e98c9400000000a0e9"
+    ]
+   ]
+  },
+  {
+   "seed": "MultiWorldLocations"
+  },
+  {
+   "name": "MultiWorldItems",
+   "records": []
+  },
+  {
+   "name": "offworldSprites",
+   "file_slices": [
+    {
+     "file": "data/custom_sprite/off_world_prog_item.bin",
+     "start": 0,
+     "end": 8,
+     "address": 162862
+    },
+    {
+     "file": "data/custom_sprite/off_world_prog_item.bin",
+     "start": 8,
+     "end": 264,
+     "address": 299264
+    },
+    {
+     "file": "data/custom_sprite/off_world_item.bin",
+     "start": 0,
+     "end": 8,
+     "address": 162872
+    },
+    {
+     "file": "data/custom_sprite/off_world_item.bin",
+     "start": 8,
+     "end": 264,
+     "address": 299520
+    }
+   ]
+  },
+  {
+   "name": "deathLink",
+   "records": [
+    [
+     2588420,
+     null,
+     "00"
+    ]
+   ]
+  },
+  {
+   "name": "remoteItem",
+   "records": [
+    [
+     2588422,
+     null,
+     "0300"
+    ]
+   ]
+  },
+  {
+   "name": "ownPlayerId",
+   "records": [
+    [
+     2588424,
+     null,
+     "0100"
+    ]
+   ]
+  },
+  {
+   "name": "playerNameData",
+   "records": [
+    [
+     1855488,
+     null,
+     "2020415243484950454c41474f202020"
+    ],
+    [
+     1855504,
+     null,
+     "205355504552204d4554524f49442020"
+    ]
+   ]
+  },
+  {
+   "name": "playerIdData",
+   "records": [
+    [
+     1858720,
+     null,
+     "0000"
+    ],
+    [
+     1858722,
+     null,
+     "0100"
+    ]
+   ]
+  },
+  {
+   "name": "openTourianGreyDoors",
+   "records": [
+    [
+     509992,
+     null,
+     "0c"
+    ],
+    [
+     510006,
+     null,
+     "0c"
+    ]
+   ]
+  },
+  {
+   "seed": "ROMName"
+  },
+  {
+   "name": "startItemPatch",
+   "records": []
+  }
+ ],
+ "direct": [
+  [
+   45861,
+   "8000"
+  ],
+  [
+   45867,
+   "0080"
+  ],
+  [
+   45873,
+   "4000"
+  ],
+  [
+   45879,
+   "0040"
+  ],
+  [
+   45885,
+   "0020"
+  ],
+  [
+   45891,
+   "1000"
+  ],
+  [
+   45897,
+   "2000"
+  ],
+  [
+   94765,
+   "4000"
+  ],
+  [
+   94771,
+   "8000"
+  ],
+  [
+   94777,
+   "0080"
+  ],
+  [
+   94783,
+   "0040"
+  ],
+  [
+   94789,
+   "0020"
+  ],
+  [
+   94795,
+   "1000"
+  ],
+  [
+   94801,
+   "2000"
+  ],
+  [
+   97132,
+   "46"
+  ],
+  [
+   97927,
+   "c0"
+  ],
+  [
+   97934,
+   "e0"
+  ],
+  [
+   97941,
+   "00"
+  ],
+  [
+   97948,
+   "20"
+  ],
+  [
+   100810,
+   "ff9500051e060100008014f8"
+  ],
+  [
+   100930,
+   "2a96000606020000008018f8"
+  ],
+  [
+   101026,
+   "7d9500040116000100802ff8a89500050e06000000802bf8"
+  ],
+  [
+   101098,
+   "fe93000401460004008010f88c940007162d0102c0011cf8"
+  ],
+  [
+   101374,
+   "6999000401060000008004f8"
+  ],
+  [
+   101410,
+   "389900050e060000008000f8"
+  ],
+  [
+   101458,
+   "eda500040106000000807af8"
+  ],
+  [
+   102022,
+   "9f9e00040126000200800cf8"
+  ],
+  [
+   102046,
+   "529e00051e060100008008f8"
+  ],
+  [
+   102154,
+   "53a2000401460004008023f8"
+  ],
+  [
+   102442,
+   "ba9f00055e060500008027f8"
+  ],
+  [
+   102598,
+   "04d1400401060000008064f8"
+  ],
+  [
+   102718,
+   "a1a600052e060200008086f8"
+  ],
+  [
+   102886,
+   "bd9900050e66000600807ef8"
+  ],
+  [
+   102958,
+   "80cf40050e16000100804ef871a4000401060000008082f8"
+  ],
+  [
+   103378,
+   "8da900063602030000803bf8"
+  ],
+  [
+   103402,
+   "23a90007c62d0c02c0013ff8"
+  ],
+  [
+   103930,
+   "56b600041106010000804af8"
+  ],
+  [
+   104062,
+   "14af00053e060300008033f8"
+  ],
+  [
+   104146,
+   "74ae000411260102008037f8"
+  ],
+  [
+   105034,
+   "5ead00055e060500008046f8"
+  ],
+  [
+   107312,
+   "c9cf0007167d0107000272f8"
+  ],
+  [
+   107396,
+   "a1a6400401060000008055f81cd2000401160001008059f8fbce000606020000700176f8"
+  ],
+  [
+   107648,
+   "22a340052e36020300806bf8"
+  ],
+  [
+   107720,
+   "a7d500040116000100808df8"
+  ],
+  [
+   107792,
+   "80cf00053e060300008060f8"
+  ],
+  [
+   108296,
+   "a3d100051e360103008091f8"
+  ],
+  [
+   368867,
+   "e9f3"
+  ],
+  [
+   368873,
+   "e9f3"
+  ],
+  [
+   386646,
+   "64"
+  ],
+  [
+   386739,
+   "64"
+  ],
+  [
+   422889,
+   "1500a801fce131b001fcf331b801fcf631c001fcf431c801fcf631d001fcf631d801fcf331e001fcf531e801fcf531f001fcf331f801fcf4310000fcf5310800fccf311000fcd0311800fcdf312000fcf3312800fcf4313000fcf3313800fcfa314000fcf3314800fcfc31"
+  ],
+  [
+   491980,
+   "20fc"
+  ],
+  [
+   492008,
+   "20fc"
+  ],
+  [
+   492014,
+   "28fc"
+  ],
+  [
+   492020,
+   "20fc"
+  ],
+  [
+   492104,
+   "20fc"
+  ],
+  [
+   492132,
+   "20fc"
+  ],
+  [
+   492526,
+   "20fc"
+  ],
+  [
+   492548,
+   "24fc"
+  ],
+  [
+   492594,
+   "20fc"
+  ],
+  [
+   492644,
+   "20fc"
+  ],
+  [
+   492650,
+   "20fc"
+  ],
+  [
+   492664,
+   "20fc"
+  ],
+  [
+   492678,
+   "20fc"
+  ],
+  [
+   492716,
+   "24fc"
+  ],
+  [
+   492772,
+   "24fc"
+  ],
+  [
+   492824,
+   "20fc"
+  ],
+  [
+   492830,
+   "20fc"
+  ],
+  [
+   492844,
+   "24fc"
+  ],
+  [
+   492850,
+   "28fc"
+  ],
+  [
+   492856,
+   "20fc"
+  ],
+  [
+   493064,
+   "20fc"
+  ],
+  [
+   493070,
+   "20fc"
+  ],
+  [
+   493076,
+   "24fc"
+  ],
+  [
+   493148,
+   "20fc"
+  ],
+  [
+   493174,
+   "20fc"
+  ],
+  [
+   493278,
+   "20fc"
+  ],
+  [
+   493388,
+   "20fc"
+  ],
+  [
+   493464,
+   "20fc"
+  ],
+  [
+   493470,
+   "28fc"
+  ],
+  [
+   493506,
+   "20fc"
+  ],
+  [
+   493520,
+   "20fc"
+  ],
+  [
+   493562,
+   "20fc"
+  ],
+  [
+   493570,
+   "24fc"
+  ],
+  [
+   493604,
+   "20fc"
+  ],
+  [
+   493622,
+   "20fc"
+  ],
+  [
+   493628,
+   "28fc"
+  ],
+  [
+   493686,
+   "24fc"
+  ],
+  [
+   493770,
+   "20fc"
+  ],
+  [
+   493838,
+   "24fc"
+  ],
+  [
+   493844,
+   "20fc"
+  ],
+  [
+   493934,
+   "24fc"
+  ],
+  [
+   493980,
+   "28fc"
+  ],
+  [
+   494060,
+   "28fc"
+  ],
+  [
+   494282,
+   "24fc"
+  ],
+  [
+   494308,
+   "28fc"
+  ],
+  [
+   494372,
+   "24fc"
+  ],
+  [
+   494406,
+   "28fc"
+  ],
+  [
+   494500,
+   "20fc"
+  ],
+  [
+   494508,
+   "24fc"
+  ],
+  [
+   494528,
+   "20fc"
+  ],
+  [
+   494566,
+   "20fc"
+  ],
+  [
+   494572,
+   "20fc"
+  ],
+  [
+   494596,
+   "20fc"
+  ],
+  [
+   494612,
+   "20fc"
+  ],
+  [
+   494634,
+   "20fc"
+  ],
+  [
+   494646,
+   "24fc"
+  ],
+  [
+   494654,
+   "24fc"
+  ],
+  [
+   494660,
+   "28fc"
+  ],
+  [
+   494674,
+   "20fc"
+  ],
+  [
+   494694,
+   "20fc"
+  ],
+  [
+   494708,
+   "28fc"
+  ],
+  [
+   494722,
+   "24fc"
+  ],
+  [
+   494780,
+   "20fc"
+  ],
+  [
+   494794,
+   "24fc"
+  ],
+  [
+   495214,
+   "20fc"
+  ],
+  [
+   495220,
+   "28fc"
+  ],
+  [
+   495408,
+   "20fc"
+  ],
+  [
+   495562,
+   "20fc"
+  ],
+  [
+   495570,
+   "20fc"
+  ],
+  [
+   495808,
+   "20fc"
+  ],
+  [
+   495872,
+   "20fc"
+  ],
+  [
+   495880,
+   "28fc"
+  ],
+  [
+   495888,
+   "24fc"
+  ],
+  [
+   496004,
+   "20fc"
+  ],
+  [
+   496797,
+   "0c05"
+  ],
+  [
+   497038,
+   "0c05"
+  ],
+  [
+   497168,
+   "0c05"
+  ],
+  [
+   498042,
+   "0905"
+  ],
+  [
+   498126,
+   "0905"
+  ],
+  [
+   500866,
+   "1205"
+  ],
+  [
+   502059,
+   "02"
+  ],
+  [
+   502205,
+   "1505"
+  ],
+  [
+   503429,
+   "1505"
+  ],
+  [
+   503589,
+   "1505"
+  ],
+  [
+   505787,
+   "ea8a"
+  ],
+  [
+   508517,
+   "20fc"
+  ],
+  [
+   508649,
+   "24fc"
+  ],
+  [
+   508655,
+   "20fc"
+  ],
+  [
+   508697,
+   "20fc"
+  ],
+  [
+   508727,
+   "20fc"
+  ],
+  [
+   508759,
+   "20fc"
+  ],
+  [
+   508773,
+   "20fc"
+  ],
+  [
+   508781,
+   "24fc"
+  ],
+  [
+   508983,
+   "20fc"
+  ],
+  [
+   508989,
+   "20fc"
+  ],
+  [
+   509053,
+   "20fc"
+  ],
+  [
+   509059,
+   "28fc"
+  ],
+  [
+   509103,
+   "20fc"
+  ],
+  [
+   509109,
+   "20fc"
+  ],
+  [
+   509235,
+   "20fc"
+  ],
+  [
+   509273,
+   "24fc"
+  ],
+  [
+   509405,
+   "20fc"
+  ],
+  [
+   509411,
+   "24fc"
+  ],
+  [
+   509419,
+   "20fc"
+  ],
+  [
+   509425,
+   "20fc"
+  ],
+  [
+   509443,
+   "20fc"
+  ],
+  [
+   509449,
+   "20fc"
+  ],
+  [
+   509669,
+   "24fc"
+  ],
+  [
+   509773,
+   "28fc"
+  ],
+  [
+   509781,
+   "20fc"
+  ],
+  [
+   509863,
+   "24fc"
+  ],
+  [
+   518656,
+   "20fc"
+  ],
+  [
+   522240,
+   "2040f6602040f6602040f6602040f6602040f6602040f6602040f66020f1b92040f6602040f6602040f6602040f6602040f6602040f6602040f6602040f66020f0f72040f6602040f6602040f66020d1bd2040f6602040f6602056e32040f6602040f66020afbd2040f6602067e32040f6602040f6602040f6602040f6602040f6602040f660203fbd2040f6602040f6602098e32040f660"
+  ],
+  [
+   1111400,
+   "ff0507081a1d000406090a0b0c1b1c222425ff11171e21230d0e0f101213151618191fff262a272829ff8184868701020380828385ff2b302cff32353d424431333637383e3f404143ff343c393a3bff4e4f504647494a4b4c4dff8a88898b8c8d8eff8f9196989a909293949597ffff"
+  ],
+  [
+   1112704,
+   "cefbd6fbdefbe6fb0000"
+  ],
+  [
+   1113269,
+   "1900"
+  ],
+  [
+   1113277,
+   "3200"
+  ],
+  [
+   1113285,
+   "4b00"
+  ],
+  [
+   1113293,
+   "6400"
+  ],
+  [
+   1113360,
+   "2ff30f10"
+  ],
+  [
+   1799174,
+   "05384a38003833383438353834383038433800383a384138303838383338"
+  ],
+  [
+   1799430,
+   "06384a3800383c38303842384238303832384138343800383f38373830383d3843383e383e383d38"
+  ],
+  [
+   1799686,
+   "07384a38003842383b38303848380038333841383038483836383e383d38"
+  ],
+  [
+   1799942,
+   "08384a380038463838383f38343800383e384438433800384138383833383b3834384838"
+  ]
+ ],
+ "items": {
+  "Energy Tank": {
+   "type": "ETank",
+   "id": 0,
+   "category": "Energy",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Missile": {
+   "type": "Missile",
+   "id": 1,
+   "category": "Ammo",
+   "class": "Minor",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Super Missile": {
+   "type": "Super",
+   "id": 2,
+   "category": "Ammo",
+   "class": "Minor",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Power Bomb": {
+   "type": "PowerBomb",
+   "id": 3,
+   "category": "Ammo",
+   "class": "Minor",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Bomb": {
+   "type": "Bomb",
+   "id": 4,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 4096
+  },
+  "Charge Beam": {
+   "type": "Charge",
+   "id": 5,
+   "category": "Beam",
+   "class": "Major",
+   "beam_bits": 4096,
+   "item_bits": 0
+  },
+  "Ice Beam": {
+   "type": "Ice",
+   "id": 6,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 2,
+   "item_bits": 0
+  },
+  "Hi-Jump Boots": {
+   "type": "HiJump",
+   "id": 7,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 256
+  },
+  "Speed Booster": {
+   "type": "SpeedBooster",
+   "id": 8,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 8192
+  },
+  "Wave Beam": {
+   "type": "Wave",
+   "id": 9,
+   "category": "Beam",
+   "class": "Major",
+   "beam_bits": 1,
+   "item_bits": 0
+  },
+  "Spazer": {
+   "type": "Spazer",
+   "id": 10,
+   "category": "Beam",
+   "class": "Major",
+   "beam_bits": 4,
+   "item_bits": 0
+  },
+  "Spring Ball": {
+   "type": "SpringBall",
+   "id": 11,
+   "category": "Misc",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 2
+  },
+  "Varia Suit": {
+   "type": "Varia",
+   "id": 12,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 1
+  },
+  "Plasma Beam": {
+   "type": "Plasma",
+   "id": 15,
+   "category": "Beam",
+   "class": "Major",
+   "beam_bits": 8,
+   "item_bits": 0
+  },
+  "Grappling Beam": {
+   "type": "Grapple",
+   "id": 16,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 16384
+  },
+  "Morph Ball": {
+   "type": "Morph",
+   "id": 19,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 4
+  },
+  "Reserve Tank": {
+   "type": "Reserve",
+   "id": 20,
+   "category": "Energy",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Gravity Suit": {
+   "type": "Gravity",
+   "id": 13,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 32
+  },
+  "X-Ray Scope": {
+   "type": "XRayScope",
+   "id": 14,
+   "category": "Misc",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 32768
+  },
+  "Space Jump": {
+   "type": "SpaceJump",
+   "id": 17,
+   "category": "Progression",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 512
+  },
+  "Screw Attack": {
+   "type": "ScrewAttack",
+   "id": 18,
+   "category": "Misc",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 8
+  },
+  "Nothing": {
+   "type": "Nothing",
+   "id": 22,
+   "category": "Nothing",
+   "class": "Minor",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "No Energy": {
+   "type": "NoEnergy",
+   "id": 23,
+   "category": "Nothing",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Kraid": {
+   "type": "Kraid",
+   "id": null,
+   "category": "Boss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Phantoon": {
+   "type": "Phantoon",
+   "id": null,
+   "category": "Boss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Draygon": {
+   "type": "Draygon",
+   "id": null,
+   "category": "Boss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Ridley": {
+   "type": "Ridley",
+   "id": null,
+   "category": "Boss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Mother Brain": {
+   "type": "MotherBrain",
+   "id": null,
+   "category": "Boss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Spore Spawn": {
+   "type": "SporeSpawn",
+   "id": null,
+   "category": "MiniBoss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Crocomire": {
+   "type": "Crocomire",
+   "id": null,
+   "category": "MiniBoss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Botwoon": {
+   "type": "Botwoon",
+   "id": null,
+   "category": "MiniBoss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Golden Torizo": {
+   "type": "GoldenTorizo",
+   "id": null,
+   "category": "MiniBoss",
+   "class": "Boss",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Hyper Beam": {
+   "type": "Hyper",
+   "id": null,
+   "category": "Beam",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 0
+  },
+  "Generic": {
+   "type": "ArchipelagoItem",
+   "id": 21,
+   "category": "ArchipelagoItem",
+   "class": "Major",
+   "beam_bits": 0,
+   "item_bits": 0
+  }
+ },
+ "locations": {
+  "Energy Tank, Gauntlet": {
+   "id": 5,
+   "boss": false
+  },
+  "Bomb": {
+   "id": 7,
+   "boss": false
+  },
+  "Energy Tank, Terminator": {
+   "id": 8,
+   "boss": false
+  },
+  "Reserve Tank, Brinstar": {
+   "id": 17,
+   "boss": false
+  },
+  "Charge Beam": {
+   "id": 23,
+   "boss": false
+  },
+  "Morphing Ball": {
+   "id": 26,
+   "boss": false
+  },
+  "Energy Tank, Brinstar Ceiling": {
+   "id": 29,
+   "boss": false
+  },
+  "Energy Tank, Etecoons": {
+   "id": 30,
+   "boss": false
+  },
+  "Energy Tank, Waterway": {
+   "id": 33,
+   "boss": false
+  },
+  "Energy Tank, Brinstar Gate": {
+   "id": 35,
+   "boss": false
+  },
+  "X-Ray Scope": {
+   "id": 38,
+   "boss": false
+  },
+  "Spazer": {
+   "id": 42,
+   "boss": false
+  },
+  "Energy Tank, Kraid": {
+   "id": 43,
+   "boss": false
+  },
+  "Kraid": {
+   "id": null,
+   "boss": true
+  },
+  "Varia Suit": {
+   "id": 48,
+   "boss": false
+  },
+  "Ice Beam": {
+   "id": 50,
+   "boss": false
+  },
+  "Energy Tank, Crocomire": {
+   "id": 52,
+   "boss": false
+  },
+  "Hi-Jump Boots": {
+   "id": 53,
+   "boss": false
+  },
+  "Grapple Beam": {
+   "id": 60,
+   "boss": false
+  },
+  "Reserve Tank, Norfair": {
+   "id": 61,
+   "boss": false
+  },
+  "Speed Booster": {
+   "id": 66,
+   "boss": false
+  },
+  "Wave Beam": {
+   "id": 68,
+   "boss": false
+  },
+  "Ridley": {
+   "id": 170,
+   "boss": true
+  },
+  "Energy Tank, Ridley": {
+   "id": 78,
+   "boss": false
+  },
+  "Screw Attack": {
+   "id": 79,
+   "boss": false
+  },
+  "Energy Tank, Firefleas": {
+   "id": 80,
+   "boss": false
+  },
+  "Reserve Tank, Wrecked Ship": {
+   "id": 129,
+   "boss": false
+  },
+  "Energy Tank, Wrecked Ship": {
+   "id": 132,
+   "boss": false
+  },
+  "Phantoon": {
+   "id": null,
+   "boss": true
+  },
+  "Right Super, Wrecked Ship": {
+   "id": 134,
+   "boss": false
+  },
+  "Gravity Suit": {
+   "id": 135,
+   "boss": false
+  },
+  "Energy Tank, Mama turtle": {
+   "id": 138,
+   "boss": false
+  },
+  "Plasma Beam": {
+   "id": 143,
+   "boss": false
+  },
+  "Reserve Tank, Maridia": {
+   "id": 145,
+   "boss": false
+  },
+  "Spring Ball": {
+   "id": 150,
+   "boss": false
+  },
+  "Energy Tank, Botwoon": {
+   "id": 152,
+   "boss": false
+  },
+  "Draygon": {
+   "id": null,
+   "boss": true
+  },
+  "Space Jump": {
+   "id": 154,
+   "boss": false
+  },
+  "Mother Brain": {
+   "id": null,
+   "boss": true
+  },
+  "Spore Spawn": {
+   "id": null,
+   "boss": true
+  },
+  "Botwoon": {
+   "id": null,
+   "boss": true
+  },
+  "Crocomire": {
+   "id": null,
+   "boss": true
+  },
+  "Golden Torizo": {
+   "id": null,
+   "boss": true
+  },
+  "Power Bomb (Crateria surface)": {
+   "id": 0,
+   "boss": false
+  },
+  "Missile (outside Wrecked Ship bottom)": {
+   "id": 1,
+   "boss": false
+  },
+  "Missile (outside Wrecked Ship top)": {
+   "id": 2,
+   "boss": false
+  },
+  "Missile (outside Wrecked Ship middle)": {
+   "id": 3,
+   "boss": false
+  },
+  "Missile (Crateria moat)": {
+   "id": 4,
+   "boss": false
+  },
+  "Missile (Crateria bottom)": {
+   "id": 6,
+   "boss": false
+  },
+  "Missile (Crateria gauntlet right)": {
+   "id": 9,
+   "boss": false
+  },
+  "Missile (Crateria gauntlet left)": {
+   "id": 10,
+   "boss": false
+  },
+  "Super Missile (Crateria)": {
+   "id": 11,
+   "boss": false
+  },
+  "Missile (Crateria middle)": {
+   "id": 12,
+   "boss": false
+  },
+  "Power Bomb (green Brinstar bottom)": {
+   "id": 13,
+   "boss": false
+  },
+  "Super Missile (pink Brinstar)": {
+   "id": 14,
+   "boss": false
+  },
+  "Missile (green Brinstar below super missile)": {
+   "id": 15,
+   "boss": false
+  },
+  "Super Missile (green Brinstar top)": {
+   "id": 16,
+   "boss": false
+  },
+  "Missile (green Brinstar behind missile)": {
+   "id": 18,
+   "boss": false
+  },
+  "Missile (green Brinstar behind reserve tank)": {
+   "id": 19,
+   "boss": false
+  },
+  "Missile (pink Brinstar top)": {
+   "id": 21,
+   "boss": false
+  },
+  "Missile (pink Brinstar bottom)": {
+   "id": 22,
+   "boss": false
+  },
+  "Power Bomb (pink Brinstar)": {
+   "id": 24,
+   "boss": false
+  },
+  "Missile (green Brinstar pipe)": {
+   "id": 25,
+   "boss": false
+  },
+  "Power Bomb (blue Brinstar)": {
+   "id": 27,
+   "boss": false
+  },
+  "Missile (blue Brinstar middle)": {
+   "id": 28,
+   "boss": false
+  },
+  "Super Missile (green Brinstar bottom)": {
+   "id": 31,
+   "boss": false
+  },
+  "Missile (blue Brinstar bottom)": {
+   "id": 34,
+   "boss": false
+  },
+  "Missile (blue Brinstar top)": {
+   "id": 36,
+   "boss": false
+  },
+  "Missile (blue Brinstar behind missile)": {
+   "id": 37,
+   "boss": false
+  },
+  "Power Bomb (red Brinstar sidehopper room)": {
+   "id": 39,
+   "boss": false
+  },
+  "Power Bomb (red Brinstar spike room)": {
+   "id": 40,
+   "boss": false
+  },
+  "Missile (red Brinstar spike room)": {
+   "id": 41,
+   "boss": false
+  },
+  "Missile (Kraid)": {
+   "id": 44,
+   "boss": false
+  },
+  "Missile (lava room)": {
+   "id": 49,
+   "boss": false
+  },
+  "Missile (below Ice Beam)": {
+   "id": 51,
+   "boss": false
+  },
+  "Missile (above Crocomire)": {
+   "id": 54,
+   "boss": false
+  },
+  "Missile (Hi-Jump Boots)": {
+   "id": 55,
+   "boss": false
+  },
+  "Energy Tank (Hi-Jump Boots)": {
+   "id": 56,
+   "boss": false
+  },
+  "Power Bomb (Crocomire)": {
+   "id": 57,
+   "boss": false
+  },
+  "Missile (below Crocomire)": {
+   "id": 58,
+   "boss": false
+  },
+  "Missile (Grapple Beam)": {
+   "id": 59,
+   "boss": false
+  },
+  "Missile (Norfair Reserve Tank)": {
+   "id": 62,
+   "boss": false
+  },
+  "Missile (bubble Norfair green door)": {
+   "id": 63,
+   "boss": false
+  },
+  "Missile (bubble Norfair)": {
+   "id": 64,
+   "boss": false
+  },
+  "Missile (Speed Booster)": {
+   "id": 65,
+   "boss": false
+  },
+  "Missile (Wave Beam)": {
+   "id": 67,
+   "boss": false
+  },
+  "Missile (Gold Torizo)": {
+   "id": 70,
+   "boss": false
+  },
+  "Super Missile (Gold Torizo)": {
+   "id": 71,
+   "boss": false
+  },
+  "Missile (Mickey Mouse room)": {
+   "id": 73,
+   "boss": false
+  },
+  "Missile (lower Norfair above fire flea room)": {
+   "id": 74,
+   "boss": false
+  },
+  "Power Bomb (lower Norfair above fire flea room)": {
+   "id": 75,
+   "boss": false
+  },
+  "Power Bomb (Power Bombs of shame)": {
+   "id": 76,
+   "boss": false
+  },
+  "Missile (lower Norfair near Wave Beam)": {
+   "id": 77,
+   "boss": false
+  },
+  "Missile (Wrecked Ship middle)": {
+   "id": 128,
+   "boss": false
+  },
+  "Missile (Gravity Suit)": {
+   "id": 130,
+   "boss": false
+  },
+  "Missile (Wrecked Ship top)": {
+   "id": 131,
+   "boss": false
+  },
+  "Super Missile (Wrecked Ship left)": {
+   "id": 133,
+   "boss": false
+  },
+  "Missile (green Maridia shinespark)": {
+   "id": 136,
+   "boss": false
+  },
+  "Super Missile (green Maridia)": {
+   "id": 137,
+   "boss": false
+  },
+  "Missile (green Maridia tatori)": {
+   "id": 139,
+   "boss": false
+  },
+  "Super Missile (yellow Maridia)": {
+   "id": 140,
+   "boss": false
+  },
+  "Missile (yellow Maridia super missile)": {
+   "id": 141,
+   "boss": false
+  },
+  "Missile (yellow Maridia false wall)": {
+   "id": 142,
+   "boss": false
+  },
+  "Missile (left Maridia sand pit room)": {
+   "id": 144,
+   "boss": false
+  },
+  "Missile (right Maridia sand pit room)": {
+   "id": 146,
+   "boss": false
+  },
+  "Power Bomb (right Maridia sand pit room)": {
+   "id": 147,
+   "boss": false
+  },
+  "Missile (pink Maridia)": {
+   "id": 148,
+   "boss": false
+  },
+  "Super Missile (pink Maridia)": {
+   "id": 149,
+   "boss": false
+  },
+  "Missile (Draygon)": {
+   "id": 151,
+   "boss": false
+  }
+ },
+ "rando_settings": {
+  "suits_restriction": false,
+  "morph": "early",
+  "super_fun": []
+ },
+ "rando_item_table": 1859584,
+ "own_player_index": 1
+}

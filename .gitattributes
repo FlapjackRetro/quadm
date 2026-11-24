@@ -1,0 +1,4 @@
+# Keep shell scripts and patches LF on every platform (MSYS2 bash and git apply need it).
+*.sh text eol=lf
+*.patch -text
+deps.lock text eol=lf

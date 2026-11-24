@@ -1,0 +1,7464 @@
+{
+ "format": 1,
+ "game": "m1",
+ "title": "Metroid: Zero Mission",
+ "source": {
+  "apworld": "mzm",
+  "world_version": "0.5.3",
+  "options": {
+   "goal": "mecha_ridley",
+   "metroid_dna_required": 0,
+   "metroid_dna_available": 0,
+   "game_difficulty": "normal",
+   "chozodia_access": "open",
+   "layout_patches": "true",
+   "selected_patches": [],
+   "morph_ball": "early",
+   "fully_powered_suit": "start_with",
+   "walljumps": "enabled",
+   "spring_ball": false,
+   "logic_difficulty": "advanced",
+   "combat_logic_difficulty": "normal",
+   "ibj_in_logic": "horizontal_and_vertical",
+   "hazard_runs": "normal",
+   "tricky_shinesparks": true,
+   "tricks_allowed": [],
+   "tricks_denied": []
+  },
+  "tricks_in_logic": [
+   "Acid Worm Skip Grip And Bombs",
+   "Acid Worm Skip Grip Only",
+   "Acid Worm Skip Tricky Spark",
+   "Alpha PB Area Ice Escape",
+   "Balljump to IBJ From Acid",
+   "Behind Ice Beam Shaft Hard Mode Enemy Freeze",
+   "Brinstar Acid Near Varia Acid Dive - Normal",
+   "Brinstar Ceiling E-Tank Tricky Spark",
+   "Brinstar Ripper Climb Tricky Spark",
+   "Brinstar Ripper Climb Zoomer Freeze",
+   "Brinstar Top Access Damage Boost",
+   "Brinstar Varia Suit Power Bomb",
+   "Chozo Ghost Shinespark No Screw",
+   "Chozodia Lava Dive Escape - Normal",
+   "Chozodia Lava Dive Item - Normal",
+   "Chozodia Pirates Enemy Freezes",
+   "Chozodia Under Tube Items Ballspark",
+   "Crateria Northeast Corner Tricky Spark",
+   "Crateria Upper Access Tricky Spark",
+   "Crateria-Chozodia Door Get-Around Walljump",
+   "Kraid Bottom Escape Enemy Freeze",
+   "Kraid Bottom Escape Get-Around Walljump",
+   "Kraid Quad Ball Cannon Crumble Grip Hi-Jump",
+   "Kraid Quad Ball Cannon No Bombs",
+   "Kraid Right Shaft Balljump Climb",
+   "Kraid Right Shaft Enemy Freeze",
+   "Kraid Unknown Item Spaceboost",
+   "Kraid Unknown Item With 2 PBs",
+   "Kraid Zipline Morph Jump Without Ziplines",
+   "Kraid-Norfair Shortcut",
+   "Lower Norfair Lava Dive - Normal",
+   "Lower Norfair Wave Beam Skip Tricky Spark",
+   "Lower Norfair Wave Beam Skip With Bombs",
+   "Lower Norfair to Right Shaft Hellrun - Normal",
+   "Mecha Ridley Hall PB Skip",
+   "Mother Brain Access Ice Only",
+   "Mother Brain Access Wall Jump",
+   "Mothership Upper Access Walljump",
+   "Norfair Above Ice Hellrun - Normal",
+   "Norfair Behind Lower Super Missile Door - Left Damage Boost",
+   "Norfair Behind Lower Super Missile Door - Left Enemy Freeze",
+   "Norfair Big Room Entrance Enemy Freeze",
+   "Norfair Big Room Walljump",
+   "Norfair Bomb Trap PB Only",
+   "Norfair Ice Beam Hi-Jump Only",
+   "Norfair Larvae Room Missiles",
+   "Norfair Right Shaft Get-Around Walljump",
+   "Norfair Right Shaft to Lower Hellrun - Normal",
+   "Norfair Under Crateria Elevator Enemy Freeze",
+   "Norfair Under Elevator Hellrun - Normal",
+   "Norfair Under Wave Hellrun Left - Normal",
+   "Norfair Under Wave Hellrun Right - Normal",
+   "Norfair-Ridley Shortcut",
+   "Ridley Bomb Puzzle No Grip",
+   "Ridley Bomb Puzzle Power Bombs",
+   "Ridley Fake Floor Skip",
+   "Ridley Hellrun - Normal",
+   "Ridley Left Shaft Climb Tricky Spark",
+   "Ridley Northeast Corner Get-Around Walljump",
+   "Ridley Right Shaft Shortcut",
+   "Ridley Southwest Puzzle Crumble Jump",
+   "Rising Midair Morph With Space Jump",
+   "Screw Attack Access Enemy Freeze",
+   "Screw Attack Access Shinespark",
+   "Tourian Acid Dive - Normal",
+   "Tourian Escape Hard Mode IBJ",
+   "Tourian Escape Shinespark",
+   "Varia Area Access Enemy Freeze",
+   "Varia Area Access Get-Around Walljump",
+   "Varia Area Access Tricky Spark"
+  ]
+ },
+ "preset": {
+  "logic": "hard",
+  "goal": "mecha_ridley"
+ },
+ "start": {
+  "region": "Menu",
+  "inventory": [
+   "Fully Powered Suit",
+   "Wall Jump"
+  ]
+ },
+ "goal": {
+  "item": "Mission Accomplished!"
+ },
+ "items": {
+  "pool": {
+   "Long Beam": 1,
+   "Charge Beam": 1,
+   "Ice Beam": 1,
+   "Wave Beam": 1,
+   "Plasma Beam": 1,
+   "Bomb": 1,
+   "Varia Suit": 1,
+   "Gravity Suit": 1,
+   "Speed Booster": 1,
+   "Hi-Jump": 1,
+   "Screw Attack": 1,
+   "Space Jump": 1,
+   "Power Grip": 1,
+   "Energy Tank": 12,
+   "Power Bomb Tank": 9,
+   "Super Missile Tank": 15,
+   "Missile Tank": 51
+  },
+  "early": [
+   "Morph Ball"
+  ]
+ },
+ "regions": {
+  "Menu": {
+   "hint": null,
+   "exits": [
+    {
+     "name": "Game Start",
+     "to": "Brinstar Start",
+     "rule": true
+    }
+   ]
+  },
+  "Brinstar Start": {
+   "hint": "in Brinstar",
+   "exits": [
+    {
+     "name": "Brinstar Start -> Main Shaft",
+     "to": "Brinstar Main",
+     "rule": {
+      "item": "Morph Ball"
+     }
+    },
+    {
+     "name": "Brinstar -> Kraid Elevator",
+     "to": "Kraid Main",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Brinstar -> Crateria Ballcannon",
+     "to": "Crateria Left",
+     "rule": {
+      "and": [
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Brinstar Main": {
+   "hint": "in Brinstar",
+   "exits": [
+    {
+     "name": "Brinstar Main -> Brinstar Top",
+     "to": "Brinstar Top",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "or": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "item": "Power Bomb Tank"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "item": "Screw Attack"
+           }
+          ]
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "or": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "item": "Power Bomb Tank"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "item": "Screw Attack"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Brinstar Main -> Past Hives",
+     "to": "Brinstar Past Hives",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Brinstar -> Norfair Elevator",
+     "to": "Norfair Main",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Brinstar -> Tourian Elevator",
+     "to": "Tourian",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Kraid Defeated"
+       },
+       {
+        "item": "Ridley Defeated"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Brinstar Top": {
+   "hint": "in Brinstar",
+   "exits": [
+    {
+     "name": "Brinstar Top -> Past Hives",
+     "to": "Brinstar Past Hives",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Brinstar Top -> Varia Area",
+     "to": "Brinstar Varia Area",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Space Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "or": [
+             {
+              "item": "Hi-Jump"
+             },
+             {
+              "item": "Power Grip"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Bomb"
+               }
+              ]
+             },
+             {
+              "item": "Space Jump"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "or": [
+             {
+              "item": "Missile Tank"
+             },
+             {
+              "item": "Super Missile Tank"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Brinstar Varia Area": {
+   "hint": "in Brinstar",
+   "exits": []
+  },
+  "Brinstar Past Hives": {
+   "hint": "in Brinstar",
+   "exits": [
+    {
+     "name": "Brinstar Past Hives -> Top",
+     "to": "Brinstar Top",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Kraid Main": {
+   "hint": "in Kraid's lair",
+   "exits": [
+    {
+     "name": "Kraid Main -> Acid Worm Area",
+     "to": "Kraid Acid Worm Area",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       },
+       {
+        "or": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Ice Beam"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Hi-Jump"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Kraid Main -> Left Shaft",
+     "to": "Kraid Left Shaft",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Ziplines Activated"
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Gravity Suit"
+           },
+           {
+            "or": [
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Bomb"
+               }
+              ]
+             },
+             {
+              "item": "Speed Booster"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Kraid Acid Worm Area": {
+   "hint": "in Kraid's lair",
+   "exits": []
+  },
+  "Kraid Left Shaft": {
+   "hint": "in Kraid's lair",
+   "exits": [
+    {
+     "name": "Kraid Left Shaft -> Bottom",
+     "to": "Kraid Bottom",
+     "rule": {
+      "loc": "Kraid Unknown Item Statue"
+     }
+    }
+   ]
+  },
+  "Kraid Bottom": {
+   "hint": "in Kraid's lair",
+   "exits": [
+    {
+     "name": "Kraid -> Lower Norfair Shortcut",
+     "to": "Lower Norfair",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Main": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair -> Crateria Elevator",
+     "to": "Lower Crateria",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Long Beam"
+         },
+         {
+          "sum": {
+           "Missile Tank": 5,
+           "Super Missile Tank": 2
+          },
+          "atLeast": 1
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Norfair Elevator -> Right Shaft",
+     "to": "Norfair Right Shaft",
+     "rule": {
+      "or": [
+       {
+        "item": "Hi-Jump"
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "and": [
+         {
+          "item": "Super Missile Tank"
+         },
+         {
+          "item": "Ice Beam"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Right Shaft": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair Right Shaft -> Upper",
+     "to": "Norfair Upper Right Shaft",
+     "rule": true
+    },
+    {
+     "name": "Norfair Right Shaft -> Under Elevator",
+     "to": "Norfair Under Brinstar Elevator",
+     "rule": {
+      "or": [
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Upper Right Shaft": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair Upper Right -> Behind Ice Beam",
+     "to": "Norfair Behind Ice Beam",
+     "rule": {
+      "and": [
+       {
+        "loc": "Norfair Ice Beam"
+       },
+       {
+        "or": [
+         {
+          "item": "Long Beam"
+         },
+         {
+          "sum": {
+           "Missile Tank": 5,
+           "Super Missile Tank": 2
+          },
+          "atLeast": 2
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "item": "Wave Beam"
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Behind Ice Beam": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair Ridley Shortcut",
+     "to": "Norfair Bottom",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Hi-Jump"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Power Bomb Tank"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Under Brinstar Elevator": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair Right Shaft -> Lower Shaft",
+     "to": "Norfair Lower Right Shaft",
+     "rule": {
+      "or": [
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "or": [
+               {
+                "and": [
+                 {
+                  "item": "Morph Ball"
+                 },
+                 {
+                  "item": "Bomb"
+                 }
+                ]
+               },
+               {
+                "item": "Power Grip"
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "item": "Missile Tank"
+               },
+               {
+                "item": "Super Missile Tank"
+               },
+               {
+                "item": "Hi-Jump"
+               },
+               {
+                "item": "Power Grip"
+               },
+               {
+                "and": [
+                 {
+                  "item": "Morph Ball"
+                 },
+                 {
+                  "item": "Bomb"
+                 }
+                ]
+               },
+               {
+                "item": "Space Jump"
+               }
+              ]
+             },
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Bomb"
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "or": [
+               {
+                "item": "Missile Tank"
+               },
+               {
+                "item": "Super Missile Tank"
+               }
+              ]
+             },
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "or": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "item": "Power Bomb Tank"
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "item": "Varia Suit"
+               },
+               {
+                "item": "Energy Tank",
+                "count": 4
+               },
+               {
+                "and": [
+                 {
+                  "item": "Energy Tank",
+                  "count": 3
+                 },
+                 {
+                  "item": "Morph Ball"
+                 },
+                 {
+                  "item": "Bomb"
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "item": "Speed Booster"
+                 },
+                 {
+                  "item": "Power Bomb Tank"
+                 },
+                 {
+                  "item": "Energy Tank",
+                  "count": 3
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "item": "Space Jump"
+                 },
+                 {
+                  "item": "Energy Tank",
+                  "count": 2
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "item": "Space Jump"
+               },
+               {
+                "and": [
+                 {
+                  "item": "Morph Ball"
+                 },
+                 {
+                  "item": "Bomb"
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "or": [
+                   {
+                    "item": "Bomb"
+                   },
+                   {
+                    "item": "Power Bomb Tank"
+                   },
+                   {
+                    "item": "Screw Attack"
+                   }
+                  ]
+                 },
+                 {
+                  "item": "Speed Booster"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Lower Right Shaft": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair Lower Shaft -> Under Brinstar Elevator",
+     "to": "Norfair Under Brinstar Elevator",
+     "rule": {
+      "item": "Screw Attack"
+     }
+    },
+    {
+     "name": "Norfair Right Shaft -> Lower Norfair",
+     "to": "Lower Norfair",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Varia Suit"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 4
+         },
+         {
+          "and": [
+           {
+            "item": "Energy Tank",
+            "count": 3
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Power Bomb Tank"
+           },
+           {
+            "item": "Energy Tank",
+            "count": 3
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Space Jump"
+           },
+           {
+            "item": "Energy Tank",
+            "count": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Space Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank"
+             },
+             {
+              "item": "Screw Attack"
+             }
+            ]
+           },
+           {
+            "item": "Speed Booster"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Norfair Right Shaft -> LRS By Hijump",
+     "to": "Norfair LRS By Hi-Jump",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair LRS By Hi-Jump": {
+   "hint": "in upper Norfair",
+   "exits": [
+    {
+     "name": "Norfair LRS By HiJump -> Lower Right Shaft",
+     "to": "Norfair Lower Right Shaft",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Lower Norfair": {
+   "hint": "in lower Norfair",
+   "exits": [
+    {
+     "name": "Lower Norfair -> Screw Attack",
+     "to": "Norfair Screw Attack Area",
+     "rule": {
+      "or": [
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 5
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Lower Norfair -> Behind Super Missile Door",
+     "to": "Norfair Behind Super Door",
+     "rule": {
+      "and": [
+       {
+        "item": "Super Missile Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         },
+         {
+          "and": [
+           {
+            "item": "Wave Beam"
+           },
+           {
+            "item": "Long Beam"
+           },
+           {
+            "or": [
+             {
+              "item": "Power Grip"
+             },
+             {
+              "and": [
+               {
+                "item": "Gravity Suit"
+               },
+               {
+                "or": [
+                 {
+                  "and": [
+                   {
+                    "item": "Morph Ball"
+                   },
+                   {
+                    "item": "Bomb"
+                   }
+                  ]
+                 },
+                 {
+                  "and": [
+                   {
+                    "item": "Morph Ball"
+                   },
+                   {
+                    "item": "Power Grip"
+                   }
+                  ]
+                 },
+                 {
+                  "and": [
+                   {
+                    "item": "Morph Ball"
+                   },
+                   {
+                    "item": "Hi-Jump"
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Lower Norfair -> Kraid",
+     "to": "Kraid Bottom",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "item": "Ice Beam"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Lower Norfair -> Bottom",
+     "to": "Norfair Bottom",
+     "rule": {
+      "and": [
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 2
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "or": [
+         {
+          "item": "Wave Beam"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "and": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Long Beam"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "item": "Varia Suit"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Power Grip"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Wave Beam"
+         },
+         {
+          "item": "Power Bomb Tank"
+         },
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Plasma Beam"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Lower Norfair -> Lower Right Shaft",
+     "to": "Norfair Lower Right Shaft",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Varia Suit"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 2
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Screw Attack Area": {
+   "hint": "in lower Norfair",
+   "exits": [
+    {
+     "name": "Norfair Screw Attack -> Lower Norfair",
+     "to": "Lower Norfair",
+     "rule": {
+      "or": [
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 4
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Norfair Behind Super Door": {
+   "hint": "in lower Norfair",
+   "exits": []
+  },
+  "Norfair Bottom": {
+   "hint": "in lower Norfair",
+   "exits": [
+    {
+     "name": "Norfair Bottom -> LRS by HiJump",
+     "to": "Norfair LRS By Hi-Jump",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Missile Tank"
+           },
+           {
+            "item": "Super Missile Tank"
+           }
+          ]
+         },
+         {
+          "loc": "Norfair Right Shaft Bottom"
+         },
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "or": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "item": "Power Bomb Tank"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "item": "Wave Beam"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Norfair -> Ridley Elevator",
+     "to": "Ridley Main",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 20
+       },
+       {
+        "item": "Super Missile Tank",
+        "count": 3
+       },
+       {
+        "item": "Missile Tank"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Norfair Bottom -> Screw Attack",
+     "to": "Norfair Screw Attack Area",
+     "rule": {
+      "and": [
+       {
+        "item": "Ridley Defeated"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Norfair Bottom -> Central Right Shaft",
+     "to": "Norfair Right Shaft",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    }
+   ]
+  },
+  "Ridley Main": {
+   "hint": "in Ridley's lair",
+   "exits": [
+    {
+     "name": "Ridley Elevator -> Left Shaft",
+     "to": "Ridley Left Shaft",
+     "rule": {
+      "and": [
+       {
+        "item": "Super Missile Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Varia Suit"
+         },
+         {
+          "sum": {
+           "Missile Tank": 5,
+           "Super Missile Tank": 2
+          },
+          "atLeast": 6
+         },
+         {
+          "item": "Plasma Beam"
+         },
+         {
+          "item": "Energy Tank"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Ridley Elevator -> Right Shaft Shortcut",
+     "to": "Ridley Right Shaft",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "item": "Power Grip"
+           }
+          ]
+         },
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "and": [
+           {
+            "item": "Speed Booster"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Power Grip"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Ridley Left Shaft": {
+   "hint": "in Ridley's lair",
+   "exits": [
+    {
+     "name": "Ridley Left Shaft -> SW Puzzle",
+     "to": "Ridley SW Puzzle",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    },
+    {
+     "name": "Ridley Left Shaft -> Right Shaft",
+     "to": "Ridley Right Shaft",
+     "rule": true
+    }
+   ]
+  },
+  "Ridley SW Puzzle": {
+   "hint": "in Ridley's lair",
+   "exits": []
+  },
+  "Ridley Right Shaft": {
+   "hint": "in Ridley's lair",
+   "exits": [
+    {
+     "name": "Ridley Right Shaft -> Left Shaft",
+     "to": "Ridley Left Shaft",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Space Jump"
+         },
+         {
+          "or": [
+           {
+            "item": "Power Grip"
+           },
+           {
+            "and": [
+             {
+              "item": "Speed Booster"
+             },
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "or": [
+           {
+            "item": "Power Grip"
+           },
+           {
+            "and": [
+             {
+              "item": "Hi-Jump"
+             },
+             {
+              "item": "Speed Booster"
+             },
+             {
+              "item": "Morph Ball"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Ridley Right Shaft -> Speed Puzzles",
+     "to": "Ridley Speed Puzzles",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    },
+    {
+     "name": "Ridley Right Shaft -> Central",
+     "to": "Central Ridley",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Ridley Right Shaft -> SW Puzzle",
+     "to": "Ridley SW Puzzle",
+     "rule": {
+      "item": "Speed Booster"
+     }
+    }
+   ]
+  },
+  "Ridley Speed Puzzles": {
+   "hint": "in Ridley's lair",
+   "exits": []
+  },
+  "Central Ridley": {
+   "hint": "in Ridley's lair",
+   "exits": [
+    {
+     "name": "Ridley Central -> Ridley's Room",
+     "to": "Ridley Room",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         },
+         {
+          "item": "Charge Beam"
+         }
+        ]
+       },
+       {
+        "item": "Missile Tank",
+        "count": 5
+       },
+       {
+        "item": "Energy Tank",
+        "count": 3
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Ice Beam"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Ridley Room": {
+   "hint": "in Ridley's lair",
+   "exits": []
+  },
+  "Tourian": {
+   "hint": "in Tourian",
+   "exits": [
+    {
+     "name": "Tourian -> Escape Shaft",
+     "to": "Tourian Escape Shaft",
+     "rule": {
+      "and": [
+       {
+        "item": "Mother Brain Defeated"
+       },
+       {
+        "item": "Chozo Ghost Defeated"
+       },
+       {
+        "or": [
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 4
+         },
+         {
+          "and": [
+           {
+            "item": "Varia Suit"
+           },
+           {
+            "item": "Energy Tank",
+            "count": 2
+           }
+          ]
+         },
+         {
+          "item": "Gravity Suit"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Tourian Escape Shaft": {
+   "hint": "in Tourian",
+   "exits": []
+  },
+  "Lower Crateria": {
+   "hint": "in Crateria",
+   "exits": [
+    {
+     "name": "Lower Crateria -> Upper Right Crateria",
+     "to": "Upper Right Crateria",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "or": [
+           {
+            "item": "Space Jump"
+           },
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "and": [
+             {
+              "item": "Speed Booster"
+             },
+             {
+              "item": "Power Bomb Tank"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Lower Crateria -> Upper Left Crateria",
+     "to": "Upper Left Crateria",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Gravity Suit"
+         },
+         {
+          "or": [
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "item": "Power Grip"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Bomb"
+             }
+            ]
+           },
+           {
+            "item": "Space Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Crateria -> Chozodia Lower Door",
+     "to": "Chozodia Under Tube",
+     "rule": {
+      "and": [
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "item": "Morph Ball"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Upper Right Crateria": {
+   "hint": "in Crateria",
+   "exits": [
+    {
+     "name": "Upper Right Crateria -> Power Grip",
+     "to": "Crateria Power Grip",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Crateria -> Chozodia Upper Door",
+     "to": "Chozodia Ruins",
+     "rule": {
+      "and": [
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "loc": "Crateria Northeast Corner"
+         },
+         {
+          "and": [
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "item": "Power Grip"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Upper Left Crateria": {
+   "hint": "in Crateria",
+   "exits": [
+    {
+     "name": "Upper Left Crateria -> Power Grip",
+     "to": "Crateria Power Grip",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Upper Left Crateria -> Upper Right Crateria",
+     "to": "Upper Right Crateria",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "and": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Crateria Power Grip": {
+   "hint": "in Crateria",
+   "exits": []
+  },
+  "Crateria Left": {
+   "hint": "in Crateria",
+   "exits": [
+    {
+     "name": "Crateria Left -> Landing Site",
+     "to": "Lower Crateria",
+     "rule": {
+      "or": [
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Crateria -> Tourian",
+     "to": "Tourian Escape Shaft",
+     "rule": {
+      "and": [
+       {
+        "item": "Mother Brain Defeated"
+       },
+       {
+        "item": "Chozo Ghost Defeated"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Ruins": {
+   "hint": "in the Chozo Ruins",
+   "exits": [
+    {
+     "name": "Chozo Ruins -> Chozo Ruins Test",
+     "to": "Chozodia Ruins Test Area",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank",
+          "count": 3
+         },
+         {
+          "and": [
+           {
+            "item": "Power Bomb Tank",
+            "count": 2
+           },
+           {
+            "or": [
+             {
+              "item": "Screw Attack"
+             },
+             {
+              "item": "Wave Beam"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Power Bomb Tank",
+            "count": 2
+           },
+           {
+            "sum": {
+             "Missile Tank": 5,
+             "Super Missile Tank": 2
+            },
+            "atLeast": 3
+           },
+           {
+            "or": [
+             {
+              "item": "Missile Tank"
+             },
+             {
+              "item": "Super Missile Tank"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Missile Tank",
+              "count": 4
+             },
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Plasma Beam"
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 3
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Missile Tank",
+              "count": 10
+             },
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Plasma Beam"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Varia Suit"
+             },
+             {
+              "item": "Gravity Suit"
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 5
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozo Ruins -> Glass Tube",
+     "to": "Chozodia Glass Tube",
+     "rule": true
+    }
+   ]
+  },
+  "Chozodia Ruins Test Area": {
+   "hint": "in the Chozo Ruins",
+   "exits": [
+    {
+     "name": "Chozo Ruins Test -> Chozo Ruins",
+     "to": "Chozodia Ruins",
+     "rule": {
+      "and": [
+       {
+        "item": "Chozo Ghost Defeated"
+       },
+       {
+        "or": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Power Grip"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Screw Attack"
+             },
+             {
+              "and": [
+               {
+                "or": [
+                 {
+                  "item": "Missile Tank"
+                 },
+                 {
+                  "item": "Super Missile Tank"
+                 }
+                ]
+               },
+               {
+                "or": [
+                 {
+                  "item": "Bomb"
+                 },
+                 {
+                  "item": "Power Bomb Tank"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Gravity Suit"
+             },
+             {
+              "item": "Energy Tank",
+              "count": 3
+             },
+             {
+              "and": [
+               {
+                "item": "Varia Suit"
+               },
+               {
+                "item": "Energy Tank",
+                "count": 2
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Power Bomb Tank",
+              "count": 2
+             },
+             {
+              "and": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "item": "Power Bomb Tank"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "item": "Screw Attack"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Glass Tube": {
+   "hint": "in the Chozo Ruins",
+   "exits": [
+    {
+     "name": "Chozodia Glass Tube -> Under Tube",
+     "to": "Chozodia Under Tube",
+     "rule": {
+      "or": [
+       {
+        "item": "Power Bomb Tank",
+        "count": 2
+       },
+       {
+        "and": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozodia Glass Tube -> Chozo Ruins",
+     "to": "Chozodia Ruins",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozodia Glass Tube -> Mothership Central",
+     "to": "Chozodia Mothership Central",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Missile Tank",
+              "count": 4
+             },
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Plasma Beam"
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 3
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Missile Tank",
+              "count": 10
+             },
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Plasma Beam"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Varia Suit"
+             },
+             {
+              "item": "Gravity Suit"
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 5
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Ice Beam"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Under Tube": {
+   "hint": "in the Chozo Ruins",
+   "exits": [
+    {
+     "name": "Chozodia Under Tube -> Crateria",
+     "to": "Lower Crateria",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozodia Under Tube -> Glass Tube",
+     "to": "Chozodia Glass Tube",
+     "rule": {
+      "or": [
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Bomb"
+             }
+            ]
+           },
+           {
+            "item": "Space Jump"
+           }
+          ]
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Mothership Central": {
+   "hint": "in the Pirates' mother ship",
+   "exits": [
+    {
+     "name": "Chozodia Central Mothership -> Lower Mothership",
+     "to": "Chozodia Mothership Lower",
+     "rule": {
+      "and": [
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         },
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Ice Beam"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozodia Central Mothership -> Upper Mothership",
+     "to": "Chozodia Mothership Upper",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "and": [
+           {
+            "sum": {
+             "Missile Tank": 5,
+             "Super Missile Tank": 2
+            },
+            "atLeast": 5
+           },
+           {
+            "or": [
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Bomb"
+               }
+              ]
+             },
+             {
+              "item": "Space Jump"
+             },
+             {
+              "item": "Hi-Jump"
+             },
+             {
+              "item": "Ice Beam"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "sum": {
+               "Missile Tank": 5,
+               "Super Missile Tank": 2
+              },
+              "atLeast": 4
+             },
+             {
+              "item": "Screw Attack"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Bomb"
+               }
+              ]
+             },
+             {
+              "item": "Space Jump"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank",
+              "count": 2
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Screw Attack"
+             },
+             {
+              "sum": {
+               "Missile Tank": 5,
+               "Super Missile Tank": 2
+              },
+              "atLeast": 5
+             },
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank",
+              "count": 2
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Mothership Lower": {
+   "hint": "in the Pirates' mother ship",
+   "exits": [
+    {
+     "name": "Chozodia Lower Mothership -> Upper Mothership",
+     "to": "Chozodia Mothership Upper",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Mothership Upper": {
+   "hint": "in the Pirates' mother ship",
+   "exits": [
+    {
+     "name": "Chozodia Upper Mothership -> Lower Mothership",
+     "to": "Chozodia Mothership Lower",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "sum": {
+           "Missile Tank": 5,
+           "Super Missile Tank": 2
+          },
+          "atLeast": 2
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "sum": {
+           "Missile Tank": 5,
+           "Super Missile Tank": 2
+          },
+          "atLeast": 4
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozodia Upper Mothership -> Deep Mothership",
+     "to": "Chozodia Deep Mothership",
+     "rule": {
+      "or": [
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Missile Tank"
+           },
+           {
+            "item": "Super Missile Tank"
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Bomb"
+             }
+            ]
+           },
+           {
+            "item": "Space Jump"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Super Missile Tank"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Deep Mothership": {
+   "hint": "in the Pirates' mother ship",
+   "exits": [
+    {
+     "name": "Chozodia Deep Mothership -> Cockpit",
+     "to": "Chozodia Mothership Cockpit",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Missile Tank",
+              "count": 4
+             },
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Plasma Beam"
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 3
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "item": "Missile Tank",
+              "count": 10
+             },
+             {
+              "item": "Ice Beam"
+             },
+             {
+              "item": "Plasma Beam"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "item": "Varia Suit"
+             },
+             {
+              "item": "Gravity Suit"
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 5
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Mothership Cockpit": {
+   "hint": "in the Pirates' mother ship",
+   "exits": [
+    {
+     "name": "Chozodia Cockpit -> Original PB",
+     "to": "Chozodia Original Power Bomb Room",
+     "rule": {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Hi-Jump"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "item": "Energy Tank",
+            "count": 3
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "name": "Chozodia Cockpit -> Mecha Ridley",
+     "to": "Chozodia Mecha Ridley Hallway",
+     "rule": {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Power Bomb Tank"
+           },
+           {
+            "or": [
+             {
+              "item": "Hi-Jump"
+             },
+             {
+              "item": "Power Grip"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Bomb"
+               }
+              ]
+             },
+             {
+              "item": "Space Jump"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "item": "Ice Beam"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Hi-Jump"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Power Bomb Tank"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "item": "Power Bomb Tank"
+             },
+             {
+              "sum": {
+               "Missile Tank": 5,
+               "Super Missile Tank": 2
+              },
+              "atLeast": 4
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Chozodia Original Power Bomb Room": {
+   "hint": "in the Pirates' mother ship",
+   "exits": []
+  },
+  "Chozodia Mecha Ridley Hallway": {
+   "hint": "in the Pirates' mother ship",
+   "exits": []
+  }
+ },
+ "locations": {
+  "Brinstar Morph Ball": {
+   "region": "Brinstar Start",
+   "id": 0,
+   "rule": true
+  },
+  "Brinstar Morph Ball Cannon": {
+   "region": "Brinstar Start",
+   "id": 1,
+   "rule": {
+    "and": [
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "item": "Bomb"
+     }
+    ]
+   }
+  },
+  "Brinstar Ceiling E-Tank": {
+   "region": "Brinstar Start",
+   "id": 3,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "item": "Ridley Defeated"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Long Beam": {
+   "region": "Brinstar Main",
+   "id": 2,
+   "rule": {
+    "item": "Morph Ball"
+   }
+  },
+  "Brinstar Main Shaft Left Alcove": {
+   "region": "Brinstar Main",
+   "id": 4,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Screw Attack"
+     }
+    ]
+   }
+  },
+  "Brinstar Ballspark": {
+   "region": "Brinstar Main",
+   "id": 5,
+   "rule": {
+    "and": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "item": "Hi-Jump"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Ripper Climb": {
+   "region": "Brinstar Main",
+   "id": 6,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Grip"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "item": "Super Missile Tank"
+       },
+       {
+        "or": [
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Hi-Jump"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Speed Booster Shortcut": {
+   "region": "Brinstar Main",
+   "id": 7,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Worm Drop": {
+   "region": "Brinstar Main",
+   "id": 9,
+   "rule": {
+    "and": [
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar First Missile": {
+   "region": "Brinstar Main",
+   "id": 11,
+   "rule": {
+    "item": "Morph Ball"
+   }
+  },
+  "Brinstar Behind Hive": {
+   "region": "Brinstar Main",
+   "id": 12,
+   "rule": {
+    "and": [
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Under Bridge": {
+   "region": "Brinstar Main",
+   "id": 13,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Upper Pillar": {
+   "region": "Brinstar Top",
+   "id": 15,
+   "rule": true
+  },
+  "Brinstar Varia Suit": {
+   "region": "Brinstar Varia Area",
+   "id": 8,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Acid Near Varia": {
+   "region": "Brinstar Varia Area",
+   "id": 10,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Long Beam"
+       },
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 5
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Wave Beam"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Varia Suit"
+       },
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Energy Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Post-Hive in Wall": {
+   "region": "Brinstar Past Hives",
+   "id": 14,
+   "rule": true
+  },
+  "Brinstar Behind Bombs": {
+   "region": "Brinstar Past Hives",
+   "id": 16,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Brinstar Bomb": {
+   "region": "Brinstar Past Hives",
+   "id": 17,
+   "rule": {
+    "or": [
+     {
+      "item": "Missile Tank"
+     },
+     {
+      "item": "Super Missile Tank"
+     }
+    ]
+   }
+  },
+  "Brinstar Post-Hive Pillar": {
+   "region": "Brinstar Past Hives",
+   "id": 18,
+   "rule": true
+  },
+  "Kraid Save Room Tunnel": {
+   "region": "Kraid Main",
+   "id": 20,
+   "rule": {
+    "and": [
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Kraid Zipline Morph Jump": {
+   "region": "Kraid Main",
+   "id": 21,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Ziplines Activated"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Grip"
+       },
+       {
+        "or": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Space Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Kraid Acid Ballspark": {
+   "region": "Kraid Main",
+   "id": 24,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     },
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Hi-Jump"
+     }
+    ]
+   }
+  },
+  "Kraid Right Hall Pillar": {
+   "region": "Kraid Main",
+   "id": 27,
+   "rule": {
+    "or": [
+     {
+      "item": "Missile Tank"
+     },
+     {
+      "item": "Super Missile Tank"
+     }
+    ]
+   }
+  },
+  "Kraid Speed Jump": {
+   "region": "Kraid Main",
+   "id": 30,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   }
+  },
+  "Kraid Upper Right Morph Ball Cannon": {
+   "region": "Kraid Main",
+   "id": 31,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "item": "Bomb"
+     }
+    ]
+   }
+  },
+  "Kraid Under Acid Worm": {
+   "region": "Kraid Acid Worm Area",
+   "id": 26,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Kraid Zipline Activator Room": {
+   "region": "Kraid Acid Worm Area",
+   "id": 29,
+   "rule": true
+  },
+  "Kraid Zipline Activator": {
+   "region": "Kraid Acid Worm Area",
+   "id": null,
+   "rule": true,
+   "event": "Ziplines Activated"
+  },
+  "Kraid Behind Giant Hoppers": {
+   "region": "Kraid Left Shaft",
+   "id": 19,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Power Grip"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Kraid Quad Ball Cannon Room": {
+   "region": "Kraid Left Shaft",
+   "id": 22,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       },
+       {
+        "item": "Ziplines Activated"
+       },
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Ziplines Activated"
+       },
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Kraid Unknown Item Statue": {
+   "region": "Kraid Left Shaft",
+   "id": 23,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank",
+        "count": 2
+       },
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Missile Tank"
+           },
+           {
+            "item": "Super Missile Tank"
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "item": "Power Grip"
+           },
+           {
+            "and": [
+             {
+              "item": "Ziplines Activated"
+             },
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "or": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "and": [
+                 {
+                  "item": "Morph Ball"
+                 },
+                 {
+                  "item": "Hi-Jump"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Kraid Speed Booster": {
+   "region": "Kraid Bottom",
+   "id": 25,
+   "rule": {
+    "or": [
+     {
+      "item": "Kraid Defeated"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   }
+  },
+  "Kraid Acid Fall": {
+   "region": "Kraid Bottom",
+   "id": 28,
+   "rule": true
+  },
+  "Kraid": {
+   "region": "Kraid Bottom",
+   "id": null,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "loc": "Kraid Unknown Item Statue"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Missile Tank",
+      "count": 4
+     },
+     {
+      "item": "Energy Tank"
+     }
+    ]
+   },
+   "event": "Kraid Defeated"
+  },
+  "Norfair Hallway to Crateria": {
+   "region": "Norfair Main",
+   "id": 36,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Grip"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "or": [
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Bomb"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Power Grip"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Under Crateria Elevator": {
+   "region": "Norfair Main",
+   "id": 37,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Long Beam"
+       },
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 1
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "or": [
+               {
+                "item": "Bomb"
+               },
+               {
+                "and": [
+                 {
+                  "item": "Morph Ball"
+                 },
+                 {
+                  "item": "Hi-Jump"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Big Room": {
+   "region": "Norfair Right Shaft",
+   "id": 48,
+   "rule": {
+    "or": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Ice Beam"
+     },
+     {
+      "and": [
+       {
+        "item": "Hi-Jump"
+       },
+       {
+        "item": "Power Grip"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Ice Beam": {
+   "region": "Norfair Upper Right Shaft",
+   "id": 45,
+   "rule": {
+    "or": [
+     {
+      "item": "Super Missile Tank"
+     },
+     {
+      "item": "Long Beam"
+     },
+     {
+      "sum": {
+       "Missile Tank": 5,
+       "Super Missile Tank": 2
+      },
+      "atLeast": 2
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Wave Beam"
+     }
+    ]
+   }
+  },
+  "Norfair Heated Room Above Ice Beam": {
+   "region": "Norfair Upper Right Shaft",
+   "id": 46,
+   "rule": {
+    "or": [
+     {
+      "item": "Varia Suit"
+     },
+     {
+      "item": "Energy Tank"
+     }
+    ]
+   }
+  },
+  "Norfair Behind Top Chozo Statue": {
+   "region": "Norfair Behind Ice Beam",
+   "id": 49,
+   "rule": true
+  },
+  "Norfair Bomb Trap": {
+   "region": "Norfair Under Brinstar Elevator",
+   "id": 39,
+   "rule": {
+    "and": [
+     {
+      "loc": "Norfair Heated Room Under Brinstar Elevator"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Heated Room Under Brinstar Elevator": {
+   "region": "Norfair Under Brinstar Elevator",
+   "id": 42,
+   "rule": {
+    "and": [
+     {
+      "item": "Super Missile Tank"
+     },
+     {
+      "or": [
+       {
+        "item": "Varia Suit"
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 3
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Energy Tank"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Screw Attack"
+         },
+         {
+          "item": "Space Jump"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 2
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Hi-Jump": {
+   "region": "Norfair Lower Right Shaft",
+   "id": 47,
+   "rule": {
+    "or": [
+     {
+      "item": "Missile Tank"
+     },
+     {
+      "item": "Super Missile Tank"
+     }
+    ]
+   }
+  },
+  "Norfair Right Shaft Near Hi-Jump": {
+   "region": "Norfair LRS By Hi-Jump",
+   "id": 51,
+   "rule": true
+  },
+  "Norfair Lava Dive Left": {
+   "region": "Lower Norfair",
+   "id": 32,
+   "rule": {
+    "and": [
+     {
+      "sum": {
+       "Missile Tank": 5,
+       "Super Missile Tank": 2
+      },
+      "atLeast": 7
+     },
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Lava Dive Right": {
+   "region": "Lower Norfair",
+   "id": 33,
+   "rule": {
+    "and": [
+     {
+      "sum": {
+       "Missile Tank": 5,
+       "Super Missile Tank": 2
+      },
+      "atLeast": 5
+     },
+     {
+      "or": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "and": [
+         {
+          "item": "Power Grip"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 7
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 9
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Varia Suit"
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 4
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Varia Suit"
+         },
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Energy Tank",
+          "count": 5
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Wave Beam"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Wave Beam": {
+   "region": "Lower Norfair",
+   "id": 38,
+   "rule": {
+    "sum": {
+     "Missile Tank": 5,
+     "Super Missile Tank": 2
+    },
+    "atLeast": 4
+   }
+  },
+  "Norfair Heated Room Below Wave - Left": {
+   "region": "Lower Norfair",
+   "id": 40,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Varia Suit"
+       },
+       {
+        "item": "Energy Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Ice Beam"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Heated Room Below Wave - Right": {
+   "region": "Lower Norfair",
+   "id": 41,
+   "rule": {
+    "or": [
+     {
+      "item": "Varia Suit"
+     },
+     {
+      "item": "Energy Tank",
+      "count": 2
+     }
+    ]
+   }
+  },
+  "Norfair Screw Attack": {
+   "region": "Norfair Screw Attack Area",
+   "id": 34,
+   "rule": true
+  },
+  "Norfair Next to Screw Attack": {
+   "region": "Norfair Screw Attack Area",
+   "id": 35,
+   "rule": {
+    "item": "Screw Attack"
+   }
+  },
+  "Norfair Behind Lower Super Missile Door - Left": {
+   "region": "Norfair Behind Super Door",
+   "id": 43,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Gravity Suit"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Hi-Jump"
+       },
+       {
+        "item": "Power Grip"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "loc": "Norfair Behind Lower Super Missile Door - Right"
+       },
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "or": [
+         {
+          "item": "Power Grip"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "or": [
+             {
+              "item": "Bomb"
+             },
+             {
+              "and": [
+               {
+                "item": "Morph Ball"
+               },
+               {
+                "item": "Hi-Jump"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Ice Beam"
+       },
+       {
+        "or": [
+         {
+          "item": "Space Jump"
+         },
+         {
+          "and": [
+           {
+            "item": "Gravity Suit"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Behind Lower Super Missile Door - Right": {
+   "region": "Norfair Behind Super Door",
+   "id": 44,
+   "rule": {
+    "or": [
+     {
+      "item": "Space Jump"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "item": "Ice Beam"
+     },
+     {
+      "and": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Norfair Larva Ceiling": {
+   "region": "Norfair Bottom",
+   "id": 50,
+   "rule": {
+    "exit": "Lower Norfair -> Bottom"
+   }
+  },
+  "Norfair Right Shaft Bottom": {
+   "region": "Norfair Bottom",
+   "id": 52,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "item": "Missile Tank"
+         },
+         {
+          "item": "Super Missile Tank"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Ridley Imago Super Missile": {
+   "region": "Ridley Main",
+   "id": 61,
+   "rule": {
+    "or": [
+     {
+      "item": "Missile Tank",
+      "count": 4
+     },
+     {
+      "item": "Charge Beam"
+     }
+    ]
+   }
+  },
+  "Ridley West Pillar": {
+   "region": "Ridley Left Shaft",
+   "id": 55,
+   "rule": true
+  },
+  "Ridley Fake Floor": {
+   "region": "Ridley Left Shaft",
+   "id": 58,
+   "rule": true
+  },
+  "Ridley Southwest Puzzle Top": {
+   "region": "Ridley SW Puzzle",
+   "id": 53,
+   "rule": {
+    "and": [
+     {
+      "loc": "Ridley Southwest Puzzle Bottom"
+     },
+     {
+      "sum": {
+       "Missile Tank": 5,
+       "Super Missile Tank": 2
+      },
+      "atLeast": 5
+     }
+    ]
+   }
+  },
+  "Ridley Southwest Puzzle Bottom": {
+   "region": "Ridley SW Puzzle",
+   "id": 54,
+   "rule": {
+    "and": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Power Grip"
+       },
+       {
+        "item": "Power Bomb Tank"
+       },
+       {
+        "and": [
+         {
+          "item": "Long Beam"
+         },
+         {
+          "item": "Wave Beam"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Ridley Long Hall": {
+   "region": "Ridley Right Shaft",
+   "id": 64,
+   "rule": true
+  },
+  "Ridley Fake Lava Under Floor": {
+   "region": "Ridley Right Shaft",
+   "id": 68,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Wave Beam"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Ridley Northeast Corner": {
+   "region": "Ridley Right Shaft",
+   "id": 70,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "item": "Space Jump"
+     },
+     {
+      "item": "Ice Beam"
+     },
+     {
+      "item": "Hi-Jump"
+     }
+    ]
+   }
+  },
+  "Ridley Bomb Puzzle": {
+   "region": "Ridley Speed Puzzles",
+   "id": 71,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "and": [
+         {
+          "item": "Power Bomb Tank"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Ridley Speed Jump": {
+   "region": "Ridley Speed Puzzles",
+   "id": 72,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Wave Beam"
+     }
+    ]
+   }
+  },
+  "Ridley Upper Ball Cannon Puzzle": {
+   "region": "Central Ridley",
+   "id": 59,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "item": "Power Grip"
+     },
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Ridley Lower Ball Cannon Puzzle": {
+   "region": "Central Ridley",
+   "id": 60,
+   "rule": {
+    "or": [
+     {
+      "item": "Power Bomb Tank"
+     },
+     {
+      "item": "Power Grip"
+     },
+     {
+      "item": "Wave Beam"
+     }
+    ]
+   }
+  },
+  "Ridley After Sidehopper Hall Upper": {
+   "region": "Central Ridley",
+   "id": 62,
+   "rule": true
+  },
+  "Ridley After Sidehopper Hall Lower": {
+   "region": "Central Ridley",
+   "id": 63,
+   "rule": true
+  },
+  "Ridley Center Pillar": {
+   "region": "Central Ridley",
+   "id": 65,
+   "rule": true
+  },
+  "Ridley Ball Room Lower": {
+   "region": "Central Ridley",
+   "id": 66,
+   "rule": true
+  },
+  "Ridley Ball Room Upper": {
+   "region": "Central Ridley",
+   "id": 67,
+   "rule": {
+    "and": [
+     {
+      "item": "Super Missile Tank"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank",
+        "count": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Ridley Under Owls": {
+   "region": "Central Ridley",
+   "id": 69,
+   "rule": true
+  },
+  "Ridley Behind Unknown Statue": {
+   "region": "Ridley Room",
+   "id": 56,
+   "rule": {
+    "loc": "Ridley Unknown Item Statue"
+   }
+  },
+  "Ridley Unknown Item Statue": {
+   "region": "Ridley Room",
+   "id": 57,
+   "rule": true
+  },
+  "Ridley": {
+   "region": "Ridley Room",
+   "id": null,
+   "rule": {
+    "loc": "Ridley Unknown Item Statue"
+   },
+   "event": "Ridley Defeated"
+  },
+  "Tourian Left of Mother Brain": {
+   "region": "Tourian",
+   "id": 73,
+   "rule": {
+    "and": [
+     {
+      "item": "Chozo Ghost Defeated"
+     },
+     {
+      "item": "Mother Brain Defeated"
+     },
+     {
+      "item": "Speed Booster"
+     }
+    ]
+   }
+  },
+  "Mother Brain": {
+   "region": "Tourian",
+   "id": null,
+   "rule": {
+    "and": [
+     {
+      "item": "Ice Beam"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Power Grip"
+           },
+           {
+            "item": "Gravity Suit"
+           },
+           {
+            "item": "Hi-Jump"
+           },
+           {
+            "item": "Varia Suit"
+           }
+          ]
+         },
+         {
+          "item": "Missile Tank",
+          "count": 8
+         },
+         {
+          "item": "Super Missile Tank",
+          "count": 2
+         },
+         {
+          "item": "Energy Tank",
+          "count": 5
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Varia Suit"
+           },
+           {
+            "item": "Gravity Suit"
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "item": "Charge Beam"
+           },
+           {
+            "item": "Long Beam"
+           },
+           {
+            "item": "Wave Beam"
+           },
+           {
+            "item": "Plasma Beam"
+           },
+           {
+            "item": "Screw Attack"
+           }
+          ]
+         },
+         {
+          "item": "Power Grip"
+         },
+         {
+          "item": "Missile Tank",
+          "count": 10
+         },
+         {
+          "item": "Super Missile Tank",
+          "count": 3
+         },
+         {
+          "item": "Energy Tank",
+          "count": 6
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Hi-Jump"
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   },
+   "event": "Mother Brain Defeated"
+  },
+  "Tourian Under Mother Brain": {
+   "region": "Tourian Escape Shaft",
+   "id": 74,
+   "rule": {
+    "and": [
+     {
+      "item": "Chozo Ghost Defeated"
+     },
+     {
+      "item": "Mother Brain Defeated"
+     },
+     {
+      "item": "Super Missile Tank"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Crateria Landing Site Ballspark": {
+   "region": "Lower Crateria",
+   "id": 75,
+   "rule": {
+    "and": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "item": "Hi-Jump"
+     },
+     {
+      "item": "Power Bomb Tank"
+     },
+     {
+      "or": [
+       {
+        "item": "Gravity Suit"
+       },
+       {
+        "exit": "Crateria Left -> Landing Site"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Crateria Moat": {
+   "region": "Lower Crateria",
+   "id": 77,
+   "rule": true
+  },
+  "Crateria Statue Water": {
+   "region": "Lower Crateria",
+   "id": 78,
+   "rule": {
+    "loc": "Crateria Unknown Item Statue"
+   }
+  },
+  "Crateria Unknown Item Statue": {
+   "region": "Lower Crateria",
+   "id": 79,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Hi-Jump"
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Crateria East Ballspark": {
+   "region": "Upper Right Crateria",
+   "id": 80,
+   "rule": {
+    "and": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "item": "Hi-Jump"
+     },
+     {
+      "or": [
+       {
+        "exit": "Crateria -> Chozodia Upper Door"
+       },
+       {
+        "loc": "Crateria Northeast Corner"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Crateria Northeast Corner": {
+   "region": "Upper Right Crateria",
+   "id": 81,
+   "rule": {
+    "item": "Speed Booster"
+   }
+  },
+  "Crateria Power Grip": {
+   "region": "Crateria Power Grip",
+   "id": 76,
+   "rule": true
+  },
+  "Chozodia Upper Crateria Door": {
+   "region": "Chozodia Ruins",
+   "id": 82,
+   "rule": {
+    "exit": "Crateria -> Chozodia Upper Door"
+   }
+  },
+  "Chozodia Ruins East of Upper Crateria Door": {
+   "region": "Chozodia Ruins",
+   "id": 85,
+   "rule": {
+    "or": [
+     {
+      "item": "Missile Tank"
+     },
+     {
+      "item": "Super Missile Tank"
+     }
+    ]
+   }
+  },
+  "Chozodia Triple Crawling Pirates": {
+   "region": "Chozodia Ruins",
+   "id": 88,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Power Bomb Tank"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Missile Tank",
+            "count": 4
+           },
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Plasma Beam"
+           }
+          ]
+         },
+         {
+          "item": "Energy Tank",
+          "count": 3
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Missile Tank",
+            "count": 10
+           },
+           {
+            "item": "Ice Beam"
+           },
+           {
+            "item": "Plasma Beam"
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "item": "Varia Suit"
+           },
+           {
+            "item": "Gravity Suit"
+           }
+          ]
+         },
+         {
+          "item": "Energy Tank",
+          "count": 5
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Chozo Ghost Area Morph Tunnel Above Water": {
+   "region": "Chozodia Ruins Test Area",
+   "id": 86,
+   "rule": {
+    "and": [
+     {
+      "sum": {
+       "Missile Tank": 5,
+       "Super Missile Tank": 2
+      },
+      "atLeast": 3
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Chozo Ghost Area Underwater": {
+   "region": "Chozodia Ruins Test Area",
+   "id": 87,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Gravity Suit"
+     }
+    ]
+   }
+  },
+  "Chozodia Lava Dive": {
+   "region": "Chozodia Ruins Test Area",
+   "id": 90,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "item": "Missile Tank"
+           },
+           {
+            "item": "Super Missile Tank"
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Gravity Suit"
+         },
+         {
+          "or": [
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Bomb"
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Power Grip"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "and": [
+             {
+              "item": "Morph Ball"
+             },
+             {
+              "item": "Hi-Jump"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Power Grip"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         },
+         {
+          "or": [
+           {
+            "item": "Energy Tank",
+            "count": 6
+           },
+           {
+            "and": [
+             {
+              "item": "Varia Suit"
+             },
+             {
+              "item": "Energy Tank",
+              "count": 3
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Chozo Ghost Area Long Shinespark": {
+   "region": "Chozodia Ruins Test Area",
+   "id": 94,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "item": "Gravity Suit"
+     },
+     {
+      "or": [
+       {
+        "item": "Screw Attack"
+       },
+       {
+        "sum": {
+         "Missile Tank": 5,
+         "Super Missile Tank": 2
+        },
+        "atLeast": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Ruins Test Reward": {
+   "region": "Chozodia Ruins Test Area",
+   "id": 100,
+   "rule": {
+    "loc": "Chozo Ghost"
+   }
+  },
+  "Chozo Ghost": {
+   "region": "Chozodia Ruins Test Area",
+   "id": null,
+   "rule": {
+    "and": [
+     {
+      "item": "Mother Brain Defeated"
+     },
+     {
+      "or": [
+       {
+        "item": "Hi-Jump"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "event": "Chozo Ghost Defeated"
+  },
+  "Chozodia Bomb Maze": {
+   "region": "Chozodia Under Tube",
+   "id": 83,
+   "rule": {
+    "and": [
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Power Grip"
+       },
+       {
+        "and": [
+         {
+          "item": "Speed Booster"
+         },
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank",
+        "count": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Zoomer Maze": {
+   "region": "Chozodia Under Tube",
+   "id": 84,
+   "rule": {
+    "or": [
+     {
+      "and": [
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Bomb"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Power Grip"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "or": [
+         {
+          "item": "Bomb"
+         },
+         {
+          "and": [
+           {
+            "item": "Morph Ball"
+           },
+           {
+            "item": "Hi-Jump"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "item": "Speed Booster"
+       },
+       {
+        "item": "Morph Ball"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Left of Glass Tube": {
+   "region": "Chozodia Under Tube",
+   "id": 89,
+   "rule": {
+    "and": [
+     {
+      "item": "Speed Booster"
+     },
+     {
+      "exit": "Chozodia Glass Tube -> Chozo Ruins"
+     }
+    ]
+   }
+  },
+  "Chozodia Right of Glass Tube": {
+   "region": "Chozodia Under Tube",
+   "id": 93,
+   "rule": {
+    "and": [
+     {
+      "item": "Power Bomb Tank"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Speed Booster"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Ceiling Near Map Station": {
+   "region": "Chozodia Mothership Lower",
+   "id": 97,
+   "rule": {
+    "or": [
+     {
+      "item": "Missile Tank"
+     },
+     {
+      "item": "Super Missile Tank"
+     }
+    ]
+   }
+  },
+  "Chozodia Southeast Corner in Hull": {
+   "region": "Chozodia Mothership Lower",
+   "id": 99,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Super Missile Tank"
+       },
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank"
+       }
+      ]
+     },
+     {
+      "item": "Power Bomb Tank"
+     }
+    ]
+   }
+  },
+  "Chozodia Pirate Pitfall Trap": {
+   "region": "Chozodia Mothership Upper",
+   "id": 95,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "item": "Super Missile Tank"
+       },
+       {
+        "and": [
+         {
+          "exit": "Chozodia Upper Mothership -> Deep Mothership"
+         },
+         {
+          "item": "Power Bomb Tank"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "or": [
+           {
+            "item": "Bomb"
+           },
+           {
+            "item": "Power Bomb Tank"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "item": "Screw Attack"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Behind Workbot": {
+   "region": "Chozodia Mothership Upper",
+   "id": 96,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Missile Tank"
+       },
+       {
+        "item": "Super Missile Tank"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       },
+       {
+        "item": "Hi-Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Original Power Bomb": {
+   "region": "Chozodia Original Power Bomb Room",
+   "id": 91,
+   "rule": true
+  },
+  "Chozodia Next to Original Power Bomb": {
+   "region": "Chozodia Original Power Bomb Room",
+   "id": 92,
+   "rule": {
+    "and": [
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "item": "Power Bomb Tank",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "item": "Space Jump"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Chozodia Under Mecha Ridley Hallway": {
+   "region": "Chozodia Mecha Ridley Hallway",
+   "id": 98,
+   "rule": {
+    "item": "Speed Booster"
+   }
+  },
+  "Mecha Ridley": {
+   "region": "Chozodia Mecha Ridley Hallway",
+   "id": null,
+   "rule": {
+    "and": [
+     {
+      "item": "Super Missile Tank",
+      "count": 3
+     },
+     {
+      "item": "Missile Tank",
+      "count": 4
+     },
+     {
+      "item": "Energy Tank",
+      "count": 4
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Bomb"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Power Grip"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Morph Ball"
+     },
+     {
+      "or": [
+       {
+        "item": "Bomb"
+       },
+       {
+        "and": [
+         {
+          "item": "Morph Ball"
+         },
+         {
+          "item": "Hi-Jump"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "item": "Plasma Beam"
+     }
+    ]
+   },
+   "event": "Mecha Ridley Defeated"
+  },
+  "Chozodia Space Pirate's Ship": {
+   "region": "Chozodia Mecha Ridley Hallway",
+   "id": null,
+   "rule": {
+    "item": "Mecha Ridley Defeated"
+   },
+   "event": "Mission Accomplished!"
+  }
+ }
+}

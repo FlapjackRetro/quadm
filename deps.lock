@@ -1,0 +1,30 @@
+# QuadM pinned dependencies (see docs/DECISIONS.md #8).
+# Tab-separated: name  kind  platform  url  ref  pin
+#   kind      git = cloned at <ref>; file = downloaded from <url>
+#   platform  all | linux | windows
+#   pin       git: full commit SHA; file: SHA-256. "-" = not recorded yet:
+#             run setup with --record once to fill it in, then commit this file.
+# Bumping a version: change <ref>/<url>, set pin to "-", run setup --record, re-test.
+sdl	git	all	https://github.com/libsdl-org/SDL.git	release-3.2.30	f5e5f6588921eed3d7d048ce43d9eb1ff0da0ffc
+mgba	git	all	https://github.com/mgba-emu/mgba.git	0.10.3	1c61b54208ca6266129d0f2394c04bd8c44f98c5
+bsnes	git	all	https://github.com/bsnes-emu/bsnes.git	v115	8e80d2f8a43e34a82931e25143b279e5fbcfaedc
+cmake	file	linux	https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-linux-x86_64.tar.gz	3.31.6	5a1133ff103c71eb5120e2cc3de922733e7d8a26a98ae716397e8676adb367bf
+msys2	file	windows	https://github.com/msys2/msys2-installer/releases/download/2024-01-13/msys2-x86_64-20240113.exe	2024-01-13	ee35d2c47d8e01ef52fa4760eac2a78427e1a2e9a17e34f506cf52cd727a43f2
+multisquared	file	windows	https://github.com/rm-steele/AM2R-Multisquared/releases/download/1.4.3/Multisquared-1.4.3-Windows.zip	1.4.3	ed7ce9cb35494c023f51c313a04fb5e705e8dfc72f4eb733b36a072bf584976c
+am2rlauncher	file	windows	https://github.com/AM2R-Community-Developers/AM2RLauncher/releases/download/2.3.0/AM2RLauncher_2.3.0_win_DownloadMe.zip	2.3.0	0e44c15025ad04ad390f6fa1817a29984c67c3437876439ce2ef383575549ca6
+multisquared-linux	file	linux	https://github.com/rm-steele/AM2R-Multisquared/releases/download/1.4.3/Multisquared-1.4.3-Linux.zip	1.4.3	078bc9eb265e9b16087716dd32112d8686f26c51a94123f4b6c0a00bd411c63a
+am2rlauncher-linux	file	linux	https://github.com/AM2R-Community-Developers/AM2RLauncher/releases/download/2.3.0/AM2RLauncher_2.3.0_lin.zip	2.3.0	c819fa7a8be01c1f989604fe0bb91152335601de0a2ce695493579c7f3208bba
+utmt	file	windows	https://github.com/UnderminersTeam/UndertaleModTool/releases/download/0.9.2.0/UTMT_CLI_v0.9.2.0-Windows.zip	0.9.2.0	e7573e45d107be34f81f955c6e4afc3c7c8f2628e5a6f307a871e3825b3dfb40
+utmt-linux	file	linux	https://github.com/UnderminersTeam/UndertaleModTool/releases/download/0.9.2.0/UTMT_CLI_v0.9.2.0-Ubuntu.zip	0.9.2.0	d182f00c0e5ced8d9252aa1f796374cfee077a3889a658e70b68685f9cd559c7
+am2r-cu	git	windows	https://github.com/AM2R-Community-Developers/AM2R-Autopatcher-Windows.git	main	537a68fe7e47905af5a8d88a41f70af42d391555
+am2r-cu-linux	git	linux	https://github.com/AM2R-Community-Developers/AM2R-Autopatcher-Linux.git	HEAD	fce0308d81b07e8064d7894da12456450d22549a
+stb	git	all	https://github.com/nothings/stb.git	master	9600522de53973336fa033a289858a4354cbb04c
+mzm-apworld	git	all	https://github.com/lilDavid/Archipelago-Metroid-Zero-Mission.git	0.5.3	5b2794b8029fbdbc84db6869d1e7f86ccfd61616
+bzip2	file	all	https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz	1.0.8	ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+fusion-apworld	git	all	https://github.com/StalledStorm/ArchipelagoMine.git	v1.23.0	b7dfcd6ebf4cad9d92c68d9325620684b201dabd
+am2r-apworld	git	all	https://github.com/Ehseezed/Archipelago-Integration.git	1.4.6-M2	aae5628b74a15d7d9cbb1111703189be12ae42dd
+archipelago	git	all	https://github.com/ArchipelagoMW/Archipelago.git	0.6.8	54803be064fc7e80c4628777ed0b46a9390f255f
+xdelta	git	all	https://github.com/jmacd/xdelta.git	v3.1.0	4b4aed71a959fe11852e45242bb6524be85d3709
+xz	git	all	https://github.com/tukaani-project/xz.git	v5.6.4	ac50df0d89ce73f30430b8174e578071cbb4e056
+miniz	git	all	https://github.com/richgel999/miniz.git	3.0.2	293d4db1b7d0ffee9756d035b9ac6f7431ef8492
+mbedtls	file	all	https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.1.1/mbedtls-4.1.1.tar.bz2	4.1.1	3359a349e23db3d5536fcee032ae7b2ecbfc08972fab643089b5cbf2a375c98c
