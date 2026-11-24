@@ -26,8 +26,7 @@ and every sprite or patch derived from them come from the player.
 
 ## Status
 
-Milestone-1 groundwork: the hub verifies a ROM and plays it through a libretro core.
-See [docs/BUILD.md](docs/BUILD.md).
+Built and playtested. See [docs/BUILD.md](docs/BUILD.md).
 
 ## Docs
 
