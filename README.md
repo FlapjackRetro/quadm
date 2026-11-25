@@ -28,6 +28,8 @@ and every sprite or patch derived from them come from the player.
 
 Built and playtested. See [docs/BUILD.md](docs/BUILD.md).
 
+Future goal will be to rebuild on the individual disassembly of each game to port the games to PC, no emulator.
+
 ## Docs
 
 - [docs/SETUP.md](docs/SETUP.md): playing QuadM from the Windows release (installing, controls, New Game, AM2R, Archipelago)
