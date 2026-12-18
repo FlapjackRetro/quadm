@@ -84,14 +84,15 @@ int newest_save_slot(const std::string &dir);
 // AM2R keeps one file per save (`save1`..`save3` in its save folder; the rest of the folder is
 // settings). QuadM keeps each QuadM slot's AM2R save as a file of its own (the slot's "store") and
 // only lends it to AM2R while that slot plays: staged as `save1`, with `quadm_owner.txt` naming the
-// store it came from. Every save AM2R makes is copied back to the store.
+// absolute store path it came from. Every save AM2R makes is copied back to the store.
 
 // Stages QuadM slot `slot`'s save, `stores[slot - 1]` (may not exist yet: a new game), into `dir`.
 // `stores` are QuadM slots 1-3's stores for this AM2R variant. Whatever save files are in `dir`
-// first: staged by QuadM (owner file present) -> the newest is copied back to its owner's store if
+// first: staged by this install (absolute owner matches one of its stores) -> the newest is copied back if
 // it is newer, then removed; not QuadM's (no owner file: from before per-slot saves, when QuadM slot
 // k was AM2R file k) -> each save<k> is adopted as slot k's store if that doesn't exist yet, and all
-// are moved into `backup_dir`. `resume` = 1 if a save was staged, else 0.
+// are moved into `backup_dir`. Foreign and older relative owners are backed up without adoption.
+// `resume` = 1 if a save was staged, else 0.
 bool stage_slot_save(const std::string &dir, int slot, const std::array<std::string, 3> &stores,
                      const std::string &backup_dir, int &resume, std::string &error);
 
@@ -99,7 +100,7 @@ bool stage_slot_save(const std::string &dir, int slot, const std::array<std::str
 bool capture_slot_save(const std::string &dir, int file, const std::string &store, std::string &error);
 
 // The newest save file in `dir` copied to `store` if it is newer (AM2R closing, or a missed save).
-void capture_newest(const std::string &dir, const std::string &store);
+bool capture_newest(const std::string &dir, const std::string &store, std::string &error);
 
 // The store whose save is staged in `dir` ("" if none / not QuadM's).
 std::string staged_store(const std::string &dir);

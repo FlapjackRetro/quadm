@@ -375,6 +375,9 @@ namespace {
 // knows whose save1 it is.
 constexpr const char *kOwnerFile = "quadm_owner.txt";
 
+fs::path store_path(const std::string &store) {
+    return fs::absolute(store).lexically_normal();
+}
 
 // Copies through a temporary file and a rename, so a crash never leaves half a save.
 bool copy_file_atomic(const fs::path &from, const fs::path &to, std::string &error) {
@@ -408,36 +411,41 @@ std::string staged_store(const std::string &dir) {
 }
 
 // (am2r.h) Copies AM2R's newest save back to the slot's store if it's newer there.
-void capture_newest(const std::string &dir, const std::string &store) {
+bool capture_newest(const std::string &dir, const std::string &store, std::string &error) {
     const int k = newest_save_slot(dir);
-    if (!k || store.empty()) return;
+    if (!k || store.empty() || staged_store(dir) != store_path(store)) return true;
     const fs::path p = fs::path(dir) / ("save" + std::to_string(k));
-    if (mtime_of(p) <= mtime_of(store)) return;
-    std::string err;
-    capture_slot_save(dir, k, store, err);
+    return mtime_of(p) <= mtime_of(store) || capture_slot_save(dir, k, store, error);
 }
 
 bool capture_slot_save(const std::string &dir, int file, const std::string &store, std::string &error) {
+    if (staged_store(dir) != store_path(store)) {
+        error = "AM2R's staged save belongs to a different slot or installation";
+        return false;
+    }
     return copy_file_atomic(fs::path(dir) / ("save" + std::to_string(file)), store, error);
 }
 
-// (am2r.h) Before AM2R starts: catch up a save the hub missed last time, back up any
-// saves QuadM didn't stage (first run: the player's own AM2R saves, migrated by slot),
-// clear AM2R's three files, and put the slot's store in as save1 (resume = 1) if it has
-// one. Then record which store is staged.
+// (am2r.h) Recover this installation's staged progress, preserve foreign saves and
+// migrate unmarked legacy saves. Then stage the selected slot as AM2R file 1.
 bool stage_slot_save(const std::string &dir, int slot, const std::array<std::string, 3> &stores,
                      const std::string &backup_dir, int &resume, std::string &error) {
     if (slot < 1 || slot > 3) {
         error = "QuadM slot " + std::to_string(slot) + " out of range";
         return false;
     }
-    const std::string &store = stores[size_t(slot - 1)];
+    const fs::path store = store_path(stores[size_t(slot - 1)]);
     std::error_code ec;
     fs::create_directories(dir, ec);
     const std::string owner = staged_store(dir);
-    if (!owner.empty()) {
-        capture_newest(dir, owner);   // a save the hub missed (it closed before copying it back)
-    } else {
+    // A relative owner from an older release is ambiguous across installations.
+    // Only recover staged progress automatically for one of our own absolute stores.
+    const bool local_owner = std::any_of(stores.begin(), stores.end(), [&](const std::string &s) {
+        return store_path(s) == owner;
+    });
+    if (local_owner) {
+        if (!capture_newest(dir, owner, error)) return false;
+    } else if (owner.empty()) {
         for (int k = 1; k <= 3; ++k) {   // QuadM slot k was AM2R file k
             const fs::path legacy = fs::path(dir) / ("save" + std::to_string(k));
             const std::string &to = stores[size_t(k - 1)];
@@ -447,7 +455,7 @@ bool stage_slot_save(const std::string &dir, int slot, const std::array<std::str
     for (int i = 1; i <= 3; ++i) {
         const fs::path p = fs::path(dir) / ("save" + std::to_string(i));
         if (!fs::exists(p)) continue;
-        if (owner.empty()) {   // not staged by QuadM: keep a copy
+        if (!local_owner) {   // preserve legacy files and saves belonging to another installation
             if (!copy_file_atomic(p, fs::path(backup_dir) / p.filename(), error)) return false;
         }
         fs::remove(p, ec);
@@ -457,15 +465,18 @@ bool stage_slot_save(const std::string &dir, int slot, const std::array<std::str
         }
     }
     resume = 0;
-    if (fs::is_regular_file(store)) {
-        if (!copy_file_atomic(store, fs::path(dir) / "save1", error)) return false;
-        resume = 1;
-    }
+    // Record the new owner before installing save1 so an interrupted stage cannot
+    // leave this slot's save labelled with the previous slot's owner.
     std::ofstream f(fs::path(dir) / kOwnerFile, std::ios::trunc);
-    f << store << "\n";
+    f << store.string() << "\n";
+    f.close();
     if (!f) {
         error = "cannot write " + (fs::path(dir) / kOwnerFile).string();
         return false;
+    }
+    if (fs::is_regular_file(store)) {
+        if (!copy_file_atomic(store, fs::path(dir) / "save1", error)) return false;
+        resume = 1;
     }
     return true;
 }
@@ -601,7 +612,7 @@ bool apply_controls(const std::string &config, const std::string &master) {
 
 // (am2r.h) After AM2R closes: clears its save files, if they are still this slot's.
 void release_slot_save(const std::string &dir, const std::string &store) {
-    if (dir.empty() || staged_store(dir) != store) return;
+    if (dir.empty() || staged_store(dir) != store_path(store)) return;
     std::error_code ec;
     for (int i = 1; i <= 3; ++i) fs::remove(fs::path(dir) / ("save" + std::to_string(i)), ec);
     fs::remove(fs::path(dir) / kOwnerFile, ec);

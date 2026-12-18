@@ -675,6 +675,33 @@ static void test_am2r_slot_saves() {
     CHECK(fs::exists(dir / "save1"));
     am2r::release_slot_save(dir.string(), stores[0]);
     CHECK(!fs::exists(dir / "save1") && am2r::staged_store(dir.string()).empty());
+
+    // Two extracted releases use the same relative userdata paths and AM2R working folder.
+    const auto original_cwd = fs::current_path();
+    const std::array<std::string, 3> relative = {"userdata/s1/save", "userdata/s2/save", "userdata/s3/save"};
+    const auto first = root / "release-a", second = root / "release-b";
+    fs::create_directory(first);
+    fs::create_directory(second);
+    fs::current_path(first);
+    CHECK(am2r::stage_slot_save(dir.string(), 1, relative, "backup", resume, err) && resume == 0);
+    CHECK(fs::path(am2r::staged_store(dir.string())) == first / relative[0]);
+    put(dir / "save1", "A's progress");
+    CHECK(am2r::capture_slot_save(dir.string(), 1, relative[0], err));
+    fs::current_path(second);
+    am2r::release_slot_save(dir.string(), relative[0]);
+    CHECK(!am2r::capture_slot_save(dir.string(), 1, relative[0], err));
+    CHECK(am2r::stage_slot_save(dir.string(), 1, relative, "foreign-backup", resume, err) && resume == 0);
+    CHECK(read("foreign-backup/save1") == "A's progress" && !fs::exists(relative[0]) && !fs::exists(dir / "save1"));
+
+    // Upgrade from the relative marker written by 0.5.0. It can't identify either release.
+    put(dir / "quadm_owner.txt", relative[0] + "\n");
+    put(dir / "save1", "old staged progress");
+    CHECK(am2r::stage_slot_save(dir.string(), 1, relative, "old-backup", resume, err) && resume == 0);
+    CHECK(read("old-backup/save1") == "old staged progress" && !fs::exists(relative[0]));
+    fs::current_path(first);
+    CHECK(am2r::stage_slot_save(dir.string(), 1, relative, "backup", resume, err) && resume == 1);
+    CHECK(read(dir / "save1") == "A's progress");
+    fs::current_path(original_cwd);
     fs::remove_all(root);
 }
 
@@ -1261,6 +1288,51 @@ static void test_hint() {
     CHECK(hint::area_of("m2", "Golden Temple: Spider Ball", Json()) == "Golden Temple");
 }
 
+static void test_region_hints() {
+    const std::string logic = std::string(QUADM_SOURCE_DIR) + "/data/logic";
+    Json seed = Json::parse(R"json({
+      "mode":"multi_world_pool",
+      "games":{
+        "m3":{"randomized":true,"placements":{
+          "Missile (Crateria moat)":{"game":"m4","item":"Plasma Beam"},
+          "Ice Beam":{"game":"m4","item":"Power Bomb Data"}}},
+        "m4":{"randomized":true,"placements":{
+          "Sector 2 (TRO) -- Kago Room":{"game":"m3","item":"Plasma Beam"},
+          "Main Deck -- Attic":{"game":"m4","item":"Ice Missile"},
+          "Main Deck -- Cubby Hole":{"game":"m4","item":"Level 1 Keycard"}}}
+      }})json");
+    hint::RegionHints hints;
+    std::string err;
+    CHECK(hints.load(logic, seed, err));   // older pooled seeds default to on
+    auto only = [&](const std::string &tag, const std::string &check, const std::string &text) {
+        CHECK(hints.at(tag, check) == std::vector<std::string>{text});
+    };
+    only("m3", "Plasma Beam", "Plasma Beam (M3) is in Fusion, Sector 2 (TRO).");
+    only("m4", "Sector 2 (TRO) -- Nettori Arena", "Plasma Beam (M4) is in Super Metroid, Crateria.");
+    only("m4", "Sector 2 (TRO) -- Level 1 Security Room", "Level 1 Keycard (M4) is in Fusion, Main Deck.");
+    const auto &room = hints.at("m4", "Sector 5 (ARC) -- Data Room");
+    CHECK(room.size() == 2);
+    CHECK(std::count(room.begin(), room.end(), "Ice Missile (M4) is in Fusion, Main Deck.") == 1);
+    CHECK(std::count(room.begin(), room.end(), "Power Bomb Data (M4) is in Super Metroid, Norfair.") == 1);
+    CHECK(hints.at("m4", "Sector 2 (TRO) -- Kago Room").empty());
+
+    seed = Json::parse(R"({
+      "mode":"shared_majors",
+      "shared_majors":{"Spazer":{"m2":"Spazer","m4":"Wide Beam"}},
+      "games":{
+        "m2":{"randomized":true,"placements":{
+          "Arachnus: Boss":{"game":"m2","item":"Spazer","shared":"Spazer"}}},
+        "m4":{"randomized":true,"placements":{}}
+      }})");
+    CHECK(hints.load(logic, seed, err));
+    only("m2", "Industrial Complex: Spazer Beam", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station.");
+    only("m4", "Sector 3 (PYR) -- Main Boiler Control Room -- Core X", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station.");
+    CHECK(hints.at("m3", "Spazer").empty());
+    seed.set("region_hints", false);
+    CHECK(hints.load(logic, seed, err));
+    CHECK(hints.at("m2", "Industrial Complex: Spazer Beam").empty());
+}
+
 // Shared majors (DECISIONS.md #41): one copy of each shared major, written as each game's own
 // member, owed to every game in its group; freed checks hold nothing or ammo.
 // The UAT server (DECISIONS.md #59): WebSocket framing and handshake, then Info, Sync, Var and
@@ -1819,7 +1891,11 @@ static void test_tracker() {
     fs::remove_all(root);
     const fs::path pack = root / "QuadM";
     const sprites::Bank bank((root / "sprites").string());
-    CHECK(items.write_pack(tdir, bank, pack.string(), "1.2.3", err));
+    if (!items.write_pack(tdir, bank, pack.string(), "1.2.3", err)) {
+        std::fprintf(stderr, "Tracker test could not create %s: %s\n", pack.string().c_str(), err.c_str());
+        CHECK(false);
+        return;
+    }
     Json manifest, list;
     CHECK(read_json_file((pack / "manifest.json").string(), manifest, err) && manifest["package_version"].as_string() == "1.2.3" &&
           manifest["variants"]["standard"]["flags"][0].as_string() == "uat");
@@ -2245,6 +2321,7 @@ int main(int argc, char **argv) {
     test_mzm_offworld_sprites();
     test_delivery();
     test_hint();
+    test_region_hints();
     test_logic_presets();
     test_release();
     test_shared_majors();

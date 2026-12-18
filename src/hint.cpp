@@ -4,6 +4,7 @@
 #include "hint.h"
 
 #include "logic.h"
+#include "randomize.h"
 #include "seed.h"
 
 #include <cctype>
@@ -26,6 +27,67 @@ std::string sm_area(const std::string &graph_area) {
 }
 
 }  // namespace
+
+// Some AM2R location prefixes name a single boss room. Use its surrounding area.
+static std::string hint_region(const std::string &tag, const std::string &location, const Json &doc) {
+    const std::string area = area_of(tag, location, doc);
+    if (tag == "m2") {
+        static const std::map<std::string, std::string> surrounding = {
+            {"First Alpha", "Main Caves"}, {"Guardian", "Golden Temple"}, {"Arachnus", "Hydro Station"},
+            {"Torizo Ascended", "Industrial Complex"}, {"Inside Industrial", "Industrial Complex"},
+            {"Serris", "Distribution Center"}, {"EMP", "Distribution Center"}, {"Genesis", "GFS Thoth"}};
+        auto it = surrounding.find(area);
+        if (it != surrounding.end()) return it->second;
+    }
+    // area_of can fall back to the check name if area metadata is missing.
+    if (area == location && tag != "m1") return {};
+    return area;
+}
+
+bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::string &error) {
+    lines_.clear();
+    const std::string &mode = seed["mode"].as_string();
+    if (mode != "multi_world_pool" && mode != "shared_majors") return true;
+    if (seed["region_hints"].is_bool() && !seed["region_hints"].as_bool()) return true;
+
+    Json vanilla;
+    if (!read_json_file(logic_dir + "/vanilla_hint_checks.json", vanilla, error)) return false;
+    decltype(lines_) lines;
+    for (const auto &[tag, game] : seed["games"].members()) {
+        if (!game["randomized"].as_bool()) continue;
+        Json doc;
+        if (!read_json_file(logic_dir + "/" + randomize::seed_logic_file(seed, tag), doc, error)) return false;
+        for (const auto &[location, p] : game["placements"].members()) {
+            const auto &group = p["shared"];
+            const std::string &name = group.is_string() ? group.as_string() : p["item"].as_string();
+            auto add = [&](const std::string &owner, const std::string &item) {
+                const Json &check = vanilla[owner][item];
+                if (!check.is_string()) return;
+                const std::string area = hint_region(tag, location, doc);
+                std::string label = labeled_item_name(owner, item);
+                if (group.is_string()) label = (name == "Spazer" ? "Spazer / Wide Beam" : name) + " (Shared)";
+                const bool plural = name == "Bombs" || name == "Hi-Jump Boots";
+                std::string text = label + (plural ? " are in " : " is in ") + delivery::game_title(tag);
+                if (!area.empty()) text += ", " + area;
+                lines[{owner, check.as_string()}].push_back(text + ".");
+            };
+            if (group.is_string()) {
+                for (const auto &[owner, item] : seed["shared_majors"][group.as_string()].members())
+                    add(owner, item.as_string());
+            } else {
+                add(p["game"].as_string(), p["item"].as_string());
+            }
+        }
+    }
+    lines_ = std::move(lines);
+    return true;
+}
+
+const std::vector<std::string> &RegionHints::at(const std::string &tag, const std::string &location) const {
+    static const std::vector<std::string> empty;
+    auto it = lines_.find({tag, location});
+    return it == lines_.end() ? empty : it->second;
+}
 
 // (hint.h) The area a location is in, as the soft hint names it: from the location's name
 // (Zero Mission, AM2R, Fusion) or its region's VARIA area (Super Metroid).

@@ -59,6 +59,7 @@ QuadM feature patches live as files in `patches/<dependency>/` and are applied i
 | Patch | Purpose |
 | --- | --- |
 | `patches/bsnes/0001-expose-memory.patch` | bsnes's libretro core exposes no memory; expose work RAM and cartridge RAM so the hub can read game state |
+| `patches/sdl/0001-keep-xinput-without-directinput.patch` | Keep detecting XInput controllers on Windows if DirectInput fails to initialize |
 
 ## Running
 
@@ -226,7 +227,9 @@ crops the picture. The other games keep their own aspect ratio inside the hub wi
   only that save into AM2R's save folder (as `save1`), so AM2R's file select never shows another
   slot's game, and copies every save AM2R makes back to the slot. Saves found there from before
   (when QuadM slot N was AM2R file N) are adopted by their slots once, with a copy in
-  `userdata/am2r-backup/`.
+  `userdata/am2r-backup/`. The staging file records the slot's absolute save path. When it
+  names a different installation or contains an older relative path, QuadM backs up the
+  staged files and starts from the selected installation's own slot.
 - With a save: AM2R loads it directly (no title screen, no file select).
 - Without one: AM2R stops at its title screen; start a new game there (any file).
 - Development paths (`--start m2`, the F1 menu with no slot loaded) use whatever is in AM2R's

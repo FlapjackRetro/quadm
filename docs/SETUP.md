@@ -129,6 +129,12 @@ Choose **New Game** on the main menu. The screens follow in order; B always goes
    - **Shared majors**: as the multi-world pool, but each major upgrade exists once, and finding
      it in any game gives it to every game that has it (Varia found in Fusion is Varia in all
      four). Energy Tanks and ammo stay per game.
+
+   After choosing either pooled mode, select **Keep hints on** (the default) or **Turn hints off**.
+   With hints on, checking a major upgrade's original location prints its shuffled game and region
+   in the terminal. In Multi-world pool, checking Super Metroid's Plasma Beam spot reveals where
+   its copy went. In Shared majors, any participating game's Plasma Beam spot reveals the shared
+   copy. The hub menu's **Hint** is available with either setting.
 3. **Games**: switch each game on or off with A, then **Continue**. The pooled modes (multi-world
    and shared majors) need at least two games. A game is greyed out when QuadM doesn't have it,
    or (for AM2R) when the AM2R that mode needs isn't installed.

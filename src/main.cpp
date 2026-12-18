@@ -720,8 +720,10 @@ public:
     void close_am2r() {
         link_.stop();
         process_.terminate();   // unmutes, shows and resumes a parked game first
-        if (am2r_slot_ > 0 && !am2r_save_dir_.empty())   // a save the watch hadn't copied back yet
-            am2r::capture_newest(am2r_save_dir_, am2r_store(am2r_slot_, am2r_mw_).string());
+        std::string err;
+        if (am2r_slot_ > 0 && !am2r_save_dir_.empty() &&
+            !am2r::capture_newest(am2r_save_dir_, am2r_store(am2r_slot_, am2r_mw_).string(), err))
+            std::fprintf(stderr, "AM2R: %s\n", err.c_str());
         if (!am2r_data_dir_.empty() &&
             am2r::capture_controls(am2r::config_path(am2r_data_dir_, am2r_mw_), am2r_controls_path().string()))
             std::fprintf(stderr, "AM2R: controls changed; kept for both AM2R variants\n");
@@ -981,7 +983,7 @@ public:
 
 private:
     // --- title screen, main menu, Load Game ------------------------------------------------------
-    enum class Screen { None, Title, Main, NewPlay, ApConnect, ApWorking, ApSeed, ApJoin, NewMode, NewGames, NewRelease, NewMorph, NewFreed, NewSlot, ConfirmErase, ConfirmRestart, LoadSlot, LoadGame, Options, Controls, Bind, NewLogic,
+    enum class Screen { None, Title, Main, NewPlay, ApConnect, ApWorking, ApSeed, ApJoin, NewMode, NewRegionHints, NewGames, NewRelease, NewMorph, NewFreed, NewSlot, ConfirmErase, ConfirmRestart, LoadSlot, LoadGame, Options, Controls, Bind, NewLogic,
                         ControllerTest, Working, InstallAm2r, Credits };
 
     static const char *short_name(GameId id) {
@@ -1206,6 +1208,13 @@ private:
     int new_games_count() const { return int(new_games_[0]) + new_games_[1] + new_games_[2] + new_games_[3]; }
     // Multi-world needs two games to share a pool; the other modes one.
     int new_games_needed() const { return pooled(new_mode_) ? 2 : 1; }
+    void open_new_games() {
+        screen_ = Screen::NewGames;
+        screen_cursor_ = 4;   // Continue, or the first available game
+        if (new_games_count() < new_games_needed())
+            for (size_t i = 0; i < g_slots.size(); ++i)
+                if (game_available(g_slots[i], new_mode_)) { screen_cursor_ = int(i); break; }
+    }
     // The modes with one pool across the games: multi-world and shared majors (#41).
     static bool pooled(Mode m) { return m == Mode::MultiWorldPool || m == Mode::SharedMajors; }
     // Shared majors asks where Morph Ball goes only when Zero Mission is played (#33, #41).
@@ -1622,6 +1631,9 @@ private:
         ledger_.load((slot_dir(n) / "checks.json").string());
         ledger_slot_ = n;
         ledger_pooled_ = pooled(rec.mode);
+        region_hints_ = {};
+        if (ledger_pooled_ && !rec.is_archipelago() && !region_hints_.load(dirs_.logic, mw_seed_, err))
+            std::fprintf(stderr, "Region hints unavailable: %s\n", err.c_str());
         if (rec.is_archipelago()) ledger_.set_archipelago(true);   // items from the server too (#62)
         std::fprintf(stderr, "delivery: slot %d, %zu checks so far\n", n, ledger_.checks().size());
         return true;
@@ -1646,6 +1658,8 @@ private:
             const Json &p = placements[n];
             if (!p.is_object() || !ledger_.add(tag, n)) continue;
             grew = true;
+            for (const auto &line : region_hints_.at(tag, n))
+                std::fprintf(stderr, "Hint: %s\n", line.c_str());
             if (p["game"].as_string() == "ap")   // another player's (#62)
                 std::fprintf(stderr, "delivery: %s found %s's %s at %s\n", delivery::game_title(tag),
                              p["player"].as_string().c_str(), p["item"].as_string().c_str(), n.c_str());
@@ -1926,6 +1940,7 @@ private:
                                        new_release_, rec.played,
                                        sm ? &shared : nullptr, logic))
             return fail("seed generation failed: " + err);
+        if (pooled(rec.mode)) seed.set("region_hints", new_region_hints_);
         for (const auto &line : log) std::fprintf(stderr, "slot %d: %s\n", n, line.c_str());
         if (!write_slot_files(n, rec, seed)) return false;
         std::fprintf(stderr, "slot %d: randomized in %llu ms\n", n,
@@ -2117,6 +2132,10 @@ private:
                  {"Single-world pool", "shuffled within each game", true},
                  {"Multi-world pool", "shuffled across the games", true},
                  {"Shared majors", "a major works in every game", true}};
+            break;
+        case Screen::NewRegionHints:
+            c = {{"Keep hints on", "Check an item's vanilla spot to see its new region in the terminal", true},
+                 {"Turn hints off", "Skip these terminal hints for this seed", true}};
             break;
         case Screen::NewGames:   // rows 0-3: the games (A toggles), row 4: Continue (DECISIONS.md #40)
             for (size_t i = 0; i < g_slots.size(); ++i) {
@@ -2377,7 +2396,9 @@ private:
                 screen_ = Screen::LoadSlot;
                 screen_cursor_ = load_slot_ - 1;
             }
-            else if (screen_ == Screen::NewGames)
+            else if (screen_ == Screen::NewGames && pooled(new_mode_))
+                screen_ = Screen::NewRegionHints, screen_cursor_ = new_region_hints_ ? 0 : 1;
+            else if (screen_ == Screen::NewRegionHints || screen_ == Screen::NewGames)
                 screen_ = Screen::NewMode, screen_cursor_ = new_mode_ == Mode::SharedMajors ? 3 : new_mode_ == Mode::MultiWorldPool ? 2
                                                            : new_mode_ == Mode::SingleWorldPool ? 1 : 0;
             else if (screen_ == Screen::NewLogic) previous_logic();
@@ -2464,14 +2485,18 @@ private:
             new_mode_ = screen_cursor_ == 3 ? Mode::SharedMajors : screen_cursor_ == 2 ? Mode::MultiWorldPool
                         : screen_cursor_ == 1 ? Mode::SingleWorldPool : Mode::Vanilla;
             for (size_t i = 0; i < g_slots.size(); ++i) new_games_[i] = game_available(g_slots[i], new_mode_);
-            screen_ = Screen::NewGames;
-            screen_cursor_ = 4;   // on Continue when it can go on, else the first game that can be picked
-            if (new_games_count() < new_games_needed())
-                for (size_t i = 0; i < g_slots.size(); ++i)
-                    if (game_available(g_slots[i], new_mode_)) { screen_cursor_ = int(i); break; }
             new_release_ = true;
             new_morph_anywhere_ = false;
             new_freed_ammo_ = false;
+            new_region_hints_ = true;
+            if (pooled(new_mode_)) {
+                screen_ = Screen::NewRegionHints;
+                screen_cursor_ = 0;
+            } else open_new_games();
+            break;
+        case Screen::NewRegionHints:
+            new_region_hints_ = screen_cursor_ == 0;
+            open_new_games();
             break;
         case Screen::NewGames:
             if (screen_cursor_ < 4) {
@@ -2825,6 +2850,10 @@ private:
         case Screen::NewMode:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
             list(centered(heading_y, "New Game: choose a mode") + 6.0f, screen_choices(), true);
+            break;
+        case Screen::NewRegionHints:
+            SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
+            list(centered(heading_y, "Show item region hints in the terminal?") + 6.0f, screen_choices(), true);
             break;
         case Screen::NewGames:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
@@ -3940,6 +3969,7 @@ private:
     int ctx_slot_ = 0;               // QuadM slot of the game loaded (0: development path, shared files)
     // multi-world delivery (DECISIONS.md #30)
     delivery::Ledger ledger_;
+    hint::RegionHints region_hints_;
     int ledger_slot_ = 0;            // whose ledger is loaded (0: none)
     bool ledger_pooled_ = false;     // its seed pools items (grants and release); else checks only
     hint::Hints hints_;              // the next-item hint's playthrough, for hints_slot_
@@ -3991,6 +4021,7 @@ private:
     int load_slot_ = 1;
     bool starting_ = false;   // game picker opened from New Game
     Mode new_mode_ = Mode::Vanilla;
+    bool new_region_hints_ = true;
     // New Game > Archipelago (DECISIONS.md #61)
     bool new_ap_ = false;            // this New Game's seed comes from a room
     std::string ap_server_, ap_slot_, ap_password_;

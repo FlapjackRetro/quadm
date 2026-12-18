@@ -1,0 +1,17 @@
+Keep SDL's Windows joystick driver running when only DirectInput initialization
+fails. DirectInput detection already skips enumeration when dinput is NULL.
+
+--- a/src/joystick/windows/SDL_windowsjoystick.c
++++ b/src/joystick/windows/SDL_windowsjoystick.c
+@@ -337,8 +337,9 @@ static bool WINDOWS_JoystickInit(void)
+     }
+ 
+     if (!SDL_DINPUT_JoystickInit()) {
+-        WINDOWS_JoystickQuit();
+-        return false;
++        SDL_LogDebug(SDL_LOG_CATEGORY_INPUT, "DirectInput unavailable: %s", SDL_GetError());
++        SDL_DINPUT_JoystickQuit();
++        SDL_ClearError();
+     }
+ 
+     WIN_InitDeviceNotification();

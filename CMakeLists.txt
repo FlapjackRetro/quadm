@@ -220,4 +220,9 @@ if(QUADM_BUILD_TESTS)
   endif()
   add_dependencies(quadm_tests fake_core)
   add_test(NAME host COMMAND quadm_tests $<TARGET_FILE:fake_core>)
+  # Keep the host's ledger, tracker pack and other fixtures in this build.
+  set(host_test_tmp "${CMAKE_CURRENT_BINARY_DIR}/Testing/host-tmp")
+  file(MAKE_DIRECTORY "${host_test_tmp}")
+  set_tests_properties(host PROPERTIES
+    ENVIRONMENT "TMPDIR=${host_test_tmp};TMP=${host_test_tmp};TEMP=${host_test_tmp}")
 endif()

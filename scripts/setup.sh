@@ -209,6 +209,7 @@ apply_patches() {  # dep name
   done
 }
 apply_patches bsnes
+apply_patches sdl
 
 log "building bsnes libretro core"
 # local=false: bsnes defaults to -march=native, which would make cores that crash on other CPUs.

@@ -26,6 +26,17 @@
 
 namespace quadm::hint {
 
+// Terminal hints indexed by the player's vanilla check. Fusion's Sector 5 data room
+// originally gave two upgrades, so a check can have more than one hint.
+class RegionHints {
+public:
+    bool load(const std::string &logic_dir, const Json &seed, std::string &error);
+    const std::vector<std::string> &at(const std::string &tag, const std::string &location) const;
+
+private:
+    std::map<std::pair<std::string, std::string>, std::vector<std::string>> lines_;
+};
+
 struct Hint {
     enum State { None, Next, Done, Waiting } state = None;
     int sphere = 0;              // 1-based
