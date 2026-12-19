@@ -75,8 +75,15 @@ $coreDlls | ForEach-Object { Copy-Item $_.FullName (Join-Path $Stage "cores") }
 Need (Join-Path $Root "data\am2r\am2r-cu.sha256") "Community Updates manifest"
 Copy-Item (Join-Path $Root "deps.lock") $Stage
 Copy-Item -Recurse (Join-Path $Root "data") (Join-Path $Stage "data")
+[IO.File]::WriteAllText((Join-Path $Stage "data\quadm-version.txt"), $Version)
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage "patches") | Out-Null
 Copy-Item -Recurse (Join-Path $Root "patches\am2r") (Join-Path $Stage "patches\am2r")
+
+# The host installs this world into Archipelago's custom_worlds folder.
+$Python = Join-Path $Msys2Root "ucrt64\bin\python.exe"
+if (-not (Test-Path $Python)) { $Python = "python" }
+& $Python (Join-Path $Root "tools\apworld\build.py") --version $Version --out (Join-Path $Stage "quadm.apworld")
+if ($LASTEXITCODE -ne 0) { throw "building quadm.apworld failed" }
 
 # --- the apworld files the seed writers and quadm-sprites read -----------------------------
 foreach ($rel in "mzm-apworld", "fusion-apworld\worlds\metroidfusion", "archipelago\worlds\sm") {

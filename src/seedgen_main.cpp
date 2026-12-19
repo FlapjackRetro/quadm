@@ -99,7 +99,8 @@ int main(int argc, char **argv) {
         else std::ofstream(spoiler_path, std::ios::binary) << text;
         return 0;
     }
-    const bool ok = randomize::make_seed_file(dirs, seed, randomized, QUADM_VERSION, doc, err, &log, multi, early_anywhere,
+    const bool ok = randomize::make_seed_file(dirs, seed, randomized, randomize::release_version(dirs, QUADM_VERSION),
+                                              doc, err, &log, multi, early_anywhere,
                                               release, {true, true, true, true}, shared ? &shared_opts : nullptr,
                                               logic);
     for (const auto &line : log) std::printf("%s\n", line.c_str());

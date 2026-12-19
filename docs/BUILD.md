@@ -384,10 +384,12 @@ refreshes the runtime DLLs). Linux: `deps/tools/cmake/bin/cmake --build build`.
 
 ## The apworld (Archipelago, DECISIONS.md #60)
 
-`quadm.apworld` is built from `apworld/quadm` and the logic files in `data/logic`:
+`make-release.ps1` includes `quadm.apworld` in the Windows zip and stamps it and the hub's
+seed metadata with the release version. To build the world separately, use:
 
 ```bash
 python tools/apworld/build.py                       # build/quadm.apworld
+python tools/apworld/build.py --version 0.5.3        # match a specific release
 python tools/apworld/build.py --dir <archipelago>/worlds   # unzipped, for an Archipelago checkout
 ```
 

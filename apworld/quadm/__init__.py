@@ -335,7 +335,7 @@ class QuadMWorld(World):
             "seed": f"{self.seed_number:016X}",
             "mode": "shared_majors" if self.shared else "multi_world_pool",
             "travel_logic": "realistic",
-            "quadm_version": "apworld " + str(self.world_version.as_simple_string()),
+            "quadm_version": self.manifest.get("quadm_version", self.world_version.as_simple_string()),
             "early_items": "own_game_m1" if o.morph_ball_placement == MorphBallPlacement.option_zero_missions_spot
             else "anywhere",
             "release": "off",   # Archipelago's server releases, not the hub

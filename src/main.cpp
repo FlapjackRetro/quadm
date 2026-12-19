@@ -383,6 +383,7 @@ public:
         input_.open_connected();
         SDL_GetWindowSize(SDL_GetRenderWindow(renderer_), &hub_w_, &hub_h_);
         dirs_ = find_data_dirs();
+        version_ = randomize::release_version(dirs_, QUADM_VERSION);
         dirs_.sprites = (save_dir_.parent_path() / "sprites").string();   // userdata/sprites
     }
 
@@ -1571,7 +1572,7 @@ private:
     bool start_ap_seed(int n) {
         const Json &seed = ap_got_.seed;
         const Mode mode = seed["mode"].as_string() == "shared_majors" ? Mode::SharedMajors : Mode::MultiWorldPool;
-        SeedRecord rec = SeedRecord::fresh(mode, Travel::Permissive, QUADM_VERSION);
+        SeedRecord rec = SeedRecord::fresh(mode, Travel::Permissive, version_);
         rec.seed = std::strtoull(seed["seed"].as_string().c_str(), nullptr, 16);
         std::array<bool, 4> played{};
         for (size_t i = 0; i < g_slots.size(); ++i) {
@@ -1599,7 +1600,7 @@ private:
     bool start_seed(int n) {
         // Permissive while testing (the user, 2026-11-16): every save offers travel. The seed's
         // logic is still Realistic (the stricter mode), so either can be chosen later.
-        SeedRecord rec = SeedRecord::fresh(new_mode_, Travel::Permissive, QUADM_VERSION);
+        SeedRecord rec = SeedRecord::fresh(new_mode_, Travel::Permissive, version_);
         rec.set_played(new_games_);   // the games chosen at New Game (DECISIONS.md #40)
         std::error_code ec;
         fs::create_directories(seed_path(n).parent_path(), ec);
@@ -1743,7 +1744,7 @@ private:
             std::fprintf(stderr, "tracker: %s\n", err.c_str());
             return;
         }
-        if (uat_.start("QuadM", QUADM_VERSION, err))
+        if (uat_.start("QuadM", version_, err))
             std::fprintf(stderr, "tracker: UAT on ws://localhost:%d\n", uat_.port());
         else
             std::fprintf(stderr, "tracker: %s\n", err.c_str());
@@ -1751,7 +1752,7 @@ private:
 
     // What the pack is written from: a change to any of it writes the pack again.
     std::string tracker_pack_stamp() const {
-        std::string s = QUADM_VERSION;
+        std::string s = version_;
         for (const fs::path &p : {data_root() / "sprites" / "bank.json", tracker_src() / "items.json",
                                   tracker_src() / "scripts" / "init.lua", tracker_src() / "scripts" / "autotracking.lua",
                                   fs::path(dirs_.logic) / "shared_majors.json"}) {
@@ -1785,7 +1786,7 @@ private:
                 if (old == stamp && fs::exists(tracker_pack())) {
                     // up to date
                 } else if (tracker_items_.write_pack(tracker_src().string(), sprites::Bank((data_root() / "sprites").string()),
-                                                     tracker_pack().string(), QUADM_VERSION, err)) {
+                                                     tracker_pack().string(), version_, err)) {
                     std::ofstream(stamp_file) << stamp << "\n";
                     // the folder earlier versions wrote, once the zip replaces it
                     const fs::path old_folder = data_root() / "tracker" / "QuadM";
@@ -1946,7 +1947,7 @@ private:
         std::array<randomize::LogicChoice, 4> logic = new_logic_;   // #48, #49: only the games with screens
         for (size_t i = 0; i < logic.size(); ++i)
             if (!new_games_[i]) logic[i] = {};
-        if (!randomize::make_seed_file(dirs_, rec.seed, rec.randomized, QUADM_VERSION, seed, err, &log,
+        if (!randomize::make_seed_file(dirs_, rec.seed, rec.randomized, version_, seed, err, &log,
                                        pooled(rec.mode),
                                        (sm || rec.mode == Mode::MultiWorldPool) && new_morph_anywhere_,   // #55
                                        new_release_, rec.played,
@@ -2017,7 +2018,7 @@ private:
             ensure_spoiler(n);
             return true;
         }
-        seed_ = SeedRecord::fresh(Mode::Vanilla, Travel::Realistic, QUADM_VERSION);
+        seed_ = SeedRecord::fresh(Mode::Vanilla, Travel::Realistic, version_);
         seed_.adopted = true;
         std::error_code ec;
         fs::create_directories(seed_path(n).parent_path(), ec);
@@ -3987,6 +3988,7 @@ private:
     std::string am2r_data_dir_;
     std::string am2r_save_dir_;
     randomize::Dirs dirs_;           // logic, patch templates and pinned apworlds (find_data_dirs)
+    std::string version_;
     int ctx_slot_ = 0;               // QuadM slot of the game loaded (0: development path, shared files)
     // multi-world delivery (DECISIONS.md #30)
     delivery::Ledger ledger_;

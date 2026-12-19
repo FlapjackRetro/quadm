@@ -14,12 +14,23 @@
 
 #include <chrono>
 #include <cctype>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <set>
 #include <memory>
 #include <cstdio>
 
 namespace quadm::randomize {
+
+std::string release_version(const Dirs &dirs, const std::string &build_version) {
+    if (dirs.logic.empty()) return build_version;
+    std::ifstream file(std::filesystem::path(dirs.logic) / ".." / "quadm-version.txt");
+    std::string version;
+    std::getline(file, version);
+    if (!version.empty() && version.back() == '\r') version.pop_back();
+    return version.empty() ? build_version : version;
+}
 
 // (randomize.h) A fill seed per game (or "multi") from the slot's seed: in a single-world
 // seed each game's items depend only on its own logic choice.

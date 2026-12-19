@@ -22,6 +22,8 @@ struct Dirs {
     std::string sprites;   // the stand-in sprite bank (userdata/sprites, DECISIONS.md #31); empty: none
 };
 
+std::string release_version(const Dirs &dirs, const std::string &build_version);
+
 // The per-game seed every game's fill uses: the slot's seed mixed with the game's tag.
 uint64_t game_seed(uint64_t seed, const std::string &tag);
 
