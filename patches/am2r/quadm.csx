@@ -139,6 +139,79 @@ if (itemid >= 0 && file_exists(""quadm_names.ini""))
     }
 }
 ");
+
+    // 5. QuadM region hints: only the pause map's down-arrow text is replaced.
+    // global.currentroom is the gameplay room the subscreen returns to when closed.
+    var controlCreate = Data.Code.ByName("gml_Object_oControl_Create_0");
+    Require(controlCreate != null, "oControl Create event not found");
+    importGroup.QueueAppend(controlCreate, @"
+quadmDnaHints = 0;
+if (file_exists(""quadm_boot.ini""))
+{
+    ini_open(""quadm_boot.ini"");
+    quadmDnaHints = ini_read_real(""Boot"", ""DnaHints"", 0);
+    ini_close();
+}
+");
+    var mapCreate = Data.Code.ByName("gml_Object_oSS_Fg_Create_0");
+    Require(mapCreate != null && GetDecompiledText(mapCreate).Contains("metrtext2"), "pause-map counter not found");
+    importGroup.QueueAppend(mapCreate, @"
+if (oControl.quadmDnaHints && file_exists(""quadm_dna.ini""))
+{
+    var quadmRoom = room_get_name(global.currentroom);
+    var quadmRegion = """";
+    switch (string_copy(quadmRoom, 1, 5))
+    {
+        case ""rm_a0"": quadmRegion = ""Main Caves""; break;
+        case ""rm_a1"": quadmRegion = ""Golden Temple""; break;
+        case ""rm_a2"": quadmRegion = ""Hydro Station""; break;
+        case ""rm_a3"": quadmRegion = ""Industrial Complex""; break;
+        case ""rm_a4"": quadmRegion = ""The Tower""; break;
+        case ""rm_a5"": quadmRegion = ""Distribution Center""; break;
+        case ""rm_a6"": quadmRegion = ""Deep Caves""; break;
+        case ""rm_a8"": quadmRegion = ""GFS Thoth""; break;
+    }
+    switch (string_copy(quadmRoom, 1, 6))
+    {
+        case ""rm_a1b"": quadmRegion = ""Golden Temple Nest""; break;
+        case ""rm_a2c"": quadmRegion = ""Hydro Nest""; break;
+        case ""rm_a3b"": quadmRegion = ""Industrial Complex Nest""; break;
+        case ""rm_a6b"": quadmRegion = ""Omega Nest""; break;
+    }
+    switch (quadmRoom)
+    {
+        case ""rm_a0h14"": quadmRegion = ""Research Camp Dual Alphas""; break;
+        case ""rm_a0h15"": quadmRegion = ""GFS Thoth""; break;
+        case ""rm_a0h18"": case ""rm_a0h19"": case ""rm_a0h20"":
+        case ""rm_a0h21"": case ""rm_a0h22"": case ""rm_a0h23"": quadmRegion = ""Mines""; break;
+        case ""rm_a0h30"": case ""rm_a0h30a"": case ""rm_a0h31"": case ""rm_a0h32"":
+        case ""rm_a0h33"": case ""rm_a0h34"": case ""rm_a0h35"": quadmRegion = ""Deep Caves""; break;
+        case ""rm_a2h01"": quadmRegion = ""Main Caves""; break;
+        case ""rm_a2c10"": quadmRegion = ""Hydro Station""; break;
+        case ""rm_a5c18"": quadmRegion = ""Distribution Center Alpha Squadron""; break;
+    }
+    var quadmCount = 0;
+    if (quadmRegion != """")
+    {
+        ini_open(""quadm_dna.ini"");
+        var quadmTotal = ini_read_real(quadmRegion, ""Count"", 0);
+        for (var quadmI = 0; quadmI < quadmTotal; quadmI += 1)
+        {
+            var quadmId = ini_read_real(quadmRegion, string(quadmI), -1);
+            if (quadmId >= 310 && quadmId <= 355)
+            {
+                if (global.metdead[quadmId - 310] != 1) quadmCount += 1;
+            }
+            else if (quadmId >= 0 && quadmId < 310)
+            {
+                if (global.item[quadmId] != 1) quadmCount += 1;
+            }
+        }
+        ini_close();
+    }
+    metrtext2 = to_string_lz(quadmCount);
+}
+");
 }
 importGroup.Import();
 ScriptMessage("QuadM patch applied (" + (multiworld ? "Multisquared" : "Community Updates") +

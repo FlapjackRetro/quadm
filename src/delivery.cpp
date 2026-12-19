@@ -514,6 +514,21 @@ public:
         return ok && mode == kCredits;
     }
 
+    bool used_ops_deck_station(LibretroCore &core) override {
+        // Fusion Client.py check_hints and data/memory.py: map mode, navigation pose,
+        // Main Deck area 0, Operations Deck navigation room 32.
+        Bus bus{core};
+        bool ok = true;
+        const bool active = bus.r(kIwram + kGameMode, 1, ok) == 0x03 &&
+                            bus.r(kIwram + 0x1245, 1, ok) == 0x36 &&
+                            bus.r(kIwram + 0x2C, 1, ok) == 0 &&
+                            bus.r(kIwram + 0x2D, 1, ok) == 32;
+        if (!ok) return false;
+        const bool opened = active && !ops_deck_active_;
+        ops_deck_active_ = active;
+        return opened;
+    }
+
     void read_checks(LibretroCore &core, std::vector<std::string> &out) override {
         Bus bus{core};
         bool ok = true;
@@ -659,6 +674,7 @@ private:
     static constexpr uint32_t kMissileCur = 0x1314, kMissileMax = 0x1316, kEnergyCur = 0x1310, kEnergyMax = 0x1312,
                               kPbCur = 0x1318, kPbMax = 0x1319;
     int missile_tank_ = 5, pb_tank_ = 2, missile_data_ = 10, pb_data_ = 10;
+    bool ops_deck_active_ = false;
     std::vector<std::string> minor_, major_;
 };
 

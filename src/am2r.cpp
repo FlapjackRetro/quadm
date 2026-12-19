@@ -334,17 +334,38 @@ std::string save_dir(const std::string &root, bool multiworld) {
 
 // (am2r.h) quadm_boot.ini, read by QuadM's patch to AM2R at start-up: connect to the
 // hub, which save file to load, widescreen and window scale.
-bool write_boot_file(const std::string &dir, int slot, bool widescreen, int scale, std::string &error) {
+bool write_boot_file(const std::string &dir, int slot, bool widescreen, int scale, std::string &error, bool dna_hints) {
     std::error_code ec;
     fs::create_directories(dir, ec);
     std::ofstream f(fs::path(dir) / "quadm_boot.ini", std::ios::trunc);
     f << "[Boot]\r\nConnect=1\r\nSlot=" << slot << "\r\n"
+      << "DnaHints=" << (dna_hints ? 1 : 0) << "\r\n"
       << "[Display]\r\nWidescreen=" << (widescreen ? 1 : 0) << "\r\nScale=" << (scale < 1 ? 1 : scale) << "\r\n";
     if (!f) {
         error = "cannot write the AM2R boot file in " + dir;
         return false;
     }
     return true;
+}
+
+// The pause map may open as the hub records a check. Publish the complete file in one rename.
+bool write_dna_hints(const std::string &dir, const std::map<std::string, std::vector<int>> &regions,
+                     std::string &error) {
+    const fs::path path = fs::path(dir) / "quadm_dna.ini";
+    const fs::path tmp = path.string() + ".tmp";
+    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+    out << "[Hints]\r\n";   // valid INI even when every region has zero remaining
+    for (const auto &[region, ids] : regions) {
+        out << '[' << region << "]\r\nCount=" << ids.size() << "\r\n";
+        for (size_t i = 0; i < ids.size(); ++i) out << i << '=' << ids[i] << "\r\n";
+    }
+    out.close();
+    std::error_code ec;
+    if (out) fs::rename(tmp, path, ec);
+    if (out && !ec) return true;
+    error = "cannot update " + path.string() + (ec ? ": " + ec.message() : "");
+    fs::remove(tmp, ec);
+    return false;
 }
 
 void remove_boot_file(const std::string &dir) {

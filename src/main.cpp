@@ -591,6 +591,7 @@ public:
             std::fprintf(stderr, "AM2R: controls set from QuadM's copy (%s)\n", am2r_controls_path().string().c_str());
         save_watch_.reset(save_dir, game_id);
         am2r_mw_ = mw;
+        am2r_dna_active_ = false;
         if (mw) {   // vanilla has nothing to link
             if (!am2r::write_names_file(am2r_data_dir_, foreign_names, error, foreign_sprites)) return false;
             link_.start(placement, am2r::kDefaultPort, 1000, foreign_names);
@@ -598,6 +599,7 @@ public:
             if (am2r_delivery_) {
                 m2_names_ = delivery::am2r_location_names(m2_logic_);
                 am2r_delivery_tick();
+                am2r_dna_active_ = region_hints_.am2r_dna_enabled() && publish_am2r_dna();
             }
         }
         // The boot file tells QuadM's AM2R patch to connect to the hub and, unless --vanillasaves,
@@ -629,7 +631,7 @@ public:
                          am2r_rect_.w, am2r_rect_.h, pw, ph, am2r_rect_.x, am2r_rect_.y,
                          double(SDL_GetWindowDisplayScale(w)), am2r_scale);
         }
-        if (!am2r::write_boot_file(am2r_data_dir_, resume_slot, opt_.widescreen, am2r_scale, error)) {
+        if (!am2r::write_boot_file(am2r_data_dir_, resume_slot, opt_.widescreen, am2r_scale, error, am2r_dna_active_)) {
             link_.stop();
             return false;
         }
@@ -1700,6 +1702,16 @@ private:
                      n == 1 ? "" : "s");
     }
 
+    bool publish_am2r_dna() {
+        std::string err;
+        if (!am2r::write_dna_hints(am2r_data_dir_, region_hints_.remaining_am2r_dna(ledger_), err)) {
+            std::fprintf(stderr, "AM2R DNA hints: %s\n", err.c_str());
+            return false;
+        }
+        am2r_dna_check_count_ = ledger_.checks().size();
+        return true;
+    }
+
     // AM2R's share of the same, over the link: checks it reports, items from other games (pooled).
     void am2r_delivery_tick(const std::vector<int> *checked = nullptr) {
         if (checked) {
@@ -2134,8 +2146,10 @@ private:
                  {"Shared majors", "a major works in every game", true}};
             break;
         case Screen::NewRegionHints:
-            c = {{"Keep hints on", "Check an item's vanilla spot to see its new region in the terminal", true},
-                 {"Turn hints off", "Skip these terminal hints for this seed", true}};
+            c = {{"Keep hints on", "Vanilla item spots give terminal hints. Fusion's Ops Deck Navigation station "
+                                   "hints each required Infant Metroid's game and region. AM2R's map arrow counts "
+                                   "DNA pickups left in your region.", true},
+                 {"Turn hints off", "Skip these region hints for this seed", true}};
             break;
         case Screen::NewGames:   // rows 0-3: the games (A toggles), row 4: Continue (DECISIONS.md #40)
             for (size_t i = 0; i < g_slots.size(); ++i) {
@@ -2853,7 +2867,7 @@ private:
             break;
         case Screen::NewRegionHints:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
-            list(centered(heading_y, "Show item region hints in the terminal?") + 6.0f, screen_choices(), true);
+            list(centered(heading_y, "Show item region hints?") + 6.0f, screen_choices(), true);
             break;
         case Screen::NewGames:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
@@ -3389,6 +3403,7 @@ private:
                 am2r_next_delivery_ = SDL_GetTicks() + 1000;
                 am2r_delivery_tick(&st.checked);
                 if (st.game_completed) game_finished("m2");
+                if (am2r_dna_active_ && am2r_dna_check_count_ != ledger_.checks().size()) publish_am2r_dna();
             }
             const std::string link_state = st.connected
                                                ? std::string("connected") + (st.seed_received ? ", placement sent" : "")
@@ -3493,6 +3508,12 @@ private:
             core_.run_frame();
             owed_ -= frame_ns_;
             ++ran;
+            const auto &regions = region_hints_.infant_metroid_regions();
+            if (mw_client_ && !regions.empty() && mw_client_->used_ops_deck_station(core_)) {
+                for (size_t i = 0; i < regions.size(); ++i)
+                    std::fprintf(stderr, "Hint: Infant Metroid %zu/%zu is in %s.\n",
+                                 i + 1, regions.size(), regions[i].c_str());
+            }
             if (mw_client_ && ++mw_tick_ % 20 == 0) delivery_tick();
             const bool home = watch_.poll(core_, home_);
             if (watch_.readings().saves_seen != saves_seen_) {   // any in-game save: snapshot it
@@ -3970,6 +3991,8 @@ private:
     // multi-world delivery (DECISIONS.md #30)
     delivery::Ledger ledger_;
     hint::RegionHints region_hints_;
+    bool am2r_dna_active_ = false;
+    size_t am2r_dna_check_count_ = 0;
     int ledger_slot_ = 0;            // whose ledger is loaded (0: none)
     bool ledger_pooled_ = false;     // its seed pools items (grants and release); else checks only
     hint::Hints hints_;              // the next-item hint's playthrough, for hints_slot_

@@ -96,6 +96,8 @@ public:
     virtual void grant(LibretroCore &core, const std::vector<Owed> &owed) = 0;
     // The game's goal is reached, the way its AP client tells (escape or credits).
     virtual bool goal_reached(LibretroCore &core) = 0;
+    // Fires once when Fusion's Operations Deck navigation dialogue opens.
+    virtual bool used_ops_deck_station(LibretroCore &) { return false; }
 };
 
 // Paths the clients read: QuadM's patch templates and the pinned apworlds (deps/src).

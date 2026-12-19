@@ -214,7 +214,7 @@ static void test_host(const std::string &core_path) {
 
         size_t size = 0;
         uint8_t *sys = core.memory(RETRO_MEMORY_SYSTEM_RAM, size);
-        CHECK(sys && size == 16);
+        CHECK(sys && size == 0x8000);
         if (sys) CHECK(sys[0] == (1u << RETRO_DEVICE_ID_JOYPAD_RIGHT));
 
         uint8_t *sram = core.memory(RETRO_MEMORY_SAVE_RAM, size);
@@ -1222,6 +1222,10 @@ static void test_hint() {
     Json seed;
     std::string err;
     CHECK(randomize::make_seed_file(dirs, 7, {true, true, true, true}, "test", seed, err, nullptr, true));
+    hint::RegionHints station;
+    CHECK(station.load(dirs.logic, seed, err));
+    CHECK(station.infant_metroid_regions().size() == 5);
+    for (const auto &region : station.infant_metroid_regions()) CHECK(region.find(", ") != std::string::npos);
     hint::Hints hints;
     CHECK(hints.load(dirs.logic, seed, err));
     delivery::Ledger ledger;
@@ -1295,15 +1299,23 @@ static void test_region_hints() {
       "games":{
         "m3":{"randomized":true,"placements":{
           "Missile (Crateria moat)":{"game":"m4","item":"Plasma Beam"},
-          "Ice Beam":{"game":"m4","item":"Power Bomb Data"}}},
+          "Ice Beam":{"game":"m4","item":"Power Bomb Data"},
+          "Morphing Ball":{"game":"m4","item":"Infant Metroid"}}},
         "m4":{"randomized":true,"placements":{
           "Sector 2 (TRO) -- Kago Room":{"game":"m3","item":"Plasma Beam"},
           "Main Deck -- Attic":{"game":"m4","item":"Ice Missile"},
-          "Main Deck -- Cubby Hole":{"game":"m4","item":"Level 1 Keycard"}}}
+          "Main Deck -- Cubby Hole":{"game":"m4","item":"Level 1 Keycard"},
+          "Main Deck -- Habitation Deck":{"game":"m4","item":"Infant Metroid"},
+          "Main Deck -- Quarantine Bay":{"game":"m4","item":"Infant Metroid"},
+          "Sector 5 (ARC) -- Data Room":{"game":"m2","item":"Metroid"}}}
       }})json");
     hint::RegionHints hints;
     std::string err;
     CHECK(hints.load(logic, seed, err));   // older pooled seeds default to on
+    const auto &metroids = hints.infant_metroid_regions();
+    CHECK(metroids.size() == 3);
+    CHECK(std::count(metroids.begin(), metroids.end(), "Fusion, Main Deck") == 2);
+    CHECK(std::count(metroids.begin(), metroids.end(), "Super Metroid, Crateria") == 1);
     auto only = [&](const std::string &tag, const std::string &check, const std::string &text) {
         CHECK(hints.at(tag, check) == std::vector<std::string>{text});
     };
@@ -1321,16 +1333,106 @@ static void test_region_hints() {
       "shared_majors":{"Spazer":{"m2":"Spazer","m4":"Wide Beam"}},
       "games":{
         "m2":{"randomized":true,"placements":{
-          "Arachnus: Boss":{"game":"m2","item":"Spazer","shared":"Spazer"}}},
+          "Arachnus: Boss":{"game":"m2","item":"Spazer","shared":"Spazer"},
+          "Golden Temple: Spider Ball":{"game":"m4","item":"Infant Metroid"}}},
         "m4":{"randomized":true,"placements":{}}
       }})");
     CHECK(hints.load(logic, seed, err));
+    CHECK(hints.infant_metroid_regions() == std::vector<std::string>{"AM2R, Golden Temple"});
     only("m2", "Industrial Complex: Spazer Beam", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station.");
     only("m4", "Sector 3 (PYR) -- Main Boiler Control Room -- Core X", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station.");
     CHECK(hints.at("m3", "Spazer").empty());
     seed.set("region_hints", false);
     CHECK(hints.load(logic, seed, err));
     CHECK(hints.at("m2", "Industrial Complex: Spazer Beam").empty());
+    CHECK(hints.infant_metroid_regions().empty());
+    CHECK(!hints.am2r_dna_enabled());
+
+    Json dna_seed = Json::parse(R"({
+      "mode":"multi_world_pool","games":{
+        "m2":{"randomized":true,"placements":{
+          "Mines: Unga":{"game":"m2","item":"Metroid"},
+          "Mines: Gunga":{"game":"m4","item":"Infant Metroid"},
+          "Hydro Nest: Behind The Wall":{"game":"m2","item":"Metroid"},
+          "Hydro Nest: Venom Awesome":{"game":"m2","item":"Metroid"},
+          "Industrial Nest: Mimolette":{"game":"m2","item":"Metroid"},
+          "Industrial Complex Nest: Nest Shinespark":{"game":"m2","item":"Metroid"}}},
+        "m4":{"randomized":true,"placements":{
+          "Main Deck -- Attic":{"game":"m2","item":"Metroid"}}}}})");
+    delivery::Ledger checked;
+    for (const char *mode : {"multi_world_pool", "shared_majors"}) {
+        dna_seed.set("mode", mode);
+        CHECK(hints.load(logic, dna_seed, err) && hints.am2r_dna_enabled());
+        const std::map<std::string, std::vector<int>> want = {
+            {"Mines", {335}}, {"Hydro Nest", {160, 321}}, {"Industrial Complex Nest", {326, 209}}};
+        CHECK(hints.remaining_am2r_dna(checked) == want);
+    }
+    checked.add("m2", "Mines: Unga");
+    checked.add("m2", "Hydro Nest: Venom Awesome");
+    auto remaining = hints.remaining_am2r_dna(checked);
+    CHECK(!remaining.count("Mines") && remaining["Hydro Nest"] == std::vector<int>{160});
+    dna_seed.set("region_hints", false);
+    CHECK(hints.load(logic, dna_seed, err) && !hints.am2r_dna_enabled() && hints.remaining_am2r_dna(checked).empty());
+
+    // Even with surplus Metroids in the pool, the station only hints enough for the goal.
+    namespace fs = std::filesystem;
+    const auto dir = fs::temp_directory_path() / "quadm_station_hint_test";
+    fs::create_directories(dir);
+    CHECK(am2r::write_dna_hints(dir.string(), remaining, err));
+    CHECK(am2r::read_ini_section((dir / "quadm_dna.ini").string(), "Hydro Nest").size() == 2);
+    CHECK(am2r::write_dna_hints(dir.string(), {}, err));
+    CHECK(am2r::read_ini_section((dir / "quadm_dna.ini").string(), "Hydro Nest").empty());
+    fs::remove(dir / "quadm_dna.ini");
+    CHECK(write_json_file((dir / "vanilla_hint_checks.json").string(), Json::object(), err));
+    seed = Json::parse(R"({"mode":"shared_majors","games":{"m4":{"randomized":true,"placements":{
+        "Main Deck -- Attic":{"game":"m4","item":"Infant Metroid"},
+        "Sector 2 (TRO) -- Kago Room":{"game":"m4","item":"Infant Metroid"}}}}})");
+    for (int required : {1, 0}) {
+        Json preset = Json::object();
+        preset.set("source", Json::object()).set("options", Json::object()).set("InfantMetroidsRequired", required);
+        CHECK(write_json_file((dir / "m4.json").string(), preset, err));
+        CHECK(hints.load(dir.string(), seed, err));
+        CHECK(hints.infant_metroid_regions().size() == static_cast<size_t>(required));
+    }
+    fs::remove(dir / "m4.json");
+    fs::remove(dir / "vanilla_hint_checks.json");
+    fs::remove(dir);
+}
+
+static void test_ops_deck_station(const std::string &core_path) {
+    const std::string root = QUADM_SOURCE_DIR;
+    if (!std::filesystem::exists(root + "/deps/src/fusion-apworld")) return;
+    std::string err;
+    auto fusion = delivery::make_client("m4", {root + "/data/patch", root + "/deps/src"}, err);
+    CHECK(fusion != nullptr);
+    if (!fusion) return;
+    LibretroCore core;
+    CHECK(core.open(core_path, ".", ".", {}, err));
+    CHECK(core.load_game("test.bin", std::vector<uint8_t>(16), err));
+    size_t size = 0;
+    uint8_t *ram = core.map_address(0x03000000, size);
+    CHECK(ram && size > 0x1245);
+    if (!ram || size <= 0x1245) return;
+
+    ram[0x2C] = 0;
+    ram[0x2D] = 32;
+    ram[0x0BDE] = 1;
+    ram[0x1245] = 0;
+    CHECK(!fusion->used_ops_deck_station(core));  // entered the room
+    ram[0x0BDE] = 3;
+    CHECK(!fusion->used_ops_deck_station(core));  // opened the map
+    ram[0x1245] = 0x36;
+    CHECK(fusion->used_ops_deck_station(core));
+    CHECK(!fusion->used_ops_deck_station(core));  // still in the dialogue
+    ram[0x0BDE] = 1;
+    CHECK(!fusion->used_ops_deck_station(core));
+    ram[0x0BDE] = 3;
+    CHECK(fusion->used_ops_deck_station(core));   // used it again
+    ram[0x2D] = 1;
+    CHECK(!fusion->used_ops_deck_station(core));  // another Main Deck room
+    ram[0x2D] = 32;
+    ram[0x2C] = 1;
+    CHECK(!fusion->used_ops_deck_station(core));  // same room ID in another sector
 }
 
 // Shared majors (DECISIONS.md #41): one copy of each shared major, written as each game's own
@@ -2357,6 +2459,7 @@ int main(int argc, char **argv) {
         test_host(argv[1]);
         test_fullpath(argv[1]);
         test_travel(argv[1]);
+        test_ops_deck_station(argv[1]);
         test_resume(argv[1]);
     }
     else std::fprintf(stderr, "skipping host test: no core path given\n");

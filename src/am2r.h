@@ -74,6 +74,8 @@ std::string save_dir(const std::string &game_data_dir, bool multiworld);
 // game does it, so resizing the window from outside crops the picture. QuadM never writes AM2R's
 // config.ini itself: a partial file stops AM2R writing its defaults (controller mappings included).
 bool write_boot_file(const std::string &game_data_dir, int slot, bool widescreen, int scale,
+                     std::string &error, bool dna_hints = false);
+bool write_dna_hints(const std::string &dir, const std::map<std::string, std::vector<int>> &regions,
                      std::string &error);
 void remove_boot_file(const std::string &game_data_dir);
 

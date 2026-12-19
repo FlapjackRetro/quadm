@@ -7,6 +7,7 @@
 #include "randomize.h"
 #include "seed.h"
 
+#include <algorithm>
 #include <cctype>
 
 namespace quadm::hint {
@@ -46,6 +47,9 @@ static std::string hint_region(const std::string &tag, const std::string &locati
 
 bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::string &error) {
     lines_.clear();
+    infant_metroid_regions_.clear();
+    am2r_dna_enabled_ = false;
+    dna_pickups_.clear();
     const std::string &mode = seed["mode"].as_string();
     if (mode != "multi_world_pool" && mode != "shared_majors") return true;
     if (seed["region_hints"].is_bool() && !seed["region_hints"].as_bool()) return true;
@@ -53,23 +57,43 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
     Json vanilla;
     if (!read_json_file(logic_dir + "/vanilla_hint_checks.json", vanilla, error)) return false;
     decltype(lines_) lines;
+    std::vector<DnaPickup> dna_pickups;
+    std::vector<std::string> metroid_regions;
+    size_t metroids_required = 0;
     for (const auto &[tag, game] : seed["games"].members()) {
         if (!game["randomized"].as_bool()) continue;
         Json doc;
         if (!read_json_file(logic_dir + "/" + randomize::seed_logic_file(seed, tag), doc, error)) return false;
+        if (tag == "m4") metroids_required = std::max(0, doc["source"]["options"]["InfantMetroidsRequired"].as_int());
         for (const auto &[location, p] : game["placements"].members()) {
+            if (tag == "m2" && p["game"].as_string() == "m2" && p["item"].as_string() == "Metroid") {
+                const auto &id = doc["locations"][location]["game_id"];
+                if (id.is_number()) {
+                    std::string region = hint_region(tag, location, doc);
+                    if (region == "Industrial Nest") region = "Industrial Complex Nest";
+                    dna_pickups.push_back({location, region, id.as_int()});
+                }
+                continue;
+            }
+            auto game_and_region = [&] {
+                std::string where = delivery::game_title(tag);
+                const std::string area = hint_region(tag, location, doc);
+                if (!area.empty()) where += ", " + area;
+                return where;
+            };
+            if (p["game"].as_string() == "m4" && p["item"].as_string() == "Infant Metroid") {
+                metroid_regions.push_back(game_and_region());
+                continue;
+            }
             const auto &group = p["shared"];
             const std::string &name = group.is_string() ? group.as_string() : p["item"].as_string();
             auto add = [&](const std::string &owner, const std::string &item) {
                 const Json &check = vanilla[owner][item];
                 if (!check.is_string()) return;
-                const std::string area = hint_region(tag, location, doc);
                 std::string label = labeled_item_name(owner, item);
                 if (group.is_string()) label = (name == "Spazer" ? "Spazer / Wide Beam" : name) + " (Shared)";
                 const bool plural = name == "Bombs" || name == "Hi-Jump Boots";
-                std::string text = label + (plural ? " are in " : " is in ") + delivery::game_title(tag);
-                if (!area.empty()) text += ", " + area;
-                lines[{owner, check.as_string()}].push_back(text + ".");
+                lines[{owner, check.as_string()}].push_back(label + (plural ? " are in " : " is in ") + game_and_region() + ".");
             };
             if (group.is_string()) {
                 for (const auto &[owner, item] : seed["shared_majors"][group.as_string()].members())
@@ -80,7 +104,19 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
         }
     }
     lines_ = std::move(lines);
+    am2r_dna_enabled_ = seed["games"]["m2"]["randomized"].as_bool();
+    dna_pickups_ = std::move(dna_pickups);
+    // Copies are interchangeable. If the pool contains extras, hint enough to meet the goal.
+    metroid_regions.resize(std::min(metroid_regions.size(), metroids_required));
+    infant_metroid_regions_ = std::move(metroid_regions);
     return true;
+}
+
+std::map<std::string, std::vector<int>> RegionHints::remaining_am2r_dna(const delivery::Ledger &ledger) const {
+    std::map<std::string, std::vector<int>> remaining;
+    for (const auto &pickup : dna_pickups_)
+        if (!ledger.has("m2", pickup.location)) remaining[pickup.region].push_back(pickup.game_id);
+    return remaining;
 }
 
 const std::vector<std::string> &RegionHints::at(const std::string &tag, const std::string &location) const {

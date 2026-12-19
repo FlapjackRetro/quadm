@@ -24,7 +24,7 @@ static retro_input_state_t input_cb;
 
 static uint32_t frame_buf[160 * 144];
 static uint8_t save_ram[64];
-static uint8_t sys_ram[16];
+static uint8_t sys_ram[0x8000];  /* GBA IWRAM */
 static unsigned frames;
 static size_t rom_size;
 
