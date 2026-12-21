@@ -334,12 +334,14 @@ std::string save_dir(const std::string &root, bool multiworld) {
 
 // (am2r.h) quadm_boot.ini, read by QuadM's patch to AM2R at start-up: connect to the
 // hub, which save file to load, widescreen and window scale.
-bool write_boot_file(const std::string &dir, int slot, bool widescreen, int scale, std::string &error, bool dna_hints) {
+bool write_boot_file(const std::string &dir, int slot, bool widescreen, int scale, std::string &error,
+                     bool dna_hints, const std::string &finish_file) {
     std::error_code ec;
     fs::create_directories(dir, ec);
     std::ofstream f(fs::path(dir) / "quadm_boot.ini", std::ios::trunc);
     f << "[Boot]\r\nConnect=1\r\nSlot=" << slot << "\r\n"
       << "DnaHints=" << (dna_hints ? 1 : 0) << "\r\n"
+      << "FinishFile=" << finish_file << "\r\n"
       << "[Display]\r\nWidescreen=" << (widescreen ? 1 : 0) << "\r\nScale=" << (scale < 1 ? 1 : scale) << "\r\n";
     if (!f) {
         error = "cannot write the AM2R boot file in " + dir;

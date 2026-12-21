@@ -33,6 +33,7 @@ public:
     bool center_window(int x, int y, int w, int h);
     // The program's main window's client area, in screen pixels: false if it has none visible.
     bool window_rect(int &x, int &y, int &w, int &h);
+    bool has_focus() const;  // for the play clock; assume active if the platform can't report focus
 
     // --- parking ---------------------------------------------------------------------------
     // Freeze (Windows: NtSuspendProcess; Linux: SIGSTOP) and thaw (NtResumeProcess / SIGCONT).

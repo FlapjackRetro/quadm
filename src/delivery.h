@@ -9,6 +9,7 @@
 #include "json.h"
 #include "libretro_host.h"
 
+#include <array>
 #include <map>
 #include <memory>
 #include <set>
@@ -40,6 +41,11 @@ public:
     // Games whose goal was reached (DECISIONS.md #38), in the order they were finished.
     bool finish(const std::string &tag);   // true if it is new
     bool finished(const std::string &tag) const;
+    bool all_finished(const std::array<bool, 4> &played) const;
+    uint64_t play_ms() const { return play_ms_; }
+    void add_play_ms(uint64_t elapsed) { play_ms_ += elapsed; }
+    bool partial_time() const { return partial_time_; }
+    void mark_partial_time() { partial_time_ = true; }
     const std::vector<std::string> &finished_games() const { return finished_; }
 
     // Archipelago (#62). On, each new check is also received, at once: what it holds for this
@@ -57,6 +63,8 @@ public:
 private:
     bool add_check(const std::string &tag, const std::string &location);
     bool archipelago_ = false;
+    uint64_t play_ms_ = 0;
+    bool partial_time_ = false;  // the slot already had progress when timing was introduced
     int server_items_ = 0;   // how many of the server's items (its ReceivedItems order) were taken
     std::vector<Received> received_;
     std::vector<std::string> finished_;
@@ -94,8 +102,6 @@ public:
     // Grants what `owed` holds and the game doesn't have yet (at most one step per call where the
     // AP client does one at a time).
     virtual void grant(LibretroCore &core, const std::vector<Owed> &owed) = 0;
-    // The game's goal is reached, the way its AP client tells (escape or credits).
-    virtual bool goal_reached(LibretroCore &core) = 0;
     // Fires once when Fusion's Operations Deck navigation dialogue opens.
     virtual bool used_ops_deck_station(LibretroCore &) { return false; }
 };

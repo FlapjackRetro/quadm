@@ -258,6 +258,7 @@ Archipelago
 SMZ3
 Quad Rando
 Super Metroid Map Rando
+Ocarina of Time Randomizer
 
 = SPECIAL THANKS
 Anyone who has worked on a Metroid game, for contributing to the franchise
@@ -265,3 +266,5 @@ Anyone who has worked on a Metroid game, for contributing to the franchise
 The Metroid fan community, for evolving the fun ways to play Metroid
 
 My spouse, for putting up with this ridiculous obsession
+
+You, the player, for playing this randomizer

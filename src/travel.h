@@ -42,6 +42,7 @@ struct HomeSpec {
 };
 
 HomeSpec home_spec(GameId id);
+bool is_finish_state(GameId id, uint32_t state);
 
 // FNV-1a of the core's save RAM, or of its first `limit` bytes (0 if it exposes none).
 uint64_t save_ram_hash(const LibretroCore &core, size_t limit = SIZE_MAX);

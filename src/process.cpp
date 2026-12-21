@@ -262,6 +262,12 @@ bool ChildProcess::center_window(int x, int y, int w, int h) {
     return true;
 }
 
+bool ChildProcess::has_focus() const {
+    DWORD pid = 0;
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    return process_ && pid && pid == GetProcessId(static_cast<HANDLE>(process_));
+}
+
 bool ChildProcess::window_rect(int &x, int &y, int &w, int &h) {
     if (!process_ || suspended_) return false;
     WindowSearch f{GetProcessId(static_cast<HANDLE>(process_)), nullptr};
@@ -727,6 +733,25 @@ bool ChildProcess::center_window(int x, int y, int w, int h) {
     });
 }
 
+bool ChildProcess::has_focus() const {
+    bool focused = true;
+    with_x11([&](X11 &x) {
+        Atom type = 0;
+        int format = 0;
+        unsigned long n = 0, after = 0;
+        unsigned char *data = nullptr;
+        if (x.GetWindowProperty(x.dpy, x.root, x.net_active_window, 0, 1, False, XA_WINDOW,
+                                &type, &format, &n, &after, &data) == Success &&
+            data && type == XA_WINDOW && format == 32 && n == 1) {
+            const Window active = *reinterpret_cast<Window *>(data);
+            focused = active && x.pid_of(active) == pid_;
+        }
+        if (data) x.Free(data);
+        return true;
+    });
+    return focused;
+}
+
 bool ChildProcess::window_rect(int &x, int &y, int &w, int &h) {
     if (pid_ <= 0 || suspended_) return false;
     const long pid = pid_;
@@ -784,6 +809,7 @@ void force_foreground(void *native_window) {
 
 #else   // no X11 headers at build time
 
+bool ChildProcess::has_focus() const { return true; }
 bool ChildProcess::center_window(int, int, int, int) { return false; }
 bool ChildProcess::window_rect(int &, int &, int &, int &) { return false; }
 bool ChildProcess::hide_windows() { return false; }

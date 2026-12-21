@@ -26,6 +26,16 @@ uint32_t read_value(const LibretroCore &core, const HomeSpec &spec, uint32_t add
 
 }  // namespace
 
+// The same game-mode values used by the cartridge games' Archipelago clients.
+bool is_finish_state(GameId id, uint32_t state) {
+    switch (id) {
+    case GameId::M1: return state == 7 || state == 8;       // Chozodia escape or credits
+    case GameId::M3: return state == 0x26 || state == 0x27; // ending
+    case GameId::M4: return state == 0x0B;                  // credits
+    default: return false;
+    }
+}
+
 HomeSpec home_spec(GameId id) {
     HomeSpec s;
     switch (id) {

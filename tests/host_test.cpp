@@ -350,6 +350,25 @@ static void test_travel(const std::string &core_path) {
     uint8_t *wram = core.memory(RETRO_MEMORY_SYSTEM_RAM, wsize);
     if (!sram || !wram) { CHECK(false); return; }
 
+    // The real cartridge memory maps report the clear on the first ending frame, without a save.
+    auto ending = [&](GameId game, unsigned offset, unsigned mode) {
+        HomeSpec spec = home_spec(game);
+        TravelWatch watch;
+        watch.reset(core, spec);
+        wram[offset] = static_cast<uint8_t>(mode);
+        watch.poll(core, spec);
+        CHECK(watch.readings().ram_ok);
+        return is_finish_state(game, watch.readings().state);
+    };
+    CHECK(!ending(GameId::M1, 0x0C70, 4));
+    CHECK(ending(GameId::M1, 0x0C70, 7));
+    CHECK(ending(GameId::M1, 0x0C70, 8));
+    CHECK(!ending(GameId::M3, 0x0998, 8));
+    CHECK(ending(GameId::M3, 0x0998, 0x26));
+    CHECK(ending(GameId::M3, 0x0998, 0x27));
+    CHECK(!ending(GameId::M4, 0x0BDE, 1));
+    CHECK(ending(GameId::M4, 0x0BDE, 0x0B));
+
     HomeSpec spec;
     spec.mapped = true;
     spec.area_addr = 2;
@@ -509,6 +528,7 @@ static void test_am2r_reply() {
     CHECK(am2r::parse_reply(line, st));
     CHECK(st.seed_received);
     CHECK(!st.game_completed);
+    CHECK(am2r::parse_reply(R"({"SeedReceived":1,"GameCompleted":1})", st) && st.game_completed);
     CHECK(st.slot_name == "FlapjackAM2R");
     CHECK(st.locations_checked == 2);
     CHECK(!am2r::parse_reply("{\"nope\":1}", st));
@@ -2146,6 +2166,21 @@ static void test_release() {
     CHECK(ledger.save(path, err));
     delivery::Ledger back;
     CHECK(back.load(path) && back.finished("m1") && back.checks().size() == ledger.checks().size());
+    const std::array<bool, 4> subset{true, false, true, false};
+    CHECK(!back.all_finished(subset));
+    CHECK(back.all_finished({true, false, false, false}));
+    CHECK(!back.all_finished({false, false, false, false}));
+    CHECK(back.finish("m3") && back.all_finished(subset));
+    CHECK(!back.finish("m3"));
+    back.add_play_ms(3723456);
+    CHECK(back.save(path, err) && ledger.load(path) && ledger.all_finished(subset));
+    CHECK(ledger.play_ms() == 3723456 && !ledger.partial_time());
+    CHECK(write_json_file(path, Json::parse(R"({"format":1,"finished":["m1"]})"), err));
+    CHECK(back.load(path) && back.partial_time() && back.play_ms() == 0 && back.finished("m1"));
+    back.add_play_ms(1234);
+    CHECK(back.save(path, err) && ledger.load(path) && ledger.partial_time() && ledger.play_ms() == 1234);
+    CHECK(!back.load(path + ".missing") && !back.all_finished(subset));
+    CHECK(!back.partial_time() && back.play_ms() == 0);
 
     delivery::Ledger keep;   // release off: finished, nothing released
     CHECK(delivery::finish_game(kept, keep, "m1") == 0 && keep.finished("m1") && keep.checks().empty());

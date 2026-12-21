@@ -49,6 +49,7 @@
 #include <cctype>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <cstdio>
@@ -524,7 +525,7 @@ public:
         // A parked AM2R playing the same file of the same variant just carries on; otherwise it is
         // closed first.
         if (am2r_parked_) {
-            if (process_.running() && am2r_mw_ == mw && (file_slot == 0 || ctx_slot_ == am2r_slot_))
+            if (process_.running() && am2r_mw_ == mw && ctx_slot_ == am2r_slot_)
                 return unpark_am2r(slot);
             close_am2r();
         }
@@ -593,6 +594,12 @@ public:
         save_watch_.reset(save_dir, game_id);
         am2r_mw_ = mw;
         am2r_dna_active_ = false;
+        am2r_finish_file_.clear();
+        if (!mw && open_slot_ledger(ctx_slot_) && !ledger_.finished("m2")) {
+            const auto launch = std::chrono::system_clock::now().time_since_epoch().count();
+            am2r_finish_file_ = "quadm-finish-" + std::to_string(launch) + ".txt";
+            am2r_next_finish_poll_ = 0;
+        }
         if (mw) {   // vanilla has nothing to link
             if (!am2r::write_names_file(am2r_data_dir_, foreign_names, error, foreign_sprites)) return false;
             link_.start(placement, am2r::kDefaultPort, 1000, foreign_names);
@@ -632,7 +639,8 @@ public:
                          am2r_rect_.w, am2r_rect_.h, pw, ph, am2r_rect_.x, am2r_rect_.y,
                          double(SDL_GetWindowDisplayScale(w)), am2r_scale);
         }
-        if (!am2r::write_boot_file(am2r_data_dir_, resume_slot, opt_.widescreen, am2r_scale, error, am2r_dna_active_)) {
+        if (!am2r::write_boot_file(am2r_data_dir_, resume_slot, opt_.widescreen, am2r_scale, error,
+                                   am2r_dna_active_, am2r_finish_file_)) {
             link_.stop();
             return false;
         }
@@ -731,12 +739,19 @@ public:
             am2r::capture_controls(am2r::config_path(am2r_data_dir_, am2r_mw_), am2r_controls_path().string()))
             std::fprintf(stderr, "AM2R: controls changed; kept for both AM2R variants\n");
         if (!am2r_data_dir_.empty()) am2r::remove_boot_file(am2r_data_dir_);   // normally already gone
+        if (!am2r_finish_file_.empty()) {
+            std::error_code ec;
+            fs::remove(fs::path(am2r_data_dir_) / am2r_finish_file_, ec);
+            am2r_finish_file_.clear();
+        }
         am2r_parked_ = false;
     }
 
     // Leave the current game: AM2R is parked (or closed with --am2r-close); a core game has
     // its pending checks recorded, its save RAM written and the core closed.
     void unload() {
+        sample_play_clock(false);
+        save_play_clock();
         if (external_running()) {
             if (!opt_.am2r_close && process_.running()) park_am2r();
             else close_am2r();
@@ -764,8 +779,13 @@ public:
         tracker_tick();
         ap_pump();
         SDL_Event e;
+        bool dismiss_mission = false;
         while (SDL_PollEvent(&e)) {
             input_.handle_event(e);
+            if (screen_ == Screen::MissionComplete &&
+                ((e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) || e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ||
+                 e.type == SDL_EVENT_JOYSTICK_BUTTON_DOWN))
+                dismiss_mission = true;
             if (e.type == SDL_EVENT_QUIT) return false;
             if (ap_edit_ >= 0 && ap_text_event(e)) continue;
             if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) focused_ = false;
@@ -815,7 +835,8 @@ public:
         update_title_music();
         poll_tool();
         if (screen_ != Screen::None) {
-            if (!screen_input()) return false;
+            sample_play_clock(false);
+            if (!screen_input(dismiss_mission)) return false;
             raw_select_ = raw_up_ = raw_down_ = raw_back_ = false;
             update_title_music();
             update_visibility();
@@ -832,6 +853,9 @@ public:
         // AM2R keeps running behind the prompt and the menu: keep watching it (it may save again,
         // or be closed). It used to be polled only with neither open, so a prompt left open stopped
         // the hub noticing anything more AM2R did.
+        const bool playing = current_ && !menu_open_ && !prompt_open_ &&
+                             (external_running() ? !window_shown_ && process_.has_focus() : focused_);
+        sample_play_clock(playing);
         if (external_running()) {
             poll_external();
         } else if (current_ && !menu_open_ && !prompt_open_ && focused_) {
@@ -987,7 +1011,7 @@ public:
 private:
     // --- title screen, main menu, Load Game ------------------------------------------------------
     enum class Screen { None, Title, Main, NewPlay, ApConnect, ApWorking, ApSeed, ApJoin, NewMode, NewRegionHints, NewGames, NewRelease, NewMorph, NewFreed, NewSlot, ConfirmErase, ConfirmRestart, LoadSlot, LoadGame, Options, Controls, Bind, NewLogic,
-                        ControllerTest, Working, InstallAm2r, Credits };
+                        ControllerTest, Working, InstallAm2r, Credits, MissionComplete };
 
     static const char *short_name(GameId id) {
         switch (id) {
@@ -1010,11 +1034,12 @@ private:
         }
     }
 
-    // Games with a save in QuadM slot n, e.g. "MZM, SM"; "" if none.
-    std::string slot_games(int n) const {
+    // A game can reach its ending without ever writing an in-game save.
+    std::string slot_progress(int n) const {
         std::string out;
         for (const auto &g : g_slots)
             if (slot_state(g, n) == SlotState::Saved) out += (out.empty() ? "" : ", ") + std::string(tiny_name(g.id));
+        if (out.empty() && fs::is_regular_file(slot_dir(n) / "checks.json")) return "recorded progress";
         return out;
     }
 
@@ -1316,6 +1341,7 @@ private:
     // New Game: a fresh record for slot n; for a randomized mode also its seed file and patched ROMs.
     // New Game's slot chosen: a seed made here, or the one the room sent.
     void begin_new_slot() {
+        if (ledger_slot_ == load_slot_) ledger_slot_ = 0;
         if (!new_ap_) {
             if (start_seed(load_slot_)) open_game_picker(true);
             return;
@@ -1396,12 +1422,7 @@ private:
             if (!ledger_.save((slot_dir(ledger_slot_) / "checks.json").string(), err))
                 std::fprintf(stderr, "delivery: %s\n", err.c_str());
         }
-        bool all = true;
-        for (const auto &g : g_slots) {
-            const Json &r = mw_seed_["games"][g.tag]["randomized"];
-            if (r.is_bool() && r.as_bool() && !ledger_.finished(g.tag)) all = false;
-        }
-        if (all && !ap_goal_sent_) {
+        if (!ap_goal_sent_ && ledger_.all_finished(ledger_games_)) {
             ap_session_->goal();
             ap_goal_sent_ = true;
         }
@@ -1618,21 +1639,31 @@ private:
 
     // --- randomized slots (DECISIONS.md #22, #23) ---------------------------------------------------
     // --- delivery (DECISIONS.md #30) and check recording (#59) ----------------------------------
-    // Slot n's ledger and seed, when its seed is randomized. Loaded once per slot. Pooled seeds
-    // (multi-world pool, shared majors) deliver items with it; single-world seeds only record
-    // checks, for the tracker.
-    bool delivery_open(int n) {
-        SeedRecord rec;
-        if (n <= 0 || !record_for(n, rec) || rec.mode == Mode::Vanilla) return false;
+    // All slots keep clears. Randomized slots also use the ledger for checks and delivery.
+    bool open_slot_ledger(int n) {
+        if (n <= 0) return false;
         if (ledger_slot_ == n) return true;
+        SeedRecord rec;
+        if (!record_for(n, rec)) return false;
         std::string err;
-        if (!read_json_file(seed_file_path(n).string(), mw_seed_, err)) {
+        Json doc;
+        if (rec.mode != Mode::Vanilla && !read_json_file(seed_file_path(n).string(), doc, err)) {
             std::fprintf(stderr, "delivery: %s\n", err.c_str());
             return false;
         }
+        sample_play_clock(false);
+        save_play_clock();
+        mw_seed_ = std::move(doc);
+        ledger_games_ = rec.played;
         ledger_ = delivery::Ledger();
-        ledger_.load((slot_dir(n) / "checks.json").string());
+        if (!ledger_.load((slot_dir(n) / "checks.json").string())) {
+            for (const auto &game : g_slots)
+                if (rec.is_played(game.tag) && slot_state(game, n) == SlotState::Saved)
+                    ledger_.mark_partial_time();
+        }
         ledger_slot_ = n;
+        saved_play_ms_ = ledger_.play_ms();
+        next_clock_save_ = SDL_GetTicks() + 30000;
         ledger_pooled_ = pooled(rec.mode);
         region_hints_ = {};
         if (ledger_pooled_ && !rec.is_archipelago() && !region_hints_.load(dirs_.logic, mw_seed_, err))
@@ -1642,11 +1673,36 @@ private:
         return true;
     }
 
+    bool delivery_open(int n) { return open_slot_ledger(n) && mw_seed_.is_object(); }
+
+    void save_play_clock() {
+        if (!ledger_slot_ || saved_play_ms_ == ledger_.play_ms()) return;
+        std::error_code ec;
+        fs::create_directories(slot_dir(ledger_slot_), ec);
+        std::string error;
+        if (ledger_.save((slot_dir(ledger_slot_) / "checks.json").string(), error))
+            saved_play_ms_ = ledger_.play_ms();
+        else
+            std::fprintf(stderr, "Could not save slot %d play time: %s\n", ledger_slot_, error.c_str());
+    }
+
+    void sample_play_clock(bool playing) {
+        const uint64_t now = SDL_GetTicks();
+        if (play_sample_ && ledger_slot_ && ledger_slot_ == ctx_slot_)
+            ledger_.add_play_ms(now - play_sample_);
+        play_sample_ = playing && ledger_slot_ && ledger_slot_ == ctx_slot_ && !ledger_.all_finished(ledger_games_)
+                       ? now : 0;
+        if (now >= next_clock_save_ && ledger_.play_ms() != saved_play_ms_) {
+            save_play_clock();
+            next_clock_save_ = now + 30000;
+        }
+    }
+
     // Entering a core game in a randomized seed: its delivery client (delivery.cpp).
     void start_delivery(const std::string &tag) {
         mw_client_.reset();
         mw_tick_ = 0;
-        if (!delivery_open(ctx_slot_)) return;
+        if (!delivery_open(ctx_slot_) || !mw_seed_["games"][tag]["randomized"].as_bool()) return;
         std::string err;
         mw_client_ = delivery::make_client(tag, {dirs_.patch, dirs_.deps}, err);
         if (!mw_client_) std::fprintf(stderr, "delivery: %s\n", err.c_str());
@@ -1677,13 +1733,12 @@ private:
         }
     }
 
-    // Every 20 frames in a randomized seed (and on leaving): new checks into the ledger, the
-    // goal, and in a pooled seed the items this game is owed.
+    // Every 20 frames in a randomized seed (and on leaving): new checks into the ledger,
+    // and in a pooled seed the items this game is owed.
     void delivery_tick() {
         std::vector<std::string> names;
         mw_client_->read_checks(core_, names);
         record_checks(mw_tag_, names);
-        if (mw_client_->goal_reached(core_)) game_finished(mw_tag_);
         // single-world: the games give their own items, so checks are only recorded (#59); a
         // finished game that released has every location "checked": nothing more to grant it
         if (ledger_pooled_ && !(ledger_.finished(mw_tag_) && delivery::release_on_goal(mw_seed_)))
@@ -1692,15 +1747,47 @@ private:
 
     // A game's goal reached (DECISIONS.md #38): noted in the ledger and, with release on, its
     // remaining items go to the other games as if found.
-    void game_finished(const std::string &tag) {
-        if (ledger_.finished(tag)) return;
-        // single-world: noted only; there's no other game to release the items to
-        const int n = ledger_pooled_ ? delivery::finish_game(mw_seed_, ledger_, tag) : (ledger_.finish(tag), 0);
+    bool game_finished(const std::string &tag) {
+        if (!ctx_slot_ || ctx_slot_ != ledger_slot_ || ledger_.finished(tag)) return false;
+        const auto game = std::find(kGameTags.begin(), kGameTags.end(), tag);
+        if (game == kGameTags.end() || !ledger_games_[game - kGameTags.begin()]) return false;
+        sample_play_clock(false);
+        if (mw_client_) delivery_tick();
+        auto updated = ledger_;
+        const int n = ledger_pooled_ ? delivery::finish_game(mw_seed_, updated, tag) : (updated.finish(tag), 0);
+        std::error_code ec;
+        fs::create_directories(slot_dir(ledger_slot_), ec);
         std::string err;
-        if (!ledger_.save((slot_dir(ledger_slot_) / "checks.json").string(), err))
-            std::fprintf(stderr, "delivery: %s\n", err.c_str());
+        if (!updated.save((slot_dir(ledger_slot_) / "checks.json").string(), err)) {
+            std::fprintf(stderr, "Could not save %s clear: %s\n", tag.c_str(), err.c_str());
+            return false;
+        }
+        ledger_ = std::move(updated);
+        saved_play_ms_ = ledger_.play_ms();
         std::fprintf(stderr, "delivery: %s finished; %d location%s released\n", delivery::game_title(tag), n,
                      n == 1 ? "" : "s");
+        prompt_open_ = false;
+        owed_ = 0;
+        last_ = SDL_GetTicksNS();
+        ignore_until_released_ = true;
+        if (ledger_.all_finished(ledger_games_)) {
+            unload();
+            if (am2r_parked_) close_am2r();
+            menu_open_ = false;
+            screen_ = Screen::Main;
+            open_credits(true);
+        } else {
+            if (external_running()) unload();
+            open_menu();
+            const auto items = menu_items();
+            for (size_t i = 0; i < items.size(); ++i) {
+                if (items[i].kind == MenuItem::Game && !items[i].slot->rom.empty() && !ledger_.finished(items[i].slot->tag)) {
+                    menu_cursor_ = int(i);
+                    break;
+                }
+            }
+        }
+        return true;
     }
 
     bool publish_am2r_dna() {
@@ -2211,7 +2298,7 @@ private:
         case Screen::NewSlot:
         case Screen::LoadSlot:
             for (int n = 1; n <= kSlots; ++n) {
-                const std::string games = slot_games(n);
+                const std::string games = slot_progress(n);
                 SeedRecord r;
                 const bool has_seed = read_seed(seed_path(n).string(), r);
                 std::string note = games.empty() ? "empty" : games;
@@ -2235,14 +2322,15 @@ private:
                     continue;
                 }
                 const SlotState st = slot_state(g, load_slot_);
-                const char *note = st == SlotState::Saved     ? "saved"
+                const char *note = picker_ledger_.finished(g.tag) ? "cleared"
+                                   : st == SlotState::Saved   ? "saved"
                                    : st == SlotState::Empty   ? (starting_ ? "start at title"
                                                                            : "no save: starts at its title screen")
                                    : g.external               ? "not installed"
                                                               : "no ROM set";
                 c.push_back({short_name(g.id), note, st != SlotState::Unavailable});
             }
-            if (!starting_ && !slot_games(load_slot_).empty())   // row 4 (DECISIONS.md #42)
+            if (!starting_ && !slot_progress(load_slot_).empty())   // row 4 (DECISIONS.md #42)
                 c.push_back({"Restart this seed", "erase the progress, keep the seed", true});
             break;
         default:
@@ -2303,6 +2391,7 @@ private:
 
     // The list of four games for slot load_slot_: to resume (Load Game) or to start in (New Game).
     void open_game_picker(bool starting) {
+        picker_ledger_.load((slot_dir(load_slot_) / "checks.json").string());
         starting_ = starting;
         screen_ = Screen::LoadGame;
         screen_cursor_ = 0;
@@ -2312,7 +2401,15 @@ private:
     }
 
     // Returns false to quit QuadM.
-    bool screen_input() {
+    bool screen_input(bool dismiss_mission) {
+        if (screen_ == Screen::MissionComplete) {
+            if (dismiss_mission) {
+                screen_ = Screen::Main;
+                screen_cursor_ = 0;
+                ignore_until_released_ = true;
+            }
+            return true;
+        }
         if (screen_ == Screen::Bind) return true;   // bind_event() does the work
         if (screen_ == Screen::Working) return true;   // poll_tool() does the work
         if (screen_ == Screen::ControllerTest) {
@@ -2328,12 +2425,7 @@ private:
             }
             return true;
         }
-        if (ignore_until_released_) {   // just back from the test: let go of everything first
-            bool any = false;
-            for (bool b : now_) any |= b;
-            if (any) return true;
-            ignore_until_released_ = false;
-        }
+        if (waiting_for_release()) return true;
         if (ap_edit_ >= 0) {   // typing: keys are text, so only the controller's A or B ends it
             const bool a = input_.pad_only(RETRO_DEVICE_ID_JOYPAD_A), b = input_.pad_only(RETRO_DEVICE_ID_JOYPAD_B);
             if ((a && !pad_a_was_) || (b && !pad_b_was_)) end_ap_edit();
@@ -2372,7 +2464,15 @@ private:
         }
         if (screen_ == Screen::Credits) {   // B/Esc leaves; A or Start held runs the roll faster
             credits_fast_ = now_[RETRO_DEVICE_ID_JOYPAD_A] || now_[RETRO_DEVICE_ID_JOYPAD_START];
-            if (back || raw_back_ || credits_done()) screen_ = Screen::Main, screen_cursor_ = 4;
+            if (back || raw_back_ || credits_done()) {
+                if (credits_clear_time_.empty()) {
+                    screen_ = Screen::Main;
+                    screen_cursor_ = 4;
+                } else {
+                    screen_ = Screen::MissionComplete;
+                    credits_start_ = SDL_GetTicks();
+                }
+            }
             return true;
         }
         const auto c = screen_choices();
@@ -2558,7 +2658,7 @@ private:
             break;
         case Screen::NewSlot:
             load_slot_ = screen_cursor_ + 1;
-            if (!slot_games(load_slot_).empty()) {   // in use: confirm first, default No
+            if (!slot_progress(load_slot_).empty()) {   // in use: confirm first, default No
                 screen_ = Screen::ConfirmErase;
                 screen_cursor_ = 0;
             } else {
@@ -2666,6 +2766,16 @@ private:
             SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
             return;
         }
+        if (screen_ == Screen::MissionComplete) {
+            draw_stars(vw, vh);
+            const uint8_t light = uint8_t(std::min<uint64_t>(SDL_GetTicks() - credits_start_, kCreditsFade) * 255 / kCreditsFade);
+            SDL_SetRenderDrawColor(renderer_, light, light, light, 255);
+            const float size = vw >= 360.0f ? 2.0f : 1.5f;
+            const float y = centered(vh * 0.5f - 18.0f, "See you next mission!", size);
+            centered(y + 8.0f, credits_clear_time_);
+            SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
+            return;
+        }
         if (screen_ == Screen::ControllerTest) {
             draw_controller_test(vw, vh, centered);
             SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
@@ -2678,15 +2788,7 @@ private:
         // which need the room.
         draw_stars(vw, vh);
         const bool big = screen_ == Screen::Title || screen_ == Screen::Main;
-        const SDL_Color bars[4] = {{220, 120, 40, 255}, {80, 200, 90, 255}, {200, 60, 70, 255}, {70, 140, 230, 255}};
-        const float bw = big ? 20.0f : 10.0f, gap = big ? 6.0f : 4.0f, bx = (vw - (4 * bw + 3 * gap)) / 2.0f;
-        for (int i = 0; i < 4 && !controls; ++i) {
-            SDL_SetRenderDrawColor(renderer_, bars[i].r, bars[i].g, bars[i].b, 255);
-            SDL_FRect r{bx + float(i) * (bw + gap), big ? 30.0f : 4.0f, bw, big ? 4.0f : 2.0f};
-            SDL_RenderFillRect(renderer_, &r);
-        }
-        SDL_SetRenderDrawColor(renderer_, 240, 240, 255, 255);
-        if (!controls) centered(big ? 40.0f : 10.0f, "QuadM", big ? 4.0f : 2.0f);
+        if (!controls) draw_banner(vw, big ? 30.0f : 4.0f, big, centered);
         const float heading_y = 38.0f;   // a screen's heading, under the small logo
 
         // The choices, one per row (#47): the label left-aligned, its value right-aligned at the
@@ -2917,7 +3019,7 @@ private:
             SeedRecord rec;
             const bool seeded = record_for(load_slot_, rec) && rec.any_randomized();
             float y = centered(heading_y, "Restart slot " + std::to_string(load_slot_) + " (" + mode_label(rec.mode) +
-                                               ")? This erases its saves in: " + slot_games(load_slot_));
+                                               ")? This clears its saves and recorded progress.");
             y = centered(y, seeded ? "The seed stays: the same items in the same places, from the start."
                                    : "The slot stays " + std::string(mode_label(rec.mode)) + ".");
             list(y + 8.0f, screen_choices());
@@ -2925,7 +3027,7 @@ private:
         }
         case Screen::ConfirmErase: {
             SDL_SetRenderDrawColor(renderer_, 255, 170, 90, 255);
-            float y = centered(heading_y, "Slot " + std::to_string(load_slot_) + " has saves in: " + slot_games(load_slot_));
+            float y = centered(heading_y, "Slot " + std::to_string(load_slot_) + " progress: " + slot_progress(load_slot_));
             y = centered(y, "Overwrite it? This erases file " + std::to_string(load_slot_) + " in all four games.");
             list(y + 8.0f, screen_choices());
             break;
@@ -2987,10 +3089,15 @@ private:
             break;
         }
         SDL_SetRenderDrawColor(renderer_, 120, 120, 135, 255);
-        centered(vh - 12.0f, screen_ == Screen::Working ? "Please wait"
+        const float footer_y = vh - (screen_ == Screen::Main ? 23.0f : 12.0f);
+        centered(footer_y, screen_ == Screen::Working ? "Please wait"
                              : screen_ == Screen::Title ? "Enter / Start"
                              : screen_ == Screen::Bind ? "Binding an input another button has swaps the two"
                                                         : "A/Start: select   B: back");
+        if (screen_ == Screen::Main) {
+            const std::string release = "v" + version_;
+            SDL_RenderDebugText(renderer_, vw - 6.0f - float(release.size()) * 8.0f, vh - 11.0f, release.c_str());
+        }
         // A message above the footer, growing upward when it wraps, so it never covers it.
         const std::string &message = status_.empty() ? notice_ : status_;
         if (!message.empty()) {
@@ -3004,27 +3111,28 @@ private:
             }
             if (status_.empty()) SDL_SetRenderDrawColor(renderer_, 120, 230, 140, 255);
             else SDL_SetRenderDrawColor(renderer_, 255, 96, 96, 255);
-            centered(vh - 12.0f - 12.0f * float(lines), message);
+            centered(footer_y - 12.0f * float(lines), message);
         }
         SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
     }
 
     // --- credits roll (data/credits/credits.txt; the user, 2026-11-20) --------------------------------
-    // From Main > Credits: the menu, logo and bars fade out (the starfield stays), then the credits
-    // scroll up from the bottom over it. The file: "= " a section (METROID FUSION), "- " a source, "~ " a role within it,
+    // The title banner leads the roll over the starfield.
+    // The file: "= " a section (METROID FUSION), "- " a source, "~ " a role within it,
     // "# " a comment, any other line a name; blank lines are space.
     struct CreditLine {
         char kind;   // '=', '-', '~', 'n' (name), ' ' (blank)
         std::string text;
     };
     std::vector<CreditLine> credits_;
+    std::string credits_clear_time_;  // present only for a seed's ending
     uint64_t credits_start_ = 0;      // SDL_GetTicks when Credits was chosen
     double credits_scroll_ = 0.0;     // view pixels scrolled so far
     uint64_t credits_last_ = 0;       // ticks at the last frame drawn
     bool credits_fast_ = false;
     float credits_height_ = 0.0f;
     float credits_vh_ = 0.0f;
-    static constexpr uint64_t kCreditsFade = 900;   // ms the menu takes to fade out
+    static constexpr uint64_t kCreditsFade = 900;
     static constexpr double kCreditsSpeed = 22.0;  // view pixels a second (x5 while A is held)
 
     // The debug font is ASCII: accented Latin letters lose their accent (Torbjorn, Andreas).
@@ -3062,12 +3170,25 @@ private:
     }
 
     // Load data/credits/credits.txt and start the roll.
-    void open_credits() {
+    void open_credits(bool seed_clear = false) {
+        credits_clear_time_.clear();
+        if (seed_clear) {
+            const unsigned long long seconds = ledger_.play_ms() / 1000;
+            char time[80];
+            std::snprintf(time, sizeof time, "%s  %02llu:%02llu:%02llu",
+                          ledger_.partial_time() ? "Time tracked since update" : "Clear time",
+                          seconds / 3600, seconds / 60 % 60, seconds % 60);
+            credits_clear_time_ = time;
+        }
         credits_.clear();
         const fs::path file = fs::path(dirs_.logic).parent_path() / "credits" / "credits.txt";
         std::ifstream f(file);
         if (!f) {
             status_ = "Can't read " + file.string();
+            if (seed_clear) {
+                screen_ = Screen::MissionComplete;
+                credits_start_ = SDL_GetTicks();
+            }
             return;
         }
         for (std::string line; std::getline(f, line);) {
@@ -3087,7 +3208,7 @@ private:
         credits_height_ = 0.0f;
     }
 
-    // Past the last line, the roll is over (Main again, on Credits).
+    // The last line has left the screen.
     bool credits_done() const {
         return credits_height_ > 0.0f && credits_scroll_ > double(credits_height_ + credits_vh_ + 24.0f);
     }
@@ -3138,31 +3259,33 @@ private:
     }
 
     template <typename Centered>
+    void draw_banner(float vw, float y, bool big, Centered &centered) {
+        constexpr SDL_Color bars[] = {{220, 120, 40, 255}, {80, 200, 90, 255}, {200, 60, 70, 255}, {70, 140, 230, 255}};
+        const float bw = big ? 20.0f : 10.0f, gap = big ? 6.0f : 4.0f, bx = (vw - (4 * bw + 3 * gap)) / 2.0f;
+        for (int i = 0; i < 4; ++i) {
+            SDL_SetRenderDrawColor(renderer_, bars[i].r, bars[i].g, bars[i].b, 255);
+            SDL_FRect r{bx + float(i) * (bw + gap), y, bw, big ? 4.0f : 2.0f};
+            SDL_RenderFillRect(renderer_, &r);
+        }
+        SDL_SetRenderDrawColor(renderer_, 240, 240, 255, 255);
+        centered(y + (big ? 10.0f : 6.0f), "QuadM", big ? 4.0f : 2.0f);
+    }
+
+    template <typename Centered>
     void draw_credits(int out_w, int out_h, float vh, Centered &centered) {
         const uint64_t now = SDL_GetTicks(), t = now - credits_start_;
         const float scale = ui_scale(out_h);
-        if (t < kCreditsFade) {   // the menu as it was, darkening, under the stars (which stay)
-            screen_ = Screen::Main;
-            draw_screen(out_w, out_h);
-            screen_ = Screen::Credits;
-            SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
-            SDL_SetRenderDrawColor(renderer_, 0, 0, 0, uint8_t(255 * t / kCreditsFade));
-            SDL_FRect full{0, 0, float(out_w), float(out_h)};
-            SDL_RenderFillRect(renderer_, &full);
-            SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_NONE);
-            SDL_SetRenderScale(renderer_, scale, scale);
-            draw_stars(float(out_w) / scale, vh);
-            credits_last_ = now;
-            return;
-        }
         SDL_SetRenderScale(renderer_, scale, scale);
         const float vw = float(out_w) / scale;
         draw_stars(vw, vh);
-        credits_scroll_ += double(now - credits_last_) / 1000.0 * kCreditsSpeed * (credits_fast_ ? 5.0 : 1.0);
+        if (t >= kCreditsFade)
+            credits_scroll_ += double(now - credits_last_) / 1000.0 * kCreditsSpeed * (credits_fast_ ? 5.0 : 1.0);
         credits_last_ = now;
         credits_vh_ = vh;
         float y = vh - float(credits_scroll_);   // the first line starts just below the screen
         const float top = y;
+        const float banner_y = vh * 0.4f - float(credits_scroll_);
+        if (banner_y > -50.0f) draw_banner(vw, banner_y, true, centered);
         for (const auto &l : credits_) {
             // off-screen lines only advance y (centered() would draw them)
             // a long line (the special thanks) wraps onto more, as centered() wraps it
@@ -3198,7 +3321,7 @@ private:
         credits_height_ = y - top;
         if (t < kCreditsFade + 6000) {   // the controls, briefly, then the names alone
             SDL_SetRenderDrawColor(renderer_, 90, 90, 105, 255);
-            centered(vh - 12.0f, "B: back   hold A: faster");
+            centered(vh - 12.0f, credits_clear_time_.empty() ? "B: back   hold A: faster" : "B: skip   hold A: faster");
         }
     }
 
@@ -3389,23 +3512,17 @@ private:
 
     // --- AM2R (separate program) ---------------------------------------------------------------
     void poll_external() {
-        if (!process_.running()) {   // the player closed AM2R
-            std::fprintf(stderr, "AM2R exited\n");
-            close_am2r();
-            current_ = nullptr;
-            prompt_open_ = false;
-            open_menu();
-            return;
-        }
+        const uint64_t now = SDL_GetTicks();
         if (am2r_mw_) {   // vanilla (Community Updates) has no link
             const auto st = link_.status();
             if (st.connected) link_seen_ = true;
-            if (am2r_delivery_ && SDL_GetTicks() >= am2r_next_delivery_) {
-                am2r_next_delivery_ = SDL_GetTicks() + 1000;
+            const bool new_clear = st.game_completed && !ledger_.finished("m2");
+            if (am2r_delivery_ && (now >= am2r_next_delivery_ || new_clear)) {
+                am2r_next_delivery_ = now + 1000;
                 am2r_delivery_tick(&st.checked);
-                if (st.game_completed) game_finished("m2");
                 if (am2r_dna_active_ && am2r_dna_check_count_ != ledger_.checks().size()) publish_am2r_dna();
             }
+            if (new_clear && game_finished("m2")) return;
             const std::string link_state = st.connected
                                                ? std::string("connected") + (st.seed_received ? ", placement sent" : "")
                                                : "not connected: " + st.last_error;
@@ -3413,8 +3530,24 @@ private:
                 std::fprintf(stderr, "AM2R link: %s\n", link_state.c_str());
                 last_link_state_ = link_state;
             }
+        } else if (!am2r_finish_file_.empty() && now >= am2r_next_finish_poll_) {
+            am2r_next_finish_poll_ = now + 100;
+            const fs::path marker = fs::path(am2r_data_dir_) / am2r_finish_file_;
+            if (std::ifstream(marker).get() == '1' && game_finished("m2")) {
+                std::error_code ec;
+                fs::remove(marker, ec);
+                am2r_finish_file_.clear();
+                return;
+            }
         }
-        const uint64_t now = SDL_GetTicks();
+        if (!process_.running()) {
+            std::fprintf(stderr, "AM2R exited\n");
+            close_am2r();
+            current_ = nullptr;
+            prompt_open_ = false;
+            open_menu();
+            return;
+        }
         if (now < am2r_place_until_ && now >= am2r_next_place_) {   // match the hub's window
             SDL_Window *w = SDL_GetRenderWindow(renderer_);
             SDL_GetWindowPosition(w, &am2r_rect_.x, &am2r_rect_.y);   // where the hub is now
@@ -3477,7 +3610,7 @@ private:
         }
         // Windows may refuse focus to a background process (AM2R had it, or the hub was started
         // from a launcher or console that kept it): retry until we get it.
-        if (window_shown_ && raise_tries_ > 0 && (external_running() || starting_up_)) {
+        if (window_shown_ && raise_tries_ > 0 && (external_running() || starting_up_ || menu_open_ || screen_ == Screen::Credits)) {
             const bool focused = (SDL_GetWindowFlags(w) & SDL_WINDOW_INPUT_FOCUS) != 0;
             const uint64_t now = SDL_GetTicks();
             if (focused) {
@@ -3529,9 +3662,11 @@ private:
                 } else if (save_offers_travel(travel_now(), home)) {
                     open_prompt();
                     owed_ = 0;
-                    break;
                 }
             }
+            const auto &reading = watch_.readings();
+            if (reading.ram_ok && is_finish_state(current_->id, reading.state) && game_finished(current_->tag)) break;
+            if (prompt_open_) break;
         }
         if (ran == 4) owed_ = 0;
     }
@@ -3595,6 +3730,7 @@ private:
             if (!slot_plays(s)) continue;   // not in this playthrough (DECISIONS.md #40)
             std::string label = std::string(s.tag) + "  " + game_name(s.id);
             if (s.rom.empty()) label += s.external ? "  (not installed)" : "  (no ROM set)";
+            else if (ledger_slot_ && ledger_slot_ == play_slot_ && ledger_.finished(s.tag)) label += "  (cleared)";
             else if (&s == current_) label += "  (running)";
             else if (s.external && am2r_parked_) label += "  (parked)";
             items.push_back({MenuItem::Game, label, &s});
@@ -3628,8 +3764,15 @@ private:
     }
     bool edge(unsigned id) const { return now_[id] && !prev_[id]; }
 
+    bool waiting_for_release() {
+        if (ignore_until_released_)
+            ignore_until_released_ = std::find(now_.begin(), now_.end(), true) != now_.end();
+        return ignore_until_released_;
+    }
+
     // The hub menu's controls: up/down to move, left/right for volume, B to close.
     bool menu_input() {
+        if (waiting_for_release()) return true;
         auto items = menu_items();
         const int n = int(items.size());
         if (edge(RETRO_DEVICE_ID_JOYPAD_UP)) menu_cursor_ = (menu_cursor_ + n - 1) % n;
@@ -3987,15 +4130,20 @@ private:
     std::string resume_status_;
     std::string am2r_data_dir_;
     std::string am2r_save_dir_;
+    std::string am2r_finish_file_;   // Community Updates reports its ending to this launch only
+    uint64_t am2r_next_finish_poll_ = 0;
     randomize::Dirs dirs_;           // logic, patch templates and pinned apworlds (find_data_dirs)
     std::string version_;
     int ctx_slot_ = 0;               // QuadM slot of the game loaded (0: development path, shared files)
     // multi-world delivery (DECISIONS.md #30)
     delivery::Ledger ledger_;
+    delivery::Ledger picker_ledger_;
+    std::array<bool, 4> ledger_games_{};
     hint::RegionHints region_hints_;
     bool am2r_dna_active_ = false;
     size_t am2r_dna_check_count_ = 0;
     int ledger_slot_ = 0;            // whose ledger is loaded (0: none)
+    uint64_t play_sample_ = 0, saved_play_ms_ = 0, next_clock_save_ = 0;
     bool ledger_pooled_ = false;     // its seed pools items (grants and release); else checks only
     hint::Hints hints_;              // the next-item hint's playthrough, for hints_slot_
     int hints_slot_ = 0;

@@ -7,6 +7,7 @@
 
 #include "libretro_api.h"
 #include "mzm_patch.h"
+#include "seed.h"
 
 #include <algorithm>
 #include <cctype>
@@ -28,8 +29,14 @@ bool Ledger::load(const std::string &path) {
     std::string err;
     received_.clear();
     server_items_ = 0;
-    if (!read_json_file(path, doc, err)) return false;
     finished_.clear();
+    archipelago_ = false;
+    play_ms_ = 0;
+    partial_time_ = false;
+    if (!read_json_file(path, doc, err)) return false;
+    const double ms = doc["play_ms"].as_number();
+    if (ms > 0 && ms <= 9007199254740991.0) play_ms_ = static_cast<uint64_t>(ms);
+    partial_time_ = !doc["play_ms"].is_number() || doc["partial_time"].as_bool();
     for (const Json &f : doc["finished"].items()) finish(f.as_string());
     auto split = [](const std::string &t, std::string &tag, std::string &loc) {
         const size_t colon = t.find(':');
@@ -57,6 +64,8 @@ bool Ledger::load(const std::string &path) {
 bool Ledger::save(const std::string &path, std::string &error) const {
     Json doc = Json::object();
     doc.set("format", 1);
+    doc.set("play_ms", static_cast<int64_t>(play_ms_));
+    if (partial_time_) doc.set("partial_time", true);
     Json a = Json::array();
     for (const auto &[tag, loc] : checks_) a.push_back(tag + ":" + loc);
     doc.set("checks", a);
@@ -161,6 +170,16 @@ bool Ledger::finish(const std::string &tag) {
 
 bool Ledger::finished(const std::string &tag) const {
     return std::find(finished_.begin(), finished_.end(), tag) != finished_.end();
+}
+
+bool Ledger::all_finished(const std::array<bool, 4> &played) const {
+    bool any = false;
+    for (size_t i = 0; i < played.size(); ++i) {
+        if (!played[i]) continue;
+        if (!finished(kGameTags[i])) return false;
+        any = true;
+    }
+    return any;
 }
 
 // (delivery.h) Release (on unless the seed says off): finishing a game sends everything
@@ -278,14 +297,6 @@ public:
             }
         }
         return true;
-    }
-
-    // client.py: the Chozodia escape cutscene or the credits (main game modes 7, 8)
-    bool goal_reached(LibretroCore &core) override {
-        Bus bus{core};
-        bool ok = true;
-        const uint32_t mode = bus.r(sym_["gMainGameMode"], 2, ok);
-        return ok && (mode == 7 || mode == 8);
     }
 
     void read_checks(LibretroCore &core, std::vector<std::string> &out) override {
@@ -430,15 +441,6 @@ public:
         return true;
     }
 
-    // Client.py: game state (WRAM $0998) 0x26 or 0x27, the ending
-    bool goal_reached(LibretroCore &core) override {
-        Mem w;
-        w.p = core.memory(RETRO_MEMORY_SYSTEM_RAM, w.n);
-        if (!w.ok(0x0998, 1)) return false;
-        const uint32_t state = w.get(0x0998, 1);
-        return state == 0x26 || state == 0x27;
-    }
-
     // The basepatch's send queue: entries of 8 bytes at SRAM 0x2700, location row (id * 8) in
     // the word at +4; the hub moves the read count along as the client does.
     void read_checks(LibretroCore &core, std::vector<std::string> &out) override {
@@ -504,14 +506,6 @@ public:
         if (!order(dir + "minor_locations.py", minor_, error) || !order(dir + "major_locations.py", major_, error))
             return false;
         return true;
-    }
-
-    // Client.py check_victory: game mode (IWRAM 0x0BDE) 0x0B, the credits
-    bool goal_reached(LibretroCore &core) override {
-        Bus bus{core};
-        bool ok = true;
-        const uint32_t mode = bus.r(kIwram + kGameMode, 1, ok);
-        return ok && mode == kCredits;
     }
 
     bool used_ops_deck_station(LibretroCore &core) override {
@@ -669,7 +663,7 @@ private:
     }
 
     static constexpr uint32_t kIwram = 0x03000000, kEwram = 0x02000000;
-    static constexpr uint32_t kGameMode = 0x0BDE, kInGame = 0x01, kCredits = 0x0B, kMajorStart = 0x06B4, kMinorStart = 0x037200;
+    static constexpr uint32_t kGameMode = 0x0BDE, kInGame = 0x01, kMajorStart = 0x06B4, kMinorStart = 0x037200;
     static constexpr uint32_t kMetroids = 0x003E, kKeycards = 0x131D, kKeycardFlash = 0x1C, kGraphicsReload = 0x5671;
     static constexpr uint32_t kMissileCur = 0x1314, kMissileMax = 0x1316, kEnergyCur = 0x1310, kEnergyMax = 0x1312,
                               kPbCur = 0x1318, kPbMax = 0x1319;

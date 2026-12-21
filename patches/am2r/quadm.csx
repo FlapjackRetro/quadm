@@ -213,6 +213,33 @@ if (oControl.quadmDnaHints && file_exists(""quadm_dna.ini""))
 }
 ");
 }
+else
+{
+    // Community Updates has the same ship outro as Multisquared, but no GameCompleted link.
+    var controlCreate = Data.Code.ByName("gml_Object_oControl_Create_0");
+    var shipOutro = Data.Code.ByName("gml_Object_oShipOutro_Create_0");
+    Require(controlCreate != null && shipOutro != null, "Community Updates ending events not found");
+    importGroup.QueueAppend(controlCreate, @"
+quadmFinishFile = """";
+if (file_exists(""quadm_boot.ini""))
+{
+    ini_open(""quadm_boot.ini"");
+    quadmFinishFile = ini_read_string(""Boot"", ""FinishFile"", """");
+    ini_close();
+}
+");
+    importGroup.QueueAppend(shipOutro, @"
+if (oControl.quadmFinishFile != """")
+{
+    var quadmFile = file_text_open_write(oControl.quadmFinishFile);
+    if (quadmFile >= 0)
+    {
+        file_text_write_string(quadmFile, ""1"");
+        file_text_close(quadmFile);
+    }
+}
+");
+}
 importGroup.Import();
 ScriptMessage("QuadM patch applied (" + (multiworld ? "Multisquared" : "Community Updates") +
               "): saves in %LOCALAPPDATA%\\" + QuadmName + " (Linux: ~/.config/" + QuadmName + "), boot file enabled" +
