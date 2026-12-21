@@ -26,19 +26,22 @@
 
 namespace quadm::hint {
 
+// Formats one terminal hint event, including all lines from the same check or station.
+std::string terminal_box(const std::vector<std::string> &lines);
+
 // Terminal hints indexed by the player's vanilla check. Fusion's Sector 5 data room
 // originally gave two upgrades, so a check can have more than one hint.
 class RegionHints {
 public:
     bool load(const std::string &logic_dir, const Json &seed, std::string &error);
     const std::vector<std::string> &at(const std::string &tag, const std::string &location) const;
-    const std::vector<std::string> &infant_metroid_regions() const { return infant_metroid_regions_; }
+    const std::vector<std::string> &infant_metroid_locations() const { return infant_metroid_locations_; }
     bool am2r_dna_enabled() const { return am2r_dna_enabled_; }
     std::map<std::string, std::vector<int>> remaining_am2r_dna(const delivery::Ledger &ledger) const;
 
 private:
     std::map<std::pair<std::string, std::string>, std::vector<std::string>> lines_;
-    std::vector<std::string> infant_metroid_regions_;   // one entry per copy needed for Fusion's goal
+    std::vector<std::string> infant_metroid_locations_;   // one entry per copy needed for Fusion's goal
     struct DnaPickup {
         std::string location, region;
         int game_id;

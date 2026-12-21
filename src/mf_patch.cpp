@@ -1294,14 +1294,21 @@ const std::vector<std::string> kNavRooms = {  // NavRoom, from MAIN_DECK_WEST = 
     "SECTOR_2_ENTRANCE", "SECTOR_4_ENTRANCE", "SECTOR_3_ENTRANCE", "SECTOR_6_ENTRANCE", "AUXILIARY_POWER",
     "RESTRICTED_LABS"};
 
-// The ship's opening and confirm texts and each navigation terminal's text, per language,
-// as continuous messages; each is written to free space and both of its pointers (the game
-// keeps two per entry) set. The opening text must start with [GAME_START].
-void write_navigation_text(Rom &rom, const Text &text, const Json &nav) {
+uint32_t navigation_table(const Rom &rom, const std::string &language) {
     static const std::map<std::string, int> langs = {{"JAPANESE_KANJI", 0}, {"JAPANESE_HIRAGANA", 1}, {"ENGLISH", 2},
                                                      {"GERMAN", 3}, {"FRENCH", 4}, {"ITALIAN", 5}, {"SPANISH", 6}};
+    return rom.read_ptr(NAVIGATION_TEXT_PTRS + 4 * static_cast<uint32_t>(langs.at(language)));
+}
+
+uint32_t terminal_entry(uint32_t table, const std::string &room) {
+    return table + 8 * static_cast<uint32_t>(1 + enum_index(kNavRooms, room, "navigation room"));
+}
+
+// The ship's opening and confirm texts and each navigation terminal's text, per language.
+// Each message is written to free space and both of its pointers are set.
+void write_navigation_text(Rom &rom, const Text &text, const Json &nav) {
     for (const auto &[lang, lt] : nav.members()) {
-        uint32_t base = rom.read_ptr(NAVIGATION_TEXT_PTRS + 4 * static_cast<uint32_t>(langs.at(lang)));
+        uint32_t base = navigation_table(rom, lang);
         for (const auto &[k, v] : lt["ship_text"].members()) {
             int place = k == "INITIAL_TEXT" ? 0 : k == "CONFIRM_TEXT" ? 1 : -1;
             if (place < 0) fail("unknown ship text " + k);
@@ -1311,8 +1318,7 @@ void write_navigation_text(Rom &rom, const Text &text, const Json &nav) {
             rom.write_data_with_pointers(text.encode(rom, MessageType::CONTINUOUS, s), {ptr, ptr + 4});
         }
         for (const auto &[k, v] : lt["navigation_terminals"].members()) {
-            int room = enum_index(kNavRooms, k, "navigation room") + 1;
-            uint32_t ptr = base + 8 * static_cast<uint32_t>(room);
+            uint32_t ptr = terminal_entry(base, k);
             rom.write_data_with_pointers(text.encode(rom, MessageType::CONTINUOUS, v.as_string()), {ptr, ptr + 4});
         }
     }
@@ -1702,6 +1708,32 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
         error = std::string("Fusion patch: ") + e.what();
         return false;
     }
+    return true;
+}
+
+// Apply at launch so existing slots get the dialogue without rebuilding their seeded ROM.
+// Appending leaves all other messages and offsets used by existing saves and snapshots intact.
+bool set_terminal_hint_dialogue(std::vector<uint8_t> &image, const std::string &apworld_dir, std::string &error) {
+    Rom rom;
+    rom.data.swap(image);
+    try {
+        const uint32_t entry = terminal_entry(navigation_table(rom, "ENGLISH"), "OPERATIONS_DECK");
+        if (size_t(entry) + 8 > rom.data.size()) fail("invalid Operations Deck navigation table");
+        Text text;
+        text.load(apworld_dir + "/mars_patcher/mf/data/char_map_mf.json");
+        const auto message = text.encode(rom, MessageType::CONTINUOUS, "Check your terminal for Infant Metroid locations.");
+        // Randomized Fusion ROMs are word-aligned and the GBA cartridge window is 32 MiB.
+        const auto offset = rom.data.size();
+        if (offset % 4 || offset + message.size() > 0x2000000) fail("unexpected Fusion ROM size");
+        rom.data.insert(rom.data.end(), message.begin(), message.end());
+        rom.write_ptr(entry, static_cast<uint32_t>(offset));
+        rom.write_ptr(entry + 4, static_cast<uint32_t>(offset));
+    } catch (const std::exception &e) {
+        rom.data.swap(image);
+        error = e.what();
+        return false;
+    }
+    rom.data.swap(image);
     return true;
 }
 

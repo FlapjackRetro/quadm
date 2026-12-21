@@ -1244,8 +1244,8 @@ static void test_hint() {
     CHECK(randomize::make_seed_file(dirs, 7, {true, true, true, true}, "test", seed, err, nullptr, true));
     hint::RegionHints station;
     CHECK(station.load(dirs.logic, seed, err));
-    CHECK(station.infant_metroid_regions().size() == 5);
-    for (const auto &region : station.infant_metroid_regions()) CHECK(region.find(", ") != std::string::npos);
+    CHECK(station.infant_metroid_locations().size() == 5);
+    for (const auto &region : station.infant_metroid_locations()) CHECK(region.find(", ") != std::string::npos);
     hint::Hints hints;
     CHECK(hints.load(dirs.logic, seed, err));
     delivery::Ledger ledger;
@@ -1332,7 +1332,7 @@ static void test_region_hints() {
     hint::RegionHints hints;
     std::string err;
     CHECK(hints.load(logic, seed, err));   // older pooled seeds default to on
-    const auto &metroids = hints.infant_metroid_regions();
+    const auto &metroids = hints.infant_metroid_locations();
     CHECK(metroids.size() == 3);
     CHECK(std::count(metroids.begin(), metroids.end(), "Fusion, Main Deck") == 2);
     CHECK(std::count(metroids.begin(), metroids.end(), "Super Metroid, Crateria") == 1);
@@ -1347,6 +1347,10 @@ static void test_region_hints() {
     CHECK(std::count(room.begin(), room.end(), "Ice Missile (M4) is in Fusion, Main Deck.") == 1);
     CHECK(std::count(room.begin(), room.end(), "Power Bomb Data (M4) is in Super Metroid, Norfair.") == 1);
     CHECK(hints.at("m4", "Sector 2 (TRO) -- Kago Room").empty());
+    seed.set("hint_detail", "precise");
+    CHECK(hints.load(logic, seed, err));
+    only("m3", "Plasma Beam", "Plasma Beam (M3) is in Fusion, Sector 2 (TRO) -- Kago Room.");
+    CHECK(std::count(metroids.begin(), metroids.end(), "Super Metroid, Crateria: Morphing Ball") == 1);
 
     seed = Json::parse(R"({
       "mode":"shared_majors",
@@ -1358,14 +1362,20 @@ static void test_region_hints() {
         "m4":{"randomized":true,"placements":{}}
       }})");
     CHECK(hints.load(logic, seed, err));
-    CHECK(hints.infant_metroid_regions() == std::vector<std::string>{"AM2R, Golden Temple"});
+    CHECK(hints.infant_metroid_locations() == std::vector<std::string>{"AM2R, Golden Temple"});
     only("m2", "Industrial Complex: Spazer Beam", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station.");
     only("m4", "Sector 3 (PYR) -- Main Boiler Control Room -- Core X", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station.");
     CHECK(hints.at("m3", "Spazer").empty());
+    seed.set("hint_detail", "precise");
+    CHECK(hints.load(logic, seed, err));
+    only("m2", "Industrial Complex: Spazer Beam", "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station: Arachnus: Boss.");
+    only("m4", "Sector 3 (PYR) -- Main Boiler Control Room -- Core X",
+         "Spazer / Wide Beam (Shared) is in AM2R, Hydro Station: Arachnus: Boss.");
+    CHECK(hints.infant_metroid_locations() == std::vector<std::string>{"AM2R, Golden Temple: Spider Ball"});
     seed.set("region_hints", false);
     CHECK(hints.load(logic, seed, err));
     CHECK(hints.at("m2", "Industrial Complex: Spazer Beam").empty());
-    CHECK(hints.infant_metroid_regions().empty());
+    CHECK(hints.infant_metroid_locations().empty());
     CHECK(!hints.am2r_dna_enabled());
 
     Json dna_seed = Json::parse(R"({
@@ -1412,7 +1422,7 @@ static void test_region_hints() {
         preset.set("source", Json::object()).set("options", Json::object()).set("InfantMetroidsRequired", required);
         CHECK(write_json_file((dir / "m4.json").string(), preset, err));
         CHECK(hints.load(dir.string(), seed, err));
-        CHECK(hints.infant_metroid_regions().size() == static_cast<size_t>(required));
+        CHECK(hints.infant_metroid_locations().size() == static_cast<size_t>(required));
     }
     fs::remove(dir / "m4.json");
     fs::remove(dir / "vanilla_hint_checks.json");
@@ -1420,12 +1430,27 @@ static void test_region_hints() {
 }
 
 static void test_ops_deck_station(const std::string &core_path) {
+    CHECK(hint::terminal_box({}).empty());
+    CHECK(hint::terminal_box({"ABC", "D"}) == "*******\n*     *\n* ABC *\n* D   *\n*     *\n*******\n");
+    const auto wrapped = hint::terminal_box({std::string(76, 'a') + " check"});
+    CHECK(wrapped.find("* " + std::string(76, 'a') + " *\n* check ") != std::string::npos);
     const std::string root = QUADM_SOURCE_DIR;
     if (!std::filesystem::exists(root + "/deps/src/fusion-apworld")) return;
     std::string err;
     auto fusion = delivery::make_client("m4", {root + "/data/patch", root + "/deps/src"}, err);
     CHECK(fusion != nullptr);
     if (!fusion) return;
+    // Point English navigation at a synthetic table at ROM offset zero. Only the two
+    // Operations Deck pointers (entry 3) should change in the original image.
+    std::vector<uint8_t> image(0x800000);
+    image[0x79C0F0 + 4 * 2 + 3] = 0x08;
+    auto expected = image;
+    for (size_t ptr : {24, 28}) {
+        expected[ptr + 2] = 0x80;   // GBA address 0x08800000, just after the original image
+        expected[ptr + 3] = 0x08;
+    }
+    CHECK(mf::set_terminal_hint_dialogue(image, root + "/deps/src/fusion-apworld/worlds/metroidfusion", err));
+    CHECK(image.size() > expected.size() && std::equal(expected.begin(), expected.end(), image.begin()));
     LibretroCore core;
     CHECK(core.open(core_path, ".", ".", {}, err));
     CHECK(core.load_game("test.bin", std::vector<uint8_t>(16), err));

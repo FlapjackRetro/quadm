@@ -32,6 +32,7 @@
 #include "randomize.h"
 #include "input.h"
 #include "libretro_host.h"
+#include "mf_patch.h"
 #include "music.h"
 #include "process.h"
 #include "resume.h"
@@ -413,6 +414,11 @@ public:
             if (!ensure_patched_rom(slot, ctx_slot_, rom, error)) return false;
             std::ifstream f(rom, std::ios::binary);
             image.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+            if (slot.id == GameId::M4 && delivery_open(ctx_slot_) && !region_hints_.infant_metroid_locations().empty()) {
+                std::string why;
+                if (!mf::set_terminal_hint_dialogue(image, dirs_.deps + "/fusion-apworld/worlds/metroidfusion", why))
+                    std::fprintf(stderr, "Fusion station dialogue: %s\n", why.c_str());
+            }
             std::fprintf(stderr, "%s: randomized ROM %s\n", game_name(slot.id), rom.string().c_str());
         } else {
             std::ifstream f(slot.rom, std::ios::binary);
@@ -991,7 +997,8 @@ public:
             hint_lines_.push_back("Item:  " + labeled_item_name(h.owner, h.item));
             hint_lines_.push_back("Where: " + h.where());
         }
-        std::fprintf(stderr, "hint (sphere %d, tier %d): %s\n", h.sphere, h.tier, h.full().c_str());
+        std::fputs(hint::terminal_box({"hint (sphere " + std::to_string(h.sphere) + ", tier " +
+                                      std::to_string(h.tier) + "): " + h.full()}).c_str(), stderr);
     }
 
     // QuadM's own title screen: placeholder art and "Press Start" (DECISIONS.md #9: no design yet).
@@ -1717,8 +1724,9 @@ private:
             const Json &p = placements[n];
             if (!p.is_object() || !ledger_.add(tag, n)) continue;
             grew = true;
-            for (const auto &line : region_hints_.at(tag, n))
-                std::fprintf(stderr, "Hint: %s\n", line.c_str());
+            std::vector<std::string> hints;
+            for (const auto &line : region_hints_.at(tag, n)) hints.push_back("Hint: " + line);
+            if (!hints.empty()) std::fputs(hint::terminal_box(hints).c_str(), stderr);
             if (p["game"].as_string() == "ap")   // another player's (#62)
                 std::fprintf(stderr, "delivery: %s found %s's %s at %s\n", delivery::game_title(tag),
                              p["player"].as_string().c_str(), p["item"].as_string().c_str(), n.c_str());
@@ -2040,7 +2048,10 @@ private:
                                        new_release_, rec.played,
                                        sm ? &shared : nullptr, logic))
             return fail("seed generation failed: " + err);
-        if (pooled(rec.mode)) seed.set("region_hints", new_region_hints_);
+        if (pooled(rec.mode)) {
+            seed.set("region_hints", new_item_hints_ != ItemHints::Off);
+            if (new_item_hints_ == ItemHints::Precise) seed.set("hint_detail", "precise");
+        }
         for (const auto &line : log) std::fprintf(stderr, "slot %d: %s\n", n, line.c_str());
         if (!write_slot_files(n, rec, seed)) return false;
         std::fprintf(stderr, "slot %d: randomized in %llu ms\n", n,
@@ -2234,10 +2245,11 @@ private:
                  {"Shared majors", "a major works in every game", true}};
             break;
         case Screen::NewRegionHints:
-            c = {{"Keep hints on", "Vanilla item spots give terminal hints. Fusion's Ops Deck Navigation station "
-                                   "hints each required Infant Metroid's game and region. AM2R's map arrow counts "
-                                   "DNA pickups left in your region.", true},
-                 {"Turn hints off", "Skip these region hints for this seed", true}};
+            c = {{"Simple", "Vanilla item spots hint the game and region. Fusion's Ops Deck Navigation station "
+                            "hints each required Infant Metroid. AM2R's map arrow counts DNA left in your region.", true},
+                 {"Precise", "Vanilla item spots and Fusion's Ops Deck Navigation station give exact pickup locations "
+                             "in the terminal. AM2R's map arrow counts DNA left in your region.", true},
+                 {"Off", "Turn off these hints for this seed.", true}};
             break;
         case Screen::NewGames:   // rows 0-3: the games (A toggles), row 4: Continue (DECISIONS.md #40)
             for (size_t i = 0; i < g_slots.size(); ++i) {
@@ -2512,7 +2524,7 @@ private:
                 screen_cursor_ = load_slot_ - 1;
             }
             else if (screen_ == Screen::NewGames && pooled(new_mode_))
-                screen_ = Screen::NewRegionHints, screen_cursor_ = new_region_hints_ ? 0 : 1;
+                screen_ = Screen::NewRegionHints, screen_cursor_ = static_cast<int>(new_item_hints_);
             else if (screen_ == Screen::NewRegionHints || screen_ == Screen::NewGames)
                 screen_ = Screen::NewMode, screen_cursor_ = new_mode_ == Mode::SharedMajors ? 3 : new_mode_ == Mode::MultiWorldPool ? 2
                                                            : new_mode_ == Mode::SingleWorldPool ? 1 : 0;
@@ -2603,14 +2615,14 @@ private:
             new_release_ = true;
             new_morph_anywhere_ = false;
             new_freed_ammo_ = false;
-            new_region_hints_ = true;
+            new_item_hints_ = ItemHints::Simple;
             if (pooled(new_mode_)) {
                 screen_ = Screen::NewRegionHints;
                 screen_cursor_ = 0;
             } else open_new_games();
             break;
         case Screen::NewRegionHints:
-            new_region_hints_ = screen_cursor_ == 0;
+            new_item_hints_ = static_cast<ItemHints>(screen_cursor_);
             open_new_games();
             break;
         case Screen::NewGames:
@@ -2970,7 +2982,7 @@ private:
             break;
         case Screen::NewRegionHints:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
-            list(centered(heading_y, "Show item region hints?") + 6.0f, screen_choices(), true);
+            list(centered(heading_y, "Item hints") + 6.0f, screen_choices(), true);
             break;
         case Screen::NewGames:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
@@ -3642,11 +3654,13 @@ private:
             core_.run_frame();
             owed_ -= frame_ns_;
             ++ran;
-            const auto &regions = region_hints_.infant_metroid_regions();
-            if (mw_client_ && !regions.empty() && mw_client_->used_ops_deck_station(core_)) {
-                for (size_t i = 0; i < regions.size(); ++i)
-                    std::fprintf(stderr, "Hint: Infant Metroid %zu/%zu is in %s.\n",
-                                 i + 1, regions.size(), regions[i].c_str());
+            const auto &locations = region_hints_.infant_metroid_locations();
+            if (mw_client_ && !locations.empty() && mw_client_->used_ops_deck_station(core_)) {
+                std::vector<std::string> hints;
+                for (size_t i = 0; i < locations.size(); ++i)
+                    hints.push_back("Hint: Infant Metroid " + std::to_string(i + 1) + "/" + std::to_string(locations.size()) +
+                                    " is in " + locations[i] + ".");
+                std::fputs(hint::terminal_box(hints).c_str(), stderr);
             }
             if (mw_client_ && ++mw_tick_ % 20 == 0) delivery_tick();
             const bool home = watch_.poll(core_, home_);
@@ -4194,7 +4208,8 @@ private:
     int load_slot_ = 1;
     bool starting_ = false;   // game picker opened from New Game
     Mode new_mode_ = Mode::Vanilla;
-    bool new_region_hints_ = true;
+    enum class ItemHints { Simple, Precise, Off };
+    ItemHints new_item_hints_ = ItemHints::Simple;
     // New Game > Archipelago (DECISIONS.md #61)
     bool new_ap_ = false;            // this New Game's seed comes from a room
     std::string ap_server_, ap_slot_, ap_password_;

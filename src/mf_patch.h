@@ -26,6 +26,9 @@ bool patch_from_seed(const Json &seed, const Json &tmpl, Json &patch, std::strin
 bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_dir, const Json &patch,
                const Json &tmpl, std::vector<uint8_t> &out, std::string &error);
 
+// Point the English Operations Deck messages in the running randomized ROM at QuadM's terminal.
+bool set_terminal_hint_dialogue(std::vector<uint8_t> &image, const std::string &apworld_dir, std::string &error);
+
 // Exposed for tests.
 std::vector<uint8_t> rle_compress(const std::vector<uint8_t> &data);
 std::vector<uint8_t> lz77_compress(const std::vector<uint8_t> &data);

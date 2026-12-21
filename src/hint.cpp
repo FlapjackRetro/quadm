@@ -29,6 +29,42 @@ std::string sm_area(const std::string &graph_area) {
 
 }  // namespace
 
+std::string terminal_box(const std::vector<std::string> &lines) {
+    if (lines.empty()) return {};
+    // Keep even long precise hints inside an 80-column terminal.
+    constexpr size_t limit = 76;
+    std::vector<std::string> rows;
+    size_t width = 0;
+    for (const auto &line : lines) {
+        size_t start = 0;
+        while (line.size() - start > limit) {
+            size_t cut = line.rfind(' ', start + limit);
+            if (cut == std::string::npos || cut <= start) cut = start + limit;
+            rows.push_back(line.substr(start, cut - start));
+            width = std::max(width, cut - start);
+            start = cut;
+            while (start < line.size() && line[start] == ' ') ++start;
+        }
+        rows.push_back(line.substr(start));
+        width = std::max(width, line.size() - start);
+    }
+    const std::string border = std::string(width + 4, '*') + "\n";
+    const std::string padding = "*" + std::string(width + 2, ' ') + "*\n";
+    std::string box = border + padding;
+    for (const auto &row : rows)
+        box += "* " + row + std::string(width - row.size(), ' ') + " *\n";
+    return box + padding + border;
+}
+
+static std::string exact_location(const std::string &at, const std::string &area, const std::string &location) {
+    auto lower = [](std::string t) {
+        for (char &c : t) c = char(std::tolower(static_cast<unsigned char>(c)));
+        return t;
+    };
+    const bool named = lower(location).find(lower(area)) != std::string::npos;
+    return std::string(delivery::game_title(at)) + ", " + (named ? location : area + ": " + location);
+}
+
 // Some AM2R location prefixes name a single boss room. Use its surrounding area.
 static std::string hint_region(const std::string &tag, const std::string &location, const Json &doc) {
     const std::string area = area_of(tag, location, doc);
@@ -47,18 +83,19 @@ static std::string hint_region(const std::string &tag, const std::string &locati
 
 bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::string &error) {
     lines_.clear();
-    infant_metroid_regions_.clear();
+    infant_metroid_locations_.clear();
     am2r_dna_enabled_ = false;
     dna_pickups_.clear();
     const std::string &mode = seed["mode"].as_string();
     if (mode != "multi_world_pool" && mode != "shared_majors") return true;
     if (seed["region_hints"].is_bool() && !seed["region_hints"].as_bool()) return true;
+    const bool precise = seed["hint_detail"].as_string() == "precise";
 
     Json vanilla;
     if (!read_json_file(logic_dir + "/vanilla_hint_checks.json", vanilla, error)) return false;
     decltype(lines_) lines;
     std::vector<DnaPickup> dna_pickups;
-    std::vector<std::string> metroid_regions;
+    std::vector<std::string> metroid_locations;
     size_t metroids_required = 0;
     for (const auto &[tag, game] : seed["games"].members()) {
         if (!game["randomized"].as_bool()) continue;
@@ -75,14 +112,15 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
                 }
                 continue;
             }
-            auto game_and_region = [&] {
-                std::string where = delivery::game_title(tag);
+            auto destination = [&] {
                 const std::string area = hint_region(tag, location, doc);
+                if (precise) return exact_location(tag, area, location);
+                std::string where = delivery::game_title(tag);
                 if (!area.empty()) where += ", " + area;
                 return where;
             };
             if (p["game"].as_string() == "m4" && p["item"].as_string() == "Infant Metroid") {
-                metroid_regions.push_back(game_and_region());
+                metroid_locations.push_back(destination());
                 continue;
             }
             const auto &group = p["shared"];
@@ -93,7 +131,7 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
                 std::string label = labeled_item_name(owner, item);
                 if (group.is_string()) label = (name == "Spazer" ? "Spazer / Wide Beam" : name) + " (Shared)";
                 const bool plural = name == "Bombs" || name == "Hi-Jump Boots";
-                lines[{owner, check.as_string()}].push_back(label + (plural ? " are in " : " is in ") + game_and_region() + ".");
+                lines[{owner, check.as_string()}].push_back(label + (plural ? " are in " : " is in ") + destination() + ".");
             };
             if (group.is_string()) {
                 for (const auto &[owner, item] : seed["shared_majors"][group.as_string()].members())
@@ -107,8 +145,8 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
     am2r_dna_enabled_ = seed["games"]["m2"]["randomized"].as_bool();
     dna_pickups_ = std::move(dna_pickups);
     // Copies are interchangeable. If the pool contains extras, hint enough to meet the goal.
-    metroid_regions.resize(std::min(metroid_regions.size(), metroids_required));
-    infant_metroid_regions_ = std::move(metroid_regions);
+    metroid_locations.resize(std::min(metroid_locations.size(), metroids_required));
+    infant_metroid_locations_ = std::move(metroid_locations);
     return true;
 }
 
@@ -164,12 +202,7 @@ std::string Hint::soft() const {
 std::string Hint::where() const {
     // the area, unless the location's name already says it ("Golden Temple: Spider Ball",
     // "Missile (Wrecked Ship middle)")
-    auto lower = [](std::string t) {
-        for (char &c : t) c = char(std::tolower(static_cast<unsigned char>(c)));
-        return t;
-    };
-    const bool named = lower(location).find(lower(area)) != std::string::npos;
-    return std::string(delivery::game_title(at)) + ", " + (named ? location : area + ": " + location);
+    return exact_location(at, area, location);
 }
 
 // (hint.h) The item and its exact location.

@@ -140,16 +140,16 @@ Choose **New Game** on the main menu. The screens follow in order; B always goes
      it in any game gives it to every game that has it (Varia found in Fusion is Varia in all
      four). Energy Tanks and ammo stay per game.
 
-   After choosing either pooled mode, select **Keep hints on** (the default) or **Turn hints off**.
-   With hints on, checking a major upgrade's original location prints its shuffled game and region
-   in the terminal. In Multi-world pool, checking Super Metroid's Plasma Beam spot reveals where
+   After choosing either pooled mode, choose **Simple** (the default), **Precise**, or **Off**.
+   With Simple hints, checking a major upgrade's original location prints its shuffled game and region
+   in the terminal. Precise hints also name the exact pickup. In Multi-world pool, checking Super Metroid's Plasma Beam spot reveals where
    its copy went. In Shared majors, any participating game's Plasma Beam spot reveals the shared
    copy. If Fusion's goal requires Infant Metroids, use the Navigation station on the Ops Deck
-   to print the game and region for each required Infant Metroid. You can use the station again
+   to print a list of all required Infant Metroids at the selected level of detail. You can use the station again
    to repeat the list. On AM2R's pause map, the down-arrow beside the Metroid icon shows how
    many Metroid DNA pickups remain in your current region. The Mines and Hydro Nest each
    have their own count. The gameplay HUD still tracks DNA needed for the goal.
-   The hub menu's **Hint** is available with either setting.
+   The hub menu's **Hint** is available with any setting.
 3. **Games**: switch each game on or off with A, then **Continue**. The pooled modes (multi-world
    and shared majors) need at least two games. A game is greyed out when QuadM doesn't have it,
    or (for AM2R) when the AM2R that mode needs isn't installed.
