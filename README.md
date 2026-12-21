@@ -9,6 +9,31 @@ QuadM combines four Metroid games into one randomizer:
 
 It will offer an offline randomizer and an Archipelago mode, built from one shared logic source.
 
+Players may choose to play the vanilla games, single-game randomizers (with items only shuffled 
+within their respective game), or multi-game randomizers (with items shuffled among all randomized 
+games. Additionally, players may choose a "shared majors" mode, where select items which are common 
+to all four games become single shared copies, and the player must locate the only copy of that major
+item. 
+
+Players teleport between games at save stations, and may optionally employ hints to attempt to route their
+seed more quickly.
+
+## Docs
+
+- [docs/SETUP.md](docs/SETUP.md): playing QuadM from the Windows release (installing, controls, New Game, AM2R, Archipelago)
+- [docs/SOURCES.md](docs/SOURCES.md): the eight community logic sources, versions, licenses and required originals
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): planned design and how each source's logic will be extracted
+- [docs/DECISIONS.md](docs/DECISIONS.md): settled decisions
+- [docs/BUILD.md](docs/BUILD.md): building and running
+- [docs/TODO.md](docs/TODO.md): next steps
+
+## Roadmap
+
+QuadM is built and playtested. See [docs/BUILD.md](docs/BUILD.md). Current development is targeting QoL improvments 
+as well as optimizing the experience of the randomizer progression.
+
+Future goal will be to rebuild on the individual disassembly of each game to port the games to PC, no emulator.
+
 ## Legal model
 
 QuadM ships code, patches and logic only. Users supply their own copies of all four games:
@@ -21,23 +46,8 @@ See [docs/SOURCES.md](docs/SOURCES.md) for required hashes.
 
 QuadM's AM2R support patches Multisquared on the player's machine; Multisquared itself is never
 included. Its license covers QuadM as an AM2R-related project (the original author's public reply,
-docs/DECISIONS.md #34), so the release hold of #12 is lifted. QuadM ships no game files: ROMs, AM2R
-and every sprite or patch derived from them come from the player.
-
-## Status
-
-Built and playtested. See [docs/BUILD.md](docs/BUILD.md).
-
-Future goal will be to rebuild on the individual disassembly of each game to port the games to PC, no emulator.
-
-## Docs
-
-- [docs/SETUP.md](docs/SETUP.md): playing QuadM from the Windows release (installing, controls, New Game, AM2R, Archipelago)
-- [docs/SOURCES.md](docs/SOURCES.md): the eight community logic sources, versions, licenses and required originals
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): planned design and how each source's logic will be extracted
-- [docs/DECISIONS.md](docs/DECISIONS.md): settled decisions
-- [docs/BUILD.md](docs/BUILD.md): building and running
-- [docs/TODO.md](docs/TODO.md): next steps
+docs/DECISIONS.md #34). QuadM ships no game files: ROMs, AM2R and every sprite or patch derived 
+from them come from the player.
 
 ## License
 
