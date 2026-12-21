@@ -7,16 +7,14 @@ QuadM combines four Metroid games into one randomizer:
 - Metroid Fusion (GBA)
 - AM2R 1.1 (PC)
 
-It will offer an offline randomizer and an Archipelago mode, built from one shared logic source.
+It offers an offline randomizer and an Archipelago mode, built from one shared logic source.
 
 Players may choose to play: 
 - the vanilla games, unrandomized
 - single-game randomizers (with items only shuffled within their respective game)
 - multi-game randomizers (with items shuffled among all randomized games)
-
- Additionally, players may choose a "shared majors" mode, where select items which are common 
-to all four games become single shared copies, and the player must locate the only copy of that major
-item. 
+- "shared majors" mode, where select items which are common to all four games become 
+single shared copies, and the player must locate the only copy of that major item. 
 
 Players teleport between games at save stations, and may optionally employ hints to attempt to route their
 seed more quickly.
