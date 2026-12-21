@@ -9,9 +9,12 @@ QuadM combines four Metroid games into one randomizer:
 
 It will offer an offline randomizer and an Archipelago mode, built from one shared logic source.
 
-Players may choose to play the vanilla games, single-game randomizers (with items only shuffled 
-within their respective game), or multi-game randomizers (with items shuffled among all randomized 
-games. Additionally, players may choose a "shared majors" mode, where select items which are common 
+Players may choose to play: 
+- the vanilla games, unrandomized
+- single-game randomizers (with items only shuffled within their respective game)
+- multi-game randomizers (with items shuffled among all randomized games)
+
+ Additionally, players may choose a "shared majors" mode, where select items which are common 
 to all four games become single shared copies, and the player must locate the only copy of that major
 item. 
 
