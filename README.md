@@ -21,6 +21,12 @@ item.
 Players teleport between games at save stations, and may optionally employ hints to attempt to route their
 seed more quickly.
 
+## Installation + playing the game
+
+Follow the setup guide [docs/SETUP.md](docs/SETUP.md) in order to get starting playing on Windows.
+
+Linux users will be provided their own release at a future date.
+
 ## Docs
 
 - [docs/SETUP.md](docs/SETUP.md): playing QuadM from the Windows release (installing, controls, New Game, AM2R, Archipelago)
