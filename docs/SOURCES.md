@@ -1,3 +1,16 @@
+
+## Required originals
+
+Users supply all four originals; QuadM ships no game data and verifies each file on first run.
+US versions only at first.
+
+| Game | File | SHA-1 | Hash source |
+| --- | --- | --- | --- |
+| Super Metroid | `sm.smc` (US, unheadered) | `da957f0d63d14cb441d215462904c4fa8519c613` | [snesrev/sm](https://github.com/snesrev/sm) |
+| Zero Mission | `mzm_us_baserom.gba` | `5de8536afe1f0078ee6fe1089f890e8c7aa0a6e8` | [metroidret/mzm](https://github.com/metroidret/mzm) |
+| Metroid Fusion | `mf_us_baserom.gba` | `ca33f4348c2c05dd330d37b97e2c5a69531dfe87` | [metroidret/mf](https://github.com/metroidret/mf) |
+| AM2R | `AM2R_11.zip` (official 1.1 release) | `b6b722a2b4fb366e6e94dfda869d369f4ad93cbc` | Recorded from the user's copy (2026-11-15); the AM2RLauncher accepts the same file |
+
 # QuadM — Logic Sources
 
 As of 2026-11-14.
@@ -54,18 +67,6 @@ Extraction order, easiest first: Fusion, Super Metroid, Zero Mission, AM2R.
 | Super Metroid | 109 (100 items plus bosses), 93 access points | VARIA graph with weighted difficulty and 11 JSON presets | Trace rules with a recording object (101 of 109 traced on first try), expand helpers from the tracker's Lua | Full Lua port of VARIA: `logic.lua` defines about 139 helpers, `areas.lua` exits, `doors.json` door rando |
 | Zero Mission | 109 entries, 85 named tricks | `all`/`any`/`Trick` combinators that become lambdas at import | Shim `all`, `any` and `Requirement` to build trees, then import `rules.py` and `tricks.py` | Lua translated from the apworld, same structure; adds `tricks.json` and option definitions |
 | AM2R | 136 entries, about 40 regions | Hand-written lambdas and 8 helpers; coarse, with placeholder rules | Parse the Python AST or hand-port; consider Randovania's AM2R database for real logic | Plain item-name lists only; useful for location IDs and map positions |
-
-## Required originals
-
-Users supply all four originals; QuadM ships no game data and verifies each file on first run.
-US versions only at first.
-
-| Game | File | SHA-1 | Hash source |
-| --- | --- | --- | --- |
-| Super Metroid | `sm.smc` (US, unheadered) | `da957f0d63d14cb441d215462904c4fa8519c613` | [snesrev/sm](https://github.com/snesrev/sm) |
-| Zero Mission | `mzm_us_baserom.gba` | `5de8536afe1f0078ee6fe1089f890e8c7aa0a6e8` | [metroidret/mzm](https://github.com/metroidret/mzm) |
-| Metroid Fusion | `mf_us_baserom.gba` | `ca33f4348c2c05dd330d37b97e2c5a69531dfe87` | [metroidret/mf](https://github.com/metroidret/mf) |
-| AM2R | `AM2R_11.zip` (official 1.1 release) | `b6b722a2b4fb366e6e94dfda869d369f4ad93cbc` | Recorded from the user's copy (2026-11-15); the AM2RLauncher accepts the same file |
 
 ## Open questions
 
