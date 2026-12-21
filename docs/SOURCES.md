@@ -1,3 +1,13 @@
+# QuadM — Logic Sources
+
+As of 2026-11-14.
+
+QuadM's logic is built from eight community sources: one apworld and one PopTracker pack per game.
+The apworld is the primary logic source; the tracker pack is the cross-check and test oracle.
+
+- Project folder: `C:\Users\Flynn\Documents\repos\quadm`
+- Repo: <https://gitlab.seaofsimulation.org/root/quadm-randomizer>
+
 
 ## Required originals
 
@@ -10,16 +20,6 @@ US versions only at first.
 | Zero Mission | `mzm_us_baserom.gba` | `5de8536afe1f0078ee6fe1089f890e8c7aa0a6e8` | [metroidret/mzm](https://github.com/metroidret/mzm) |
 | Metroid Fusion | `mf_us_baserom.gba` | `ca33f4348c2c05dd330d37b97e2c5a69531dfe87` | [metroidret/mf](https://github.com/metroidret/mf) |
 | AM2R | `AM2R_11.zip` (official 1.1 release) | `b6b722a2b4fb366e6e94dfda869d369f4ad93cbc` | Recorded from the user's copy (2026-11-15); the AM2RLauncher accepts the same file |
-
-# QuadM — Logic Sources
-
-As of 2026-11-14.
-
-QuadM's logic is built from eight community sources: one apworld and one PopTracker pack per game.
-The apworld is the primary logic source; the tracker pack is the cross-check and test oracle.
-
-- Project folder: `C:\Users\Flynn\Documents\repos\quadm`
-- Repo: <https://gitlab.seaofsimulation.org/root/quadm-randomizer>
 
 ## Sources
 
