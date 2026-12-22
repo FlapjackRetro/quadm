@@ -785,13 +785,8 @@ public:
         tracker_tick();
         ap_pump();
         SDL_Event e;
-        bool dismiss_mission = false;
         while (SDL_PollEvent(&e)) {
             input_.handle_event(e);
-            if (screen_ == Screen::MissionComplete &&
-                ((e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) || e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ||
-                 e.type == SDL_EVENT_JOYSTICK_BUTTON_DOWN))
-                dismiss_mission = true;
             if (e.type == SDL_EVENT_QUIT) return false;
             if (ap_edit_ >= 0 && ap_text_event(e)) continue;
             if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) focused_ = false;
@@ -842,7 +837,7 @@ public:
         poll_tool();
         if (screen_ != Screen::None) {
             sample_play_clock(false);
-            if (!screen_input(dismiss_mission)) return false;
+            if (!screen_input()) return false;
             raw_select_ = raw_up_ = raw_down_ = raw_back_ = false;
             update_title_music();
             update_visibility();
@@ -1730,9 +1725,10 @@ private:
             if (p["game"].as_string() == "ap")   // another player's (#62)
                 std::fprintf(stderr, "delivery: %s found %s's %s at %s\n", delivery::game_title(tag),
                              p["player"].as_string().c_str(), p["item"].as_string().c_str(), n.c_str());
-            else if (p["game"].as_string() != tag)
+            else if (p["shared"].is_string() || p["game"].as_string() != tag) {
                 std::fprintf(stderr, "delivery: %s found %s at %s\n", delivery::game_title(tag),
-                             labeled_item_name(p["game"].as_string(), p["item"].as_string()).c_str(), n.c_str());
+                             delivery::found_item_label(p).c_str(), n.c_str());
+            }
         }
         if (grew) {
             std::string err;
@@ -2413,9 +2409,9 @@ private:
     }
 
     // Returns false to quit QuadM.
-    bool screen_input(bool dismiss_mission) {
+    bool screen_input() {
         if (screen_ == Screen::MissionComplete) {
-            if (dismiss_mission) {
+            if (raw_back_) {   // a fresh press of the keyboard's Esc key
                 screen_ = Screen::Main;
                 screen_cursor_ = 0;
                 ignore_until_released_ = true;
@@ -2820,6 +2816,7 @@ private:
             };
             std::string chosen_note;
             for (int i = 0; i < int(c.size()); ++i) {
+                if (screen_ == Screen::LoadGame && i == int(g_slots.size())) y += kRow;   // gap before Restart this seed
                 const bool sel = i == (screen_ == Screen::Bind ? bind_row_ : screen_cursor_);
                 if (!c[size_t(i)].enabled) SDL_SetRenderDrawColor(renderer_, 90, 90, 100, 255);
                 else if (sel) SDL_SetRenderDrawColor(renderer_, 255, 200, 64, 255);
@@ -3145,6 +3142,7 @@ private:
     float credits_height_ = 0.0f;
     float credits_vh_ = 0.0f;
     static constexpr uint64_t kCreditsFade = 900;
+    static constexpr uint64_t kClearBlackMs = 3000, kClearStarFadeMs = 3000;
     static constexpr double kCreditsSpeed = 22.0;  // view pixels a second (x5 while A is held)
 
     // The debug font is ASCII: accented Latin letters lose their accent (Torbjorn, Andreas).
@@ -3214,7 +3212,9 @@ private:
         screen_ = Screen::Credits;
         screen_cursor_ = 4;
         status_.clear();
-        credits_start_ = credits_last_ = SDL_GetTicks();
+        if (seed_clear) update_title_music();
+        credits_start_ = SDL_GetTicks();
+        credits_last_ = credits_start_ + (seed_clear ? kClearBlackMs + kClearStarFadeMs : 0);
         credits_scroll_ = 0.0;
         credits_fast_ = false;
         credits_height_ = 0.0f;
@@ -3259,12 +3259,12 @@ private:
     }
 
     // The title screens' fixed starfield (the render scale already set).
-    void draw_stars(float vw, float vh) {
+    void draw_stars(float vw, float vh, float brightness = 1.0f) {
         uint32_t seed = 12345;
         auto rnd = [&seed] { seed = seed * 1103515245u + 12345u; return (seed >> 8) & 0xFFFF; };
         for (int i = 0; i < 120; ++i) {
             const float x = float(rnd() % 1000) / 1000.0f * vw, y = float(rnd() % 1000) / 1000.0f * vh;
-            const uint8_t b = uint8_t(80 + rnd() % 160);
+            const uint8_t b = uint8_t(float(80 + rnd() % 160) * brightness);
             SDL_SetRenderDrawColor(renderer_, b, b, b, 255);
             SDL_RenderPoint(renderer_, x, y);
         }
@@ -3289,14 +3289,20 @@ private:
         const float scale = ui_scale(out_h);
         SDL_SetRenderScale(renderer_, scale, scale);
         const float vw = float(out_w) / scale;
+        const bool seed_clear = !credits_clear_time_.empty();
+        const uint64_t intro = seed_clear ? kClearBlackMs + kClearStarFadeMs : 0;
+        if (t < intro) {
+            if (t > kClearBlackMs) draw_stars(vw, vh, float(t - kClearBlackMs) / float(kClearStarFadeMs));
+            return;
+        }
         draw_stars(vw, vh);
-        if (t >= kCreditsFade)
+        if (seed_clear || t >= kCreditsFade)
             credits_scroll_ += double(now - credits_last_) / 1000.0 * kCreditsSpeed * (credits_fast_ ? 5.0 : 1.0);
         credits_last_ = now;
         credits_vh_ = vh;
-        float y = vh - float(credits_scroll_);   // the first line starts just below the screen
-        const float top = y;
-        const float banner_y = vh * 0.4f - float(credits_scroll_);
+        const float top = vh - float(credits_scroll_);
+        const float banner_y = seed_clear ? top : top - vh * 0.6f;
+        float y = banner_y + vh * 0.6f;   // keep the first credit the same distance behind the banner
         if (banner_y > -50.0f) draw_banner(vw, banner_y, true, centered);
         for (const auto &l : credits_) {
             // off-screen lines only advance y (centered() would draw them)
@@ -3331,9 +3337,10 @@ private:
             y += h;
         }
         credits_height_ = y - top;
-        if (t < kCreditsFade + 6000) {   // the controls, briefly, then the names alone
+        if (t - intro < kCreditsFade + 6000) {   // the controls, briefly, then the names alone
             SDL_SetRenderDrawColor(renderer_, 90, 90, 105, 255);
-            centered(vh - 12.0f, credits_clear_time_.empty() ? "B: back   hold A: faster" : "B: skip   hold A: faster");
+            if (seed_clear) centered(4.0f, "B: skip   hold A: faster");
+            else centered(vh - 12.0f, "B: back   hold A: faster");
         }
     }
 

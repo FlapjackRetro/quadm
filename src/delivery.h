@@ -82,6 +82,9 @@ struct Owed {
 // Where an item came from, for "received from ...": the player over Archipelago, else the game.
 std::string source_name(const Owed &o);
 
+// Player-facing label in the terminal when a QuadM item is found.
+std::string found_item_label(const Json &placement);
+
 // An Archipelago item name ("Charge Beam (M1)", "Varia Suit (Shared)") as game `tag`'s own item,
 // or "" when it isn't one of tag's (another game's, Nothing).
 std::string own_item(const Json &seed, const std::string &ap_name, const std::string &tag);

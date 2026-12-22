@@ -146,6 +146,15 @@ also prints a crash report (exception, module offsets) on Windows.
 
 ## Later
 
+- **Investigate late-game visits in Fusion and AM2R.** Playtests have covered much of the
+  early game, some of the mid game, and little of the late game. Super Metroid's Golden Four
+  already require visiting their boss areas, and Zero Mission offers **Bosses required**.
+  For local Multi-world Pool and Shared Majors seeds, evaluate placing Metroid DNA or Infant
+  Metroid pickups at checks deep in Fusion and AM2R. Count how many copies are reachable
+  without visiting those areas, since players can skip the deep pickups if the earlier copies
+  satisfy the goal. For Fusion, also evaluate increasing the number of required Infant Metroids.
+  Compare seed logic with playtest routes before changing placement rules or goal counts.
+
 - **Randomizer difficulty** (the user, 2026-11-20; DECISIONS.md #48-#50). **Built 2026-11-20,
   not played yet:** Zero Mission (Easy / Medium / Hard and Bosses required), Super Metroid
   (VARIA's six presets) and Fusion (Easy / Medium / Hard, Medium by default). AM2R Medium (default)

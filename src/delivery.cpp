@@ -162,6 +162,15 @@ std::string own_item(const Json &seed, const std::string &ap_name, const std::st
 
 std::string source_name(const Owed &o) { return o.player.empty() ? game_title(o.found_in) : o.player; }
 
+std::string found_item_label(const Json &placement) {
+    const auto &shared = placement["shared"];
+    if (shared.is_string()) return shared.as_string() + " (Shared)";
+    const auto &owner = placement["game"].as_string();
+    const auto &item = placement["item"].as_string();
+    if (owner == "m3" && item == "Morph Ball") return labeled_item_name(owner, "Morphing Ball");
+    return labeled_item_name(owner, item);
+}
+
 bool Ledger::finish(const std::string &tag) {
     if (finished(tag)) return false;
     finished_.push_back(tag);
@@ -546,7 +555,10 @@ public:
     void grant(LibretroCore &core, const std::vector<Owed> &owed) override {
         Bus bus{core};
         bool ok = true;
-        if (bus.r(kIwram + kGameMode, 1, ok) != kInGame || !ok) return;
+        // Fusion enters in-game mode before it restores equipped upgrades. A grant during
+        // file initialization can survive as owned while the game clears its equipped bit.
+        if (bus.r(kIwram + kGameMode, 1, ok) != kInGame ||
+            bus.r(kIwram + kSubGameMode, 2, ok) != kPlaying || !ok) return;
         sync(bus, owed);
     }
 
@@ -664,6 +676,7 @@ private:
 
     static constexpr uint32_t kIwram = 0x03000000, kEwram = 0x02000000;
     static constexpr uint32_t kGameMode = 0x0BDE, kInGame = 0x01, kMajorStart = 0x06B4, kMinorStart = 0x037200;
+    static constexpr uint32_t kSubGameMode = 0x0BE0, kPlaying = 2;
     static constexpr uint32_t kMetroids = 0x003E, kKeycards = 0x131D, kKeycardFlash = 0x1C, kGraphicsReload = 0x5671;
     static constexpr uint32_t kMissileCur = 0x1314, kMissileMax = 0x1316, kEnergyCur = 0x1310, kEnergyMax = 0x1312,
                               kPbCur = 0x1318, kPbMax = 0x1319;

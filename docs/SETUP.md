@@ -97,7 +97,7 @@ Finishing a game marks it **cleared** in the travel hub and the slot's game list
 with an unfinished game selected so you can travel immediately. Clearing the last game in the
 playthrough starts QuadM's credits. After the roll, the farewell screen shows your seed's
 active play time across all its games. Time in the hub and between sessions is excluded.
-Press a key or controller button to dismiss the screen. For a slot already in progress when
+Press **Esc** to dismiss the screen. For a slot already in progress when
 timing was added, the screen shows the time tracked since the update.
 Clears stay with the slot until you restart or erase it.
 If you already have AM2R Community Updates installed, run **Options > Install AM2R** for that

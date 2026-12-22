@@ -1429,6 +1429,34 @@ static void test_region_hints() {
     fs::remove(dir);
 }
 
+static void test_fusion_equipment_delivery(const std::string &core_path) {
+    const std::string root = QUADM_SOURCE_DIR;
+    if (!std::filesystem::exists(root + "/deps/src/fusion-apworld")) return;
+    std::string err;
+    auto fusion = delivery::make_client("m4", {root + "/data/patch", root + "/deps/src"}, err);
+    LibretroCore core;
+    CHECK(fusion && core.open(core_path, ".", ".", {}, err) && core.load_game("test.bin", std::vector<uint8_t>(16), err));
+    if (!fusion || !core.game_loaded()) return;
+    size_t size = 0;
+    uint8_t *ram = core.map_address(0x03000000, size);
+    if (!ram || size <= 0x131D) { CHECK(false); return; }
+    const std::vector<delivery::Owed> owed = {{"Morph Ball", "m2", "", ""}, {"Diffusion Missile", "m2", "", ""}};
+    ram[0x0BDE] = 1;
+    for (uint8_t loading : {0, 1}) {
+        ram[0x0BE0] = loading;
+        fusion->grant(core, owed);
+        CHECK(ram[0x3D] == 0 && ram[0x131C] == 0 && ram[0x3C] == 0 && ram[0x131B] == 0);
+    }
+    ram[0x0BE0] = 2;
+    fusion->grant(core, owed);
+    CHECK(ram[0x3D] == 0x40 && ram[0x131C] == 0x40);  // Morph owned and equipped
+    CHECK(ram[0x3C] == 0x08 && ram[0x131B] == 0x08);  // Diffusion equipped, no Missile Data
+    ram[0x131C] = 0;
+    ram[0x131B] = 0;
+    fusion->grant(core, owed);
+    CHECK(ram[0x131C] == 0 && ram[0x131B] == 0);  // player's pause-menu choices survive a sync
+}
+
 static void test_ops_deck_station(const std::string &core_path) {
     CHECK(hint::terminal_box({}).empty());
     CHECK(hint::terminal_box({"ABC", "D"}) == "*******\n*     *\n* ABC *\n* D   *\n*     *\n*******\n");
@@ -2221,6 +2249,15 @@ static void test_release() {
 }
 
 static void test_delivery() {
+    Json morph = Json::parse(R"({"game":"m1","item":"Morph Ball"})");
+    CHECK(delivery::found_item_label(morph) == "Morph Ball (M1)");
+    morph.set("game", "m4");
+    CHECK(delivery::found_item_label(morph) == "Morph Ball (M4)");
+    morph.set("game", "m3");
+    CHECK(delivery::found_item_label(morph) == "Morphing Ball (M3)");
+    morph.set("shared", "Morph Ball");
+    CHECK(delivery::found_item_label(morph) == "Morph Ball (Shared)");
+
     randomize::Dirs dirs;
     dirs.logic = std::string(QUADM_SOURCE_DIR) + "/data/logic";
     Json seed;
@@ -2520,6 +2557,7 @@ int main(int argc, char **argv) {
         test_fullpath(argv[1]);
         test_travel(argv[1]);
         test_ops_deck_station(argv[1]);
+        test_fusion_equipment_delivery(argv[1]);
         test_resume(argv[1]);
     }
     else std::fprintf(stderr, "skipping host test: no core path given\n");
