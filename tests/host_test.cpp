@@ -2390,6 +2390,25 @@ static void test_sprites() {
     encode_gba(two, tiles, pal);
     for (int i = 0; i < 16; ++i) p[i] = uint16_t(pal[2 * size_t(i)] | pal[2 * size_t(i) + 1] << 8);
     CHECK(decode_gba(tiles.data(), 2, p).px == two.px);
+    // The two frames favour different SNES rows. Choose by their combined error;
+    // a pixel that stays red in the source must keep its red colour in both frames.
+    Sprite blink{2, std::vector<uint32_t>(512, 0)};
+    uint16_t colors[32]{};
+    colors[1] = 0x001F;    // red
+    colors[17] = 0x7C00;   // blue
+    const uint16_t allowed[] = {2, 2};
+    for (int y = 0; y < 8; ++y)
+        for (int x = 0; x < 8; ++x) {
+            blink.px[y * 16 + x] = from_bgr555(colors[1]);
+            blink.px[256 + y * 16 + x] = from_bgr555(colors[17]);
+        }
+    blink.px[256] = blink.px[0];
+    blink.px[8] = blink.px[264] = from_bgr555(colors[17]);   // independent top-right quadrant
+    std::vector<uint8_t> rows;
+    encode_snes(blink, colors, 2, allowed, tiles, rows);
+    CHECK((rows == std::vector<uint8_t>{0, 1, 0, 0, 0, 1, 0, 0}));
+    const Sprite sm = decode_snes(tiles.data(), 2, rows.data(), colors, 2);
+    CHECK(sm.px[0] == blink.px[0] && sm.px[256] == blink.px[0] && sm.px[16 * 8] == 0);
     CHECK(resample(s, 4).frames == 4 && resample(s, 4).at(1, 1, 0) == s.at(0, 1, 0) && resample(s, 4).at(2, 1, 0) == s.at(1, 1, 0));
     const std::string dir = (std::filesystem::temp_directory_path() / "quadm_bank_test").string();
     Bank bank(dir);

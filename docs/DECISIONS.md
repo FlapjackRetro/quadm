@@ -689,10 +689,11 @@ multi-world pool, but a major found in any game counts in every game that has it
     for off-world items; #29), read by two `lda.l $B88800,x`. The writer copies the table to
     $B8:8900 with one entry per stand-in after it (graphics 23 and up, so word 3 = 2 + n), points
     both reads at the copy, and writes each stand-in's PLM graphics entry ($84:F000, 10 bytes)
-    and graphics ($89:B000, 256 bytes, two frames) into free space; every byte is checked free
-    (0xFF) in the finished ROM first, and the reads checked to be what is expected. Colours: each
-    8x8 tile picks the palette row that fits it best, using only the colours that row has in all
-    29 tilesets (the user: nearest existing colours). Up to 64 stand-ins.
+    and two frames of graphics into verified free space. Each 8x8 quadrant picks one row from
+    the pickup room's palette by scoring both frames together. If the pickup exists in several
+    tilesets, only their matching colour slots are used. Copies of an item in different palettes
+    can therefore have different graphics. The first 81 variants fit at $89:AF00. Seeds needing
+    more use $B8:9000 for the remaining variants, up to all 100 pickup locations.
   - Fusion (the user approved the code patch, 2026-11-17): MARS draws a minor location's item from
     a sprite number into its 36-sprite table (512 bytes each) and a palette-flag table, and stops
     at the last sprite. The writer copies both tables past the end of the 8 MB ROM (padded to 64
@@ -701,7 +702,8 @@ multi-world pool, but a major found in any game counts in every game that has it
     (LoadTankGfx adds number >> 7 to its VRAM address, so numbers stay below 128). Each stand-in
     takes the palette (common row 0 or the alternate tank palette) that fits it best. Major
     locations (data rooms, Core-X) have no item sprite, so only minor locations show them.
-  - Every writer makes one stand-in per item, however many locations hold it.
+  - Super Metroid reuses a stand-in wherever the item and room palettes match. The other writers
+    reuse one stand-in per item.
 - Fusion's MARS sprites are MARS's own art (CC-BY-SA, the MARS team), from the patch QuadM
   fetches; like the rest, only generated on the user's machine.
 

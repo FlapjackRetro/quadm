@@ -20,11 +20,6 @@ namespace quadm::sm {
 bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_dir, const Json &seed,
                const Json &tmpl, std::vector<uint8_t> &out, std::string &error, const std::string &bank_dir = "");
 
-// The colours items are drawn with: the eight background palette rows (128 colours), each
-// colour the most common value over the 29 tilesets, and per row the colours (bits 1-15) that
-// are the same in every tileset. `rom` is headerless.
-void item_palette(const std::vector<uint8_t> &rom, uint16_t cgram[128], uint16_t stable[8]);
-
 // CPython's random.Random(seed).randint(0, 0xFFFF), exposed for tests.
 std::vector<uint32_t> python_randint16(uint64_t seed, int count);
 

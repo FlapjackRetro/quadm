@@ -5,6 +5,7 @@
 #include "sprites.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdarg>
 #include <cmath>
@@ -554,19 +555,16 @@ std::vector<uint32_t> python_randint16(uint64_t seed, int count) {
 // ---------------------------------------------------------------- another QuadM game's items
 
 // Another QuadM game's item at a Super Metroid location: whose, which, whether it's
-// progression, and its stand-in sprite number (-1: none, shown as the AP item).
+// progression, and the bank sprite to convert if available.
 struct Foreign {
     int loc_id = -1;
     std::string owner, item;
     bool progression = false;
-    int standin = -1;   // its stand-in sprite number, if it has one
+    std::string png;
 };
 
 // QuadM's row in the ROM's player tables, after upstream's Archipelago (0) and own player (1).
 constexpr uint8_t kQuadmPlayerIndex = 2;
-
-// Stand-in graphics fit from $89:AF00 to the end of bank $89 (free in the patched ROM): 80 of 256 bytes.
-constexpr size_t kMaxStandins = 80;
 
 // A text file, whole.
 std::string read_text(const std::string &path) {
@@ -685,32 +683,127 @@ std::vector<uint8_t> sm_decompress(const std::vector<uint8_t> &rom, size_t p) {
     return out;
 }
 
-}  // namespace
-
-// (sm_patch.h) Counted per palette slot over every tileset; `stable` marks the slots no
-// tileset changes, the only ones a stand-in may use safely.
-void item_palette(const std::vector<uint8_t> &rom, uint16_t cgram[128], uint16_t stable[8]) {
-    std::vector<std::map<uint16_t, int>> votes(128);
-    int sets = 0;
-    for (int t = 0; t < 29; ++t) {   // tileset table $8F:E6A2, 9 bytes each: tile table, tiles, palette
-        const size_t e = snes_to_pc(0x8FE6A2) + size_t(t) * 9;
-        const uint32_t p = rom.at(e + 6) | rom.at(e + 7) << 8 | uint32_t(rom.at(e + 8)) << 16;
-        const auto pal = sm_decompress(rom, snes_to_pc(p));
-        for (size_t c = 0; c < 128 && 2 * c + 1 < pal.size(); ++c) ++votes[c][uint16_t(pal[2 * c] | pal[2 * c + 1] << 8)];
-        ++sets;
+// States with item PLMs in QuadM's pinned Super Metroid base patch (bank $8F).
+// Read each state's actual tileset and PLM list from the merged ROM. The PLM argument
+// is the location ID, including where multiple states expose the same pickup.
+std::map<int, std::set<int>> pickup_tilesets(const std::vector<uint8_t> &rom) {
+    static constexpr uint16_t states[] = {
+        0x93B7, 0x940B, 0x960C, 0x9668, 0x9787, 0x981B, 0x9835, 0x991A, 0x99CA, 0x9A06, 0x9ABC,
+        0x9AE6, 0x9B68, 0x9BD5, 0x9C14, 0x9D26, 0x9E1E, 0x9E5F, 0x9EB1, 0x9ECB, 0x9F76, 0x9F90,
+        0xA01E, 0xA05E, 0xA0DF, 0xA114, 0xA168, 0xA1E5, 0xA2DB, 0xA389, 0xA3BB, 0xA454, 0xA4BE,
+        0xA4E7, 0xA6EF, 0xA795, 0xA89D, 0xA905, 0xA99F, 0xA9B9, 0xA9F2, 0xAA1B, 0xAA4E, 0xAAEB,
+        0xAB48, 0xAB9C, 0xAC38, 0xAC67, 0xAC90, 0xACC0, 0xACFD, 0xAD28, 0xADBA, 0xADEB, 0xB295,
+        0xB2AF, 0xB417, 0xB51D, 0xB567, 0xB5E2, 0xB663, 0xB6A5, 0xB6CE, 0xB6FB, 0xC9BA, 0xCADA,
+        0xCB08, 0xCB22, 0xCC53, 0xCDD4, 0xCE1D, 0xCE6C, 0xCFD6, 0xD062, 0xD148, 0xD1EA, 0xD2B7,
+        0xD4FC, 0xD52B, 0xD5B4, 0xD6DD, 0xD7A1, 0xD7BB, 0xD7F1, 0xD9B7};
+    std::map<int, std::set<int>> result;
+    auto word = [&](size_t p) { return rom.at(p) | (rom.at(p + 1) << 8); };
+    for (uint16_t addr : states) {
+        const size_t state = snes_to_pc(0x8F0000 | addr);
+        const int set = rom.at(state + 3), list = word(state + 20);
+        if (set >= 29 || list < 0x8000) fail("unexpected Super Metroid pickup room state");
+        for (size_t p = snes_to_pc(0x8F0000 | list); word(p); p += 6) {
+            const int type = word(p);
+            if (type == 0xFC20 || type == 0xFC24 || type == 0xFC28)   // visible, Chozo, hidden
+                result[word(p + 4)].insert(set);
+        }
     }
-    for (int r = 0; r < 8; ++r) stable[r] = 0;
-    for (size_t c = 0; c < 128; ++c) {
-        int best = -1;
-        cgram[c] = 0;
-        for (const auto &[v, n] : votes[c])
-            if (n > best) {
-                best = n;
-                cgram[c] = v;
-            }
-        if (best == sets && c % 16) stable[c / 16] = uint16_t(stable[c / 16] | 1u << (c % 16));
+    return result;
+}
+
+struct PickupPalette {
+    std::array<uint16_t, 128> colors{};
+    std::array<uint16_t, 8> allowed{};
+};
+
+PickupPalette pickup_palette(const std::vector<uint8_t> &rom, const std::set<int> &sets) {
+    PickupPalette palette;
+    palette.allowed.fill(0xFFFE);   // colour zero is transparent
+    for (int set : sets) {
+        const size_t p = snes_to_pc(0x8FE6A2) + set * 9 + 6;
+        const uint32_t addr = rom.at(p) | rom.at(p + 1) << 8 | uint32_t(rom.at(p + 2)) << 16;
+        const auto bytes = sm_decompress(rom, snes_to_pc(addr));
+        for (size_t c = 0; c < palette.colors.size(); ++c) {
+            const uint16_t color = uint16_t(bytes.at(2 * c) | bytes.at(2 * c + 1) << 8);
+            if (set == *sets.begin()) palette.colors[c] = color;
+            else if (palette.colors[c] != color) palette.allowed[c / 16] &= ~(1u << (c % 16));
+        }
+    }
+    return palette;
+}
+
+// The basepatch chooses graphics 21 + word 3 of the location record. Keep its first 23
+// entries and append one PLM graphics entry per (sprite, room palette).
+void write_standins(std::vector<uint8_t> &rom, const std::vector<Foreign> &foreign, uint32_t location_table) {
+    if (std::none_of(foreign.begin(), foreign.end(), [](const Foreign &f) { return !f.png.empty(); })) return;
+    const auto locations = pickup_tilesets(rom);
+    std::map<std::set<int>, PickupPalette> palettes;
+    std::map<std::pair<std::string, std::set<int>>, size_t> variants;
+    constexpr uint32_t kEntries = 0x84F000, kTable = 0xB88800, kNewTable = 0xB88900;
+    constexpr size_t kFirstBankCount = (0x10000 - 0xAF00) / 256;
+    std::vector<uint8_t> table(rom.begin() + snes_to_pc(kTable), rom.begin() + snes_to_pc(kTable) + 46);
+    auto write_free = [&](uint32_t addr, const std::vector<uint8_t> &data) {
+        const auto p = snes_to_pc(addr);
+        for (size_t i = 0; i < data.size(); ++i)
+            if (rom.at(p + i) != 0xFF) fail("no free space for Super Metroid pickup graphics");
+        std::copy(data.begin(), data.end(), rom.begin() + p);
+    };
+    for (const auto &f : foreign) {
+        if (f.png.empty()) continue;
+        const auto loc = locations.find(f.loc_id);
+        if (loc == locations.end()) fail("no room palette for Super Metroid location " + std::to_string(f.loc_id));
+        const auto &sets = loc->second;
+        const auto [it, fresh] = variants.emplace(std::make_pair(f.png, sets), variants.size());
+        const size_t k = it->second;
+        if (fresh) {
+            if (k >= 100) fail("too many Super Metroid pickup graphics");   // 100 pickup locations
+            auto pal = palettes.find(sets);
+            if (pal == palettes.end()) pal = palettes.emplace(sets, pickup_palette(rom, sets)).first;
+            sprites::Sprite sprite;
+            std::string err;
+            if (!sprites::load_png(f.png, sprite, err)) fail(err);
+            std::vector<uint8_t> tiles, rows;
+            sprites::encode_snes(sprites::resample(sprite, 2), pal->second.colors.data(), 8,
+                                 pal->second.allowed.data(), tiles, rows);
+            const uint32_t gfx = k < kFirstBankCount ? 0x89AF00 + uint32_t(k) * 256
+                                                     : 0xB89000 + uint32_t(k - kFirstBankCount) * 256;
+            const uint32_t entry = kEntries + uint32_t(k) * 10;
+            std::vector<uint8_t> record = {uint8_t(gfx), uint8_t(gfx >> 8)};
+            record.insert(record.end(), rows.begin(), rows.end());
+            write_free(gfx, tiles);
+            write_free(entry, record);
+            table.push_back(uint8_t(entry));
+            table.push_back(uint8_t(entry >> 8));
+        }
+        const size_t word3 = location_table + f.loc_id * 8 + 6;
+        rom.at(word3) = uint8_t(2 + k);
+        rom.at(word3 + 1) = 0;
+    }
+    if (variants.size() > kFirstBankCount) {
+        // The vanilla PLM loader queues DMA from bank $89. Y points to the graphics
+        // entry even on room reload: only entries $F32A..F3E7 use the spill area in $B8.
+        // CPY #first / BCC native / CPY #end / BCS native / LDA #$00B8 / RTS / native: LDA #$0089 / RTS.
+        constexpr uint16_t first = uint16_t(kEntries + 10 * kFirstBankCount);
+        constexpr uint16_t end = uint16_t(kEntries + 10 * 100);
+        write_free(0x84F400, {0xC0, uint8_t(first), uint8_t(first >> 8), 0x90, 9,
+                              0xC0, uint8_t(end), uint8_t(end >> 8), 0xB0, 4,
+                              0xA9, 0xB8, 0x00, 0x60, 0xA9, 0x89, 0x00, 0x60});
+        const size_t p = snes_to_pc(0x848794);
+        if (rom.at(p) != 0xA9 || rom.at(p + 1) != 0x89 || rom.at(p + 2) != 0) fail("unexpected PLM graphics bank");
+        rom[p] = 0x20;   // JSR $F400
+        rom[p + 1] = 0;
+        rom[p + 2] = 0xF4;
+    }
+    write_free(kNewTable, table);
+    for (uint32_t addr : {0x84FDECu, 0xB8887Au}) {
+        const size_t p = snes_to_pc(addr);
+        if (rom.at(p) != 0xBF || rom.at(p + 1) != 0 || rom.at(p + 2) != 0x88 || rom.at(p + 3) != 0xB8)
+            fail("unexpected Super Metroid item graphics table");
+        rom[p + 2] = uint8_t(kNewTable >> 8);
     }
 }
+
+}  // namespace
 
 // rompatcher.py's seed-dependent part plus QuadM's additions. Builds VARIA's item list
 // from the seed (other games' items aside), applies the template's patches in the
@@ -747,18 +840,6 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
             return it;
         };
         std::vector<Foreign> foreign;
-        std::vector<std::string> standins;   // bank PNGs, by stand-in number
-        // More different items than room: missile expansions keep their look-alike (the user)
-        bool missiles_native = false;
-        {
-            std::set<std::string> distinct;
-            for (const auto &[name, p] : game["placements"].members())
-                if (p["game"].as_string() != "m3" && bank.has(p["game"].as_string(), p["item"].as_string()))
-                    distinct.insert(p["game"].as_string() + "/" + p["item"].as_string());
-            missiles_native = distinct.size() > kMaxStandins;
-        }
-        std::vector<uint8_t> standin_table;
-        std::vector<std::pair<uint32_t, std::vector<uint8_t>>> standin_writes;   // pc address, bytes
         for (const auto &[name, p] : game["placements"].members()) {
             if (p["game"].as_string() != "m3") {
                 const Json &l = locs[name];
@@ -768,16 +849,7 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
                 f.owner = p["game"].as_string();
                 f.item = p["item"].as_string();
                 f.progression = p["progression"].is_bool() && p["progression"].as_bool();
-                if (bank.has(f.owner, f.item) && !(missiles_native && sprites::is_missile_expansion(f.owner, f.item))) {
-                    // its own sprite, converted (#31, #32)
-                    const std::string png = bank.path(f.owner, f.item);
-                    auto it = std::find(standins.begin(), standins.end(), png);   // one per item
-                    if (it != standins.end()) f.standin = int(it - standins.begin());
-                    else if (standins.size() < kMaxStandins) {   // beyond that: the look-alike
-                        f.standin = int(standins.size());
-                        standins.push_back(png);
-                    }
-                }
+                if (bank.has(f.owner, f.item)) f.png = bank.path(f.owner, f.item);
                 foreign.push_back(f);
                 continue;
             }
@@ -852,10 +924,7 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
                     const Foreign &f = foreign[k];
                     const int id = 21 + static_cast<int>(k);
                     const int native = sm_lookalike(f.owner, f.item, items);
-                    // stand-in k: graphics 23 + k in QuadM's longer table (below)
-                    const int word3 = f.standin >= 0 ? 2 + f.standin
-                                      : native >= 0    ? ((native - 21) & 0xFFFF)
-                                                       : (f.progression ? 0 : 1);
+                    const int word3 = native >= 0 ? ((native - 21) & 0xFFFF) : (f.progression ? 0 : 1);
                     std::vector<uint8_t> v = {1, 0, static_cast<uint8_t>(id & 0xFF), static_cast<uint8_t>(id >> 8),
                                               static_cast<uint8_t>(kQuadmPlayerIndex), 0,
                                               static_cast<uint8_t>(word3 & 0xFF), static_cast<uint8_t>(word3 >> 8)};
@@ -899,41 +968,6 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
             patches.push_back(std::move(patch));
         }
 
-        if (!standins.empty()) {
-            // QuadM stand-ins (DECISIONS.md #31). The basepatch picks an item's graphics from
-            // sm_item_graphics ($B8:8800: 23 words, pointers to 10-byte PLM graphics entries in
-            // bank $84, read by the two `lda.l $B88800,x` in i_load_custom_graphics and
-            // i_item_setup_shared). QuadM copies the table to $B8:8900 with an entry per stand-in
-            // after it (graphics 23 and up), points both reads at the copy, and puts each entry
-            // ($84:F000, 10 bytes: graphics address, a palette row per tile) and its graphics
-            // ($89:AF00, 256 bytes: two 16x16 frames) in free space. All of it checked free (0xFF)
-            // in the patched ROM first.
-            constexpr uint32_t kEntries = 0x84F000, kGfx = 0x89AF00;
-            std::vector<uint8_t> probe = vanilla;   // only to read the colours; headerless
-            if (probe.size() % 0x400 == 0x200) probe.erase(probe.begin(), probe.begin() + 0x200);
-            uint16_t cgram[128], stable[8];
-            item_palette(probe, cgram, stable);
-            std::vector<uint8_t> table;
-            for (int i = 0; i < 23; ++i) table.push_back(0), table.push_back(0);   // filled after the merge
-            for (size_t k = 0; k < standins.size(); ++k) {
-                sprites::Sprite spr;
-                std::string err;
-                if (!sprites::load_png(standins[k], spr, err)) fail(err);
-                std::vector<uint8_t> tiles, rows;
-                sprites::encode_snes(sprites::resample(spr, 2), cgram, 8, stable, tiles, rows);
-                const uint32_t gfx = kGfx + uint32_t(k) * 0x100, entry = kEntries + uint32_t(k) * 10;
-                standin_writes.emplace_back(snes_to_pc(gfx), tiles);
-                std::vector<uint8_t> e(2 + rows.size());
-                e[0] = uint8_t(gfx & 0xFF);
-                e[1] = uint8_t((gfx >> 8) & 0xFF);
-                std::copy(rows.begin(), rows.end(), e.begin() + 2);
-                standin_writes.emplace_back(snes_to_pc(entry), e);
-                table.push_back(uint8_t(entry & 0xFF));
-                table.push_back(uint8_t((entry >> 8) & 0xFF));
-            }
-            standin_table = table;
-        }
-
         // direct writes: VARIA's constant ones, then the seed-dependent functions
         Writer w;
         for (const Json &r : tmpl["direct"].items()) {
@@ -957,24 +991,7 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
         std::vector<uint8_t> rom = vanilla;
         if (rom.size() % 0x400 == 0x200) rom.erase(rom.begin(), rom.begin() + 0x200);
         apply_merged(patches, rom);
-        if (!standin_table.empty()) {   // QuadM stand-ins, on the finished ROM (see above)
-            constexpr uint32_t kTable = 0xB88800, kNewTable = 0xB88900;
-            const uint32_t reads[] = {snes_to_pc(0x84FDEC), snes_to_pc(0xB8887A)};
-            for (uint32_t r : reads)   // lda.l $B88800,x
-                if (rom.at(r) != 0xBF || rom.at(r + 1) != 0x00 || rom.at(r + 2) != 0x88 || rom.at(r + 3) != 0xB8)
-                    fail("the basepatch's item graphics reads are not where QuadM expects");
-            for (int i = 0; i < 46; ++i) standin_table[size_t(i)] = rom.at(snes_to_pc(kTable) + size_t(i));
-            standin_writes.emplace_back(snes_to_pc(kNewTable), standin_table);
-            for (const auto &[a, bytes] : standin_writes)
-                for (size_t i = 0; i < bytes.size(); ++i)
-                    if (rom.at(a + i) != 0xFF) fail("no free space for stand-in sprites where QuadM expects it");
-            for (const auto &[a, bytes] : standin_writes) std::copy(bytes.begin(), bytes.end(), rom.begin() + a);
-            for (uint32_t r : reads) {
-                rom[r + 1] = uint8_t(kNewTable & 0xFF);
-                rom[r + 2] = uint8_t((kNewTable >> 8) & 0xFF);
-                rom[r + 3] = uint8_t(kNewTable >> 16);
-            }
-        }
+        write_standins(rom, foreign, static_cast<uint32_t>(tmpl["rando_item_table"].as_int()));
         // The SNES header checksum and its complement at $00:FFDC (LoROM, so file 0x7FDC).
         uint32_t crc = mirror_sum(rom.data(), rom.size());
         uint32_t inv = crc ^ 0xFFFF;

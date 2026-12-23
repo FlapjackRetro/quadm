@@ -46,8 +46,8 @@ void encode_gba(const Sprite &s, std::vector<uint8_t> &tiles, std::vector<uint8_
 // `allowed` marks (bit i = colour i, 1-15), transparent ones colour 0. Returns the total error
 // (to pick the best of several palettes).
 long encode_gba_fixed(const Sprite &s, const uint16_t palette[16], uint16_t allowed, std::vector<uint8_t> &tiles);
-// SNES planar 4bpp, every 8x8 tile choosing the `cgram` row (0..rows-1) that fits it best among
-// the colours `allowed[row]` marks; `tile_rows` gets one row per tile (frames * 4).
+// SNES planar 4bpp. Each 8x8 quadrant uses the best allowed CGRAM row across all frames;
+// tile_rows repeats those four rows for each frame, as required by the PLM graphics loader.
 long encode_snes(const Sprite &s, const uint16_t *cgram, int rows, const uint16_t *allowed, std::vector<uint8_t> &tiles,
                  std::vector<uint8_t> &tile_rows);
 

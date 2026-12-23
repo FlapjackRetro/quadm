@@ -229,19 +229,19 @@ long encode_gba_fixed(const Sprite &s, const uint16_t palette[16], uint16_t allo
     return total;
 }
 
-// (sprites.h) Into existing CGRAM rows: each tile takes the allowed row that fits it
-// best. Returns the total error.
+// Score each quadrant across the whole animation so an unchanged pixel keeps its colour.
 long encode_snes(const Sprite &s, const uint16_t *cgram, int rows, const uint16_t *allowed, std::vector<uint8_t> &tiles,
                  std::vector<uint8_t> &tile_rows) {
     long total = 0;
     tiles.assign(size_t(s.frames) * 128, 0);
     tile_rows.assign(size_t(s.frames) * 4, 0);
-    for (int f = 0; f < s.frames; ++f)
-        for (int q = 0; q < 4; ++q) {
-            int best_row = 0;
-            long best = -1;
-            for (int r = 0; r < rows; ++r) {
-                long e = 0;
+    for (int q = 0; q < 4; ++q) {
+        int best_row = 0;
+        long best = -1;
+        for (int r = 0; r < rows; ++r) {
+            if (!(allowed[r] & 0xfffe)) continue;
+            long e = 0;
+            for (int f = 0; f < s.frames; ++f)
                 for (int i = 0; i < 64; ++i) {
                     const uint32_t p = s.at(f, kQuad[q][0] + i % 8, kQuad[q][1] + i / 8);
                     if ((p >> 24) < 128) continue;
@@ -249,12 +249,13 @@ long encode_snes(const Sprite &s, const uint16_t *cgram, int rows, const uint16_
                     nearest(p, cgram + r * 16, allowed[r], d);
                     e += d;
                 }
-                if (best < 0 || e < best) {
-                    best = e;
-                    best_row = r;
-                }
+            if (best < 0 || e < best) {
+                best = e;
+                best_row = r;
             }
-            total += best;
+        }
+        total += best;
+        for (int f = 0; f < s.frames; ++f) {
             const size_t ti = size_t(f * 4 + q);
             tile_rows[ti] = uint8_t(best_row);
             uint8_t *t = &tiles[ti * 32];
@@ -270,6 +271,7 @@ long encode_snes(const Sprite &s, const uint16_t *cgram, int rows, const uint16_
                     t[16 + 2 * y + 1] |= uint8_t(((c >> 3) & 1) << b);
                 }
         }
+    }
     return total;
 }
 

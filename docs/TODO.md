@@ -56,8 +56,8 @@ also prints a crash report (exception, module offsets) on Windows.
 - Delivery (#30), stand-ins (#31, #32), release (#38), hint (#36): played (Linux slot 3 to the
   end; Super Metroid and Fusion stand-ins checked 2026-11-19). Run `build/quadm-sprites` again
   after giving the hub new ROMs or a new AM2R install.
-- Later pass: Super Metroid stand-in colours come from its shared palette rows only, so some look
-  off (AM2R's red Metroid capsule comes out brown); pick better rows per area.
+- Playtest Super Metroid's room-specific pickup colours. Compare Fusion's keycards and AM2R's
+  Energy Tank in motion, including Wrecked Ship power states and rooms with animated palettes.
 
 ## Played 2026-11-20 (Windows)
 
