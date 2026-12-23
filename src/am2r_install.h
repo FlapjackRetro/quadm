@@ -28,6 +28,7 @@ struct Options {
     bool force = false;            // reinstall even if the stamp matches
     bool windows_layout = true;    // AM2R.exe + data.win (the only layout so far; Linux keeps the script)
     std::function<void(const std::string &)> log;   // progress lines (may be empty)
+    std::function<void(const std::string &)> progress;   // live transfer updates; defaults to log
 };
 
 bool install(const Options &opt, std::string &error);

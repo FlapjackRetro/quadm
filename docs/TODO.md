@@ -146,6 +146,18 @@ also prints a crash report (exception, module offsets) on Windows.
 
 ## Later
 
+- **Evaluate MapRandomizer as a possible Super Metroid base.** Its skill assumptions define
+  which tricks a seed may require. Its progression presets (Normal, Tricky, Technical,
+  Challenge, Desolate) influence when key items become available, how often harder allowed
+  tricks gate progress, and how much ammo and health the player can collect along the way.
+  On the vanilla map, compare Normal and Technical at the same skill level. Track how many
+  independent routes advance the seed, whether a trick is required for completion, and
+  whether a late area such as Lower Norfair holds a required pickup beyond the Ridley fight.
+  For local Multi-world Pool and Shared Majors, include unlocks from the other games when
+  evaluating those routes. Compare adapting QuadM's cross-game fill with replacing the SM
+  logic and ROM patches while preserving cross-game delivery.
+  [MapRandomizer](https://github.com/blkerby/MapRandomizer) · [Progression settings](https://maprando.com/generate)
+
 - **Investigate late-game visits in Fusion and AM2R.** Playtests have covered much of the
   early game, some of the mid game, and little of the late game. Super Metroid's Golden Four
   already require visiting their boss areas, and Zero Mission offers **Bosses required**.

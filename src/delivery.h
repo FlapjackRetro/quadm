@@ -8,6 +8,7 @@
 
 #include "json.h"
 #include "libretro_host.h"
+#include "mf_patch.h"
 
 #include <array>
 #include <map>
@@ -105,8 +106,8 @@ public:
     // Grants what `owed` holds and the game doesn't have yet (at most one step per call where the
     // AP client does one at a time).
     virtual void grant(LibretroCore &core, const std::vector<Owed> &owed) = 0;
-    // Fires once when Fusion's Operations Deck navigation dialogue opens.
-    virtual bool used_ops_deck_station(LibretroCore &) { return false; }
+    // Fires once each time a Fusion hint station's navigation dialogue opens.
+    virtual mf::HintStation used_hint_station(LibretroCore &) { return mf::HintStation::None; }
 };
 
 // Paths the clients read: QuadM's patch templates and the pinned apworlds (deps/src).

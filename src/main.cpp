@@ -414,10 +414,12 @@ public:
             if (!ensure_patched_rom(slot, ctx_slot_, rom, error)) return false;
             std::ifstream f(rom, std::ios::binary);
             image.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
-            if (slot.id == GameId::M4 && delivery_open(ctx_slot_) && !region_hints_.infant_metroid_locations().empty()) {
-                std::string why;
-                if (!mf::set_terminal_hint_dialogue(image, dirs_.deps + "/fusion-apworld/worlds/metroidfusion", why))
-                    std::fprintf(stderr, "Fusion station dialogue: %s\n", why.c_str());
+            if (slot.id == GameId::M4 && delivery_open(ctx_slot_)) {
+                for (const auto &station : region_hints_.fusion_stations()) {
+                    std::string why;
+                    if (!mf::set_terminal_hint_dialogue(image, dirs_.deps + "/fusion-apworld/worlds/metroidfusion", station.first, why))
+                        std::fprintf(stderr, "Fusion station dialogue: %s\n", why.c_str());
+                }
             }
             std::fprintf(stderr, "%s: randomized ROM %s\n", game_name(slot.id), rom.string().c_str());
         } else {
@@ -1711,6 +1713,13 @@ private:
         mw_tag_ = tag;
     }
 
+    static void print_terminal_hints(const std::vector<std::string> &lines) {
+        if (lines.empty()) return;
+        std::vector<std::string> hints;
+        for (const auto &line : lines) hints.push_back("Hint: " + line);
+        std::fputs(hint::terminal_box(hints).c_str(), stderr);
+    }
+
     // New checks into the ledger (only item locations of the seed), saved when it grows.
     void record_checks(const std::string &tag, const std::vector<std::string> &names) {
         bool grew = false;
@@ -1719,9 +1728,7 @@ private:
             const Json &p = placements[n];
             if (!p.is_object() || !ledger_.add(tag, n)) continue;
             grew = true;
-            std::vector<std::string> hints;
-            for (const auto &line : region_hints_.at(tag, n)) hints.push_back("Hint: " + line);
-            if (!hints.empty()) std::fputs(hint::terminal_box(hints).c_str(), stderr);
+            print_terminal_hints(region_hints_.at(tag, n));
             if (p["game"].as_string() == "ap")   // another player's (#62)
                 std::fprintf(stderr, "delivery: %s found %s's %s at %s\n", delivery::game_title(tag),
                              p["player"].as_string().c_str(), p["item"].as_string().c_str(), n.c_str());
@@ -2240,13 +2247,15 @@ private:
                  {"Multi-world pool", "shuffled across the games", true},
                  {"Shared majors", "a major works in every game", true}};
             break;
-        case Screen::NewRegionHints:
-            c = {{"Simple", "Vanilla item spots hint the game and region. Fusion's Ops Deck Navigation station "
-                            "hints each required Infant Metroid. AM2R's map arrow counts DNA left in your region.", true},
-                 {"Precise", "Vanilla item spots and Fusion's Ops Deck Navigation station give exact pickup locations "
-                             "in the terminal. AM2R's map arrow counts DNA left in your region.", true},
+        case Screen::NewRegionHints: {
+            const std::string details = " Fusion security terminals hint all four keycards. Ops Deck Navigation hints "
+                                        "required Infant Metroids. Nexus Navigation near Sub-Zero Containment hints "
+                                        "Power Bomb Data. AM2R's map arrow counts DNA left in your region.";
+            c = {{"Simple", "Vanilla item spots hint the game and region." + details, true},
+                 {"Precise", "Vanilla item spots give exact locations in the terminal." + details, true},
                  {"Off", "Turn off these hints for this seed.", true}};
             break;
+        }
         case Screen::NewGames:   // rows 0-3: the games (A toggles), row 4: Continue (DECISIONS.md #40)
             for (size_t i = 0; i < g_slots.size(); ++i) {
                 const GameSlot &g = g_slots[i];
@@ -3661,13 +3670,10 @@ private:
             core_.run_frame();
             owed_ -= frame_ns_;
             ++ran;
-            const auto &locations = region_hints_.infant_metroid_locations();
-            if (mw_client_ && !locations.empty() && mw_client_->used_ops_deck_station(core_)) {
-                std::vector<std::string> hints;
-                for (size_t i = 0; i < locations.size(); ++i)
-                    hints.push_back("Hint: Infant Metroid " + std::to_string(i + 1) + "/" + std::to_string(locations.size()) +
-                                    " is in " + locations[i] + ".");
-                std::fputs(hint::terminal_box(hints).c_str(), stderr);
+            const auto &stations = region_hints_.fusion_stations();
+            if (mw_client_ && current_->id == GameId::M4 && !stations.empty()) {
+                auto it = stations.find(mw_client_->used_hint_station(core_));
+                if (it != stations.end()) print_terminal_hints(it->second);
             }
             if (mw_client_ && ++mw_tick_ % 20 == 0) delivery_tick();
             const bool home = watch_.poll(core_, home_);

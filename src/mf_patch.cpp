@@ -1713,19 +1713,25 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
 
 // Apply at launch so existing slots get the dialogue without rebuilding their seeded ROM.
 // Appending leaves all other messages and offsets used by existing saves and snapshots intact.
-bool set_terminal_hint_dialogue(std::vector<uint8_t> &image, const std::string &apworld_dir, std::string &error) {
+bool set_terminal_hint_dialogue(std::vector<uint8_t> &image, const std::string &apworld_dir, HintStation station,
+                                std::string &error) {
+    if (station == HintStation::None) return true;
     Rom rom;
     rom.data.swap(image);
     try {
-        const uint32_t entry = terminal_entry(navigation_table(rom, "ENGLISH"), "OPERATIONS_DECK");
-        if (size_t(entry) + 8 > rom.data.size()) fail("invalid Operations Deck navigation table");
+        const bool nexus = station == HintStation::Nexus;
+        const uint32_t entry = terminal_entry(navigation_table(rom, "ENGLISH"), nexus ? "MAIN_DECK_WEST" : "OPERATIONS_DECK");
+        if (size_t(entry) + 8 > rom.data.size()) fail("invalid Fusion navigation table");
         Text text;
         text.load(apworld_dir + "/mars_patcher/mf/data/char_map_mf.json");
-        const auto message = text.encode(rom, MessageType::CONTINUOUS, "Check your terminal for Infant Metroid locations.");
+        const auto message = text.encode(rom, MessageType::CONTINUOUS, nexus ? "Check your terminal for the Power Bomb Data location."
+                                                                             : "Check your terminal for Infant Metroid locations.");
         // Randomized Fusion ROMs are word-aligned and the GBA cartridge window is 32 MiB.
         const auto offset = rom.data.size();
-        if (offset % 4 || offset + message.size() > 0x2000000) fail("unexpected Fusion ROM size");
-        rom.data.insert(rom.data.end(), message.begin(), message.end());
+        const size_t padded = (message.size() + 3) & ~size_t(3);
+        if (offset % 4 || offset + padded > 0x2000000) fail("unexpected Fusion ROM size");
+        rom.data.resize(offset + padded);
+        std::copy(message.begin(), message.end(), rom.data.begin() + offset);
         rom.write_ptr(entry, static_cast<uint32_t>(offset));
         rom.write_ptr(entry + 4, static_cast<uint32_t>(offset));
     } catch (const std::exception &e) {

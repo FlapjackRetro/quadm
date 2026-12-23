@@ -60,6 +60,34 @@ std::string curl_path() {
     return "curl";
 }
 
+// Curl's meter starts with total %, total bytes, received %, received bytes,
+// and ends with current bytes/sec. The intervening time fields can be blank.
+std::string transfer_progress(const std::string &line) {
+    std::istringstream fields(line);
+    std::string pct, total, received_pct, received, speed;
+    if (!(fields >> pct >> total >> received_pct >> received) ||
+        pct.find_first_not_of("0123456789") != std::string::npos ||
+        received_pct.find_first_not_of("0123456789") != std::string::npos)
+        return {};
+    std::string field;
+    while (fields >> field) speed = field;
+    if (speed.empty()) return {};
+    auto bytes = [](const std::string &amount) {
+        const size_t unit = amount.find_first_of("kMGTPE");
+        if (unit == std::string::npos) return amount + " B";
+        const char prefix = amount[unit] == 'k' ? 'K' : amount[unit];
+        return amount.substr(0, unit) + " " + prefix + "iB";
+    };
+    std::string status = bytes(received);
+    // For unknown lengths curl can put the received size in the total column,
+    // with 100% total but 0% received. Only show a percentage with a known size.
+    if (received_pct != "0" || (total != "0" && total != received))
+        status += " / " + bytes(total) + " (" + received_pct + "%)";
+    else
+        status += " received";
+    return status + " at " + bytes(speed) + "/s";
+}
+
 // One install run; `error` is set by whatever step fails.
 class Installer {
 public:
@@ -132,6 +160,47 @@ private:
         return false;
     }
 
+    bool fetch(const std::string &label, const std::string &url, const fs::path &dest) {
+        std::string cmd = quote(curl_path()) + " -L --fail --retry 2 --no-silent --no-progress-bar -o " + quote(dest.string()) + " " +
+                          quote(url) + " 2>&1";
+#if defined(_WIN32)
+        cmd = "\"" + cmd + "\"";
+        FILE *pipe = _popen(cmd.c_str(), "rb");
+#else
+        FILE *pipe = popen(cmd.c_str(), "r");
+#endif
+        if (!pipe) return false;
+        std::string line, last_progress;
+        auto report = [&] {
+            const auto start = line.find_first_not_of(" \t");
+            if (start == std::string::npos) return;
+            const std::string progress = transfer_progress(line);
+            if (!progress.empty()) {
+                if (progress == last_progress) return;
+                last_progress = progress;
+                const auto &notify = opt.progress ? opt.progress : opt.log;
+                if (notify) notify(label + ": " + progress);
+            } else if (line.compare(start, 7, "% Total") != 0 && line.compare(start, 5, "Dload") != 0) {
+                last_progress.clear();
+                say(line);   // keep curl's errors and retry notices
+            }
+        };
+        for (int ch; (ch = std::fgetc(pipe)) != EOF;) {
+            if (ch == '\r' || ch == '\n') {
+                report();
+                line.clear();
+            } else {
+                line += static_cast<char>(ch);
+            }
+        }
+        report();
+#if defined(_WIN32)
+        return _pclose(pipe) == 0;
+#else
+        return pclose(pipe) == 0;
+#endif
+    }
+
     // deps.lock file entry `name` -> deps/downloads/<name>.zip, checked against its SHA-256.
     bool download(const std::string &name, fs::path &out) {
         auto it = lock.find(name);
@@ -144,8 +213,7 @@ private:
         fs::create_directories(out.parent_path(), ec);
         const fs::path part = out.string() + ".part";
         say("downloading " + name + " " + e.ref);
-        if (!run(quote(curl_path()) + " -L --fail --silent --show-error --retry 2 -o " + quote(part.string()) + " " +
-                 quote(e.url)))
+        if (!fetch(name == "utmt" ? "UndertaleModTool" : "Multisquared", e.url, part))
             return fail("downloading " + name + " failed (" + e.url + ")");
         const std::string got = sha256_file(part.string());
         if (got != e.pin) {
@@ -201,8 +269,7 @@ private:
         std::error_code ec;
         fs::create_directories(zip.parent_path(), ec);
         say("downloading Community Updates' patch data (" + name + " @ " + it->second.pin.substr(0, 12) + ")");
-        if (!run(quote(curl_path()) + " -L --fail --silent --show-error --retry 2 -o " + quote(zip.string()) + " " +
-                 quote(repo + "/archive/" + it->second.pin + ".zip")))
+        if (!fetch("Community Updates", repo + "/archive/" + it->second.pin + ".zip", zip))
             return fail("downloading Community Updates' patch data failed");
         const fs::path tmp = root / "deps" / "build" / "am2r-cu";
         fs::remove_all(tmp, ec);

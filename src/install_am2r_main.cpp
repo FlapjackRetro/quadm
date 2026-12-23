@@ -22,6 +22,9 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <io.h>
+#else
+#include <unistd.h>
 #endif
 
 namespace fs = std::filesystem;
@@ -154,12 +157,37 @@ int main(int argc, char **argv) {
                      "or give it with --zip.\n");
         return finish(1);
     }
-    opt.log = [](const std::string &s) {
+    size_t progress_width = 0;
+    auto end_progress = [&] {
+        if (progress_width) {
+            std::puts("");
+            std::fflush(stdout);
+            progress_width = 0;
+        }
+    };
+    opt.log = [&](const std::string &s) {
+        end_progress();
         std::printf("quadm-install-am2r: %s\n", s.c_str());
         std::fflush(stdout);
     };
+#if defined(_WIN32)
+    const bool terminal = _isatty(_fileno(stdout)) != 0;
+#else
+    const bool terminal = isatty(fileno(stdout)) != 0;
+#endif
+    opt.progress = [&](const std::string &s) {
+        if (terminal) {
+            std::printf("\r%-*s", static_cast<int>(progress_width), s.c_str());
+            progress_width = s.size();
+        } else {
+            std::puts(s.c_str());   // the hub displays the latest complete line
+        }
+        std::fflush(stdout);
+    };
     std::string error;
-    if (!quadm::am2r_install::install(opt, error)) {
+    const bool installed = quadm::am2r_install::install(opt, error);
+    end_progress();
+    if (!installed) {
         std::fprintf(stderr, "quadm-install-am2r: %s\n", error.c_str());
         return finish(1);
     }

@@ -83,7 +83,7 @@ static std::string hint_region(const std::string &tag, const std::string &locati
 
 bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::string &error) {
     lines_.clear();
-    infant_metroid_locations_.clear();
+    fusion_stations_.clear();
     am2r_dna_enabled_ = false;
     dna_pickups_.clear();
     const std::string &mode = seed["mode"].as_string();
@@ -94,6 +94,7 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
     Json vanilla;
     if (!read_json_file(logic_dir + "/vanilla_hint_checks.json", vanilla, error)) return false;
     decltype(lines_) lines;
+    decltype(fusion_stations_) stations;
     std::vector<DnaPickup> dna_pickups;
     std::vector<std::string> metroid_locations;
     size_t metroids_required = 0;
@@ -131,7 +132,9 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
                 std::string label = labeled_item_name(owner, item);
                 if (group.is_string()) label = (name == "Spazer" ? "Spazer / Wide Beam" : name) + " (Shared)";
                 const bool plural = name == "Bombs" || name == "Hi-Jump Boots";
-                lines[{owner, check.as_string()}].push_back(label + (plural ? " are in " : " is in ") + destination() + ".");
+                const std::string line = label + (plural ? " are in " : " is in ") + destination() + ".";
+                lines[{owner, check.as_string()}].push_back(line);
+                if (owner == "m4" && item == "Power Bomb Data") stations[mf::HintStation::Nexus].push_back(line);
             };
             if (group.is_string()) {
                 for (const auto &[owner, item] : seed["shared_majors"][group.as_string()].members())
@@ -141,12 +144,26 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
             }
         }
     }
+    // Every Fusion security terminal reports all four cards, in clearance order.
+    std::vector<std::string> terminals, keycards;
+    for (int level = 1; level <= 4; ++level) {
+        const auto &room = vanilla["m4"]["Level " + std::to_string(level) + " Keycard"];
+        if (!room.is_string()) continue;
+        terminals.push_back(room.as_string());
+        const auto it = lines.find({"m4", room.as_string()});
+        if (it != lines.end()) keycards.insert(keycards.end(), it->second.begin(), it->second.end());
+    }
+    if (!keycards.empty())
+        for (const auto &room : terminals) lines[{"m4", room}] = keycards;
     lines_ = std::move(lines);
     am2r_dna_enabled_ = seed["games"]["m2"]["randomized"].as_bool();
     dna_pickups_ = std::move(dna_pickups);
     // Copies are interchangeable. If the pool contains extras, hint enough to meet the goal.
     metroid_locations.resize(std::min(metroid_locations.size(), metroids_required));
-    infant_metroid_locations_ = std::move(metroid_locations);
+    for (size_t i = 0; i < metroid_locations.size(); ++i)
+        stations[mf::HintStation::OperationsDeck].push_back("Infant Metroid " + std::to_string(i + 1) + "/" +
+            std::to_string(metroid_locations.size()) + " is in " + metroid_locations[i] + ".");
+    fusion_stations_ = std::move(stations);
     return true;
 }
 
