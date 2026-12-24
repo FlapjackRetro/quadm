@@ -37,8 +37,7 @@ If the issue is that you don't understand your goals, if you picked the defaults
 - defeat the golden 4 and Mother Brain
 - obtain 5 Infant Metroids and confront SA-X, then crash the station
 
-## Q: I'm playing in AM2R and defeated a Metroid, but got no in-game or terminal message on the item, 
-and of course there was no sprite. What did I just get?
+## Q: I'm playing in AM2R and defeated a Metroid, but got no in-game or terminal message on the item, and of course there was no sprite. What did I just get?
 
 AM2R specifically will not tell you if you obtained an item meant exclusively for AM2R. So, you likely 
 picked up one of:
@@ -50,10 +49,10 @@ picked up one of:
 
 ## Q: I've accidentally softlocked myself, how do I get out of here?
 
-Zero Mission: pause, then use L to warp to the beginning.
-AM2R: pause, dismiss the map, select settings and return to last save (or return to ship).
-Super Metroid: press L + R + Select + Start together to return to the ship.
-Fusion: pause, then use L to warp to the beginning.
+- Zero Mission: pause, then use L to warp to the beginning.
+- AM2R: pause, dismiss the map, select settings and return to last save (or return to ship).
+- Super Metroid: press L + R + Select + Start together to return to the ship.
+- Fusion: pause, then use L to warp to the beginning.
 
 You may end up having to recollect an item for that game specifically, though in some cases 
 you will get to keep any items you collected before getting softlocked.
