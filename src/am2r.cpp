@@ -1117,6 +1117,7 @@ void Link::run() {
             {
                 std::lock_guard<std::mutex> lock(mu_);
                 if (!parse_reply(line, status_)) status_.last_error = "unrecognised reply";
+                else status_.last_error.clear();
                 seed = status_.seed_received;
             }
             if (seed) {

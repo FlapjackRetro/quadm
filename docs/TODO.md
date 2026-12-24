@@ -93,14 +93,8 @@ also prints a crash report (exception, module offsets) on Windows.
 
 - `tools/logic/check_seed.py` doesn't know shared majors yet (#41).
 
-- **Clean up terminal output.** Keep player hints and actionable errors visible by default.
-  Preserve the current detailed output under `quadm.exe --verbose`. Move routine messages
-  behind that flag, including:
-  - AM2R resume, save-slot/save-point, and parking messages (muted, hidden, frozen).
-  - AM2R link status updates while waiting for the game, connecting, and sending the placement.
-  - Randomized ROM paths, snapshot or boot-to-title notices, and emulator startup details
-    such as the core version, resolution, and frame rate for Super Metroid and Fusion.
-  - Fusion delivery reports listing received items and updated missile or power bomb capacity.
+- **AM2R pickup text.** Investigate why collecting an AM2R-exclusive item in AM2R does
+  not show an in-game pickup message. Compare it with a foreign pickup in the same seed.
 
 ## Soon after
 

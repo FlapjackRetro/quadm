@@ -150,7 +150,9 @@ can't lock you out. Reset to defaults restores the table above.
 Super Metroid and the GBA games pause while the QuadM window is in the background (another
 window has focus) and carry on when you return to it.
 
-Core log messages below warning level are hidden; add `--verbose` to see them (slow on Windows consoles).
+The terminal shows item finds, hints, game clears, and errors during play. For troubleshooting,
+launch with `quadm.exe --verbose` to also see save and resume activity, AM2R link updates,
+Fusion delivery details, and emulator debug output. Detailed core logs can slow Windows consoles.
 
 ## Installing AM2R
 

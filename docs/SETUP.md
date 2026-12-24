@@ -83,15 +83,18 @@ keys always work there too, whatever your mapping, so a bad mapping can't lock y
 
 ### The hub menu (in a game)
 
-The hub menu is how you switch games and get hints. Open it in Zero Mission, Super Metroid or
+The hub menu is how you switch games. Open it in Zero Mission, Super Metroid or
 Fusion with:
 
 - **Esc** or **F1** on the keyboard, or
 - **L + R + Down + B** held together for two seconds on a controller.
 
 It lists the games in this playthrough (choose one to go to it), a volume setting for each
-emulated game (left/right), the **Hint** when the seed has one, and **Quit QuadM**. B or Esc
+emulated game (left/right), and **Quit QuadM**. B or Esc
 closes it. The game pauses while it's open, and also whenever QuadM's window isn't in focus.
+
+Item finds, terminal hints, and errors appear during normal play. To see detailed save, emulator,
+and delivery messages while troubleshooting, launch with `quadm.exe --verbose`.
 
 Finishing a game marks it **cleared** in the travel hub and the slot's game list. The hub opens
 with an unfinished game selected so you can travel immediately. Clearing the last game in the
@@ -149,7 +152,9 @@ Choose **New Game** on the main menu. The screens follow in order; B always goes
    to repeat the list. On AM2R's pause map, the down-arrow beside the Metroid icon shows how
    many Metroid DNA pickups remain in your current region. The Mines and Hydro Nest each
    have their own count. The gameplay HUD still tracks DNA needed for the goal.
-   The hub menu's **Hint** is available with any setting.
+   Launch with `quadm.exe --sphere-hints` to also show **Hint: next item** in the travel hub.
+   This optional hint works with any of the three settings. Select it once for an area and again
+   for the item and its exact location.
 3. **Games**: switch each game on or off with A, then **Continue**. The pooled modes (multi-world
    and shared majors) need at least two games. A game is greyed out when QuadM doesn't have it,
    or (for AM2R) when the AM2R that mode needs isn't installed.
@@ -253,7 +258,7 @@ QuadM joins as one player: all the games of your QuadM playthrough are your one 
 - Other players' items in your games show the Archipelago logo and their item's name.
 - If the connection drops, QuadM reconnects by itself and sends anything you checked meanwhile.
 - Finishing every game in your slot completes your goal in the room.
-- The **Hint** in the hub menu only knows your own games. When what you need is in someone else's
+- The optional hub hint (`--sphere-hints`) only knows your own games. When what you need is in someone else's
   world, it says so; ask the room with `!hint` in Archipelago's text client.
 
 **Continuing**: **Load Game** and the slot joins the room again before you play. If the room can't

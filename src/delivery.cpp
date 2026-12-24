@@ -8,6 +8,7 @@
 #include "libretro_api.h"
 #include "mzm_patch.h"
 #include "seed.h"
+#include "terminal.h"
 
 #include <algorithm>
 #include <cctype>
@@ -652,7 +653,7 @@ private:
             bus.write(I + kPbMax, 1, uint32_t(pb_max));
             given.push_back("power bomb capacity " + std::to_string(pb_max));
         }
-        if (!given.empty()) {
+        if (terminal::verbose && !given.empty()) {
             std::string line;
             for (const auto &g : given) line += (line.empty() ? "" : ", ") + g;
             std::fprintf(stderr, "Fusion: delivered %s\n", line.c_str());

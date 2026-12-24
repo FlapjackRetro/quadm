@@ -4,6 +4,7 @@
 // Windows uses a kill-on-close job, NtSuspendProcess and the audio session API; Linux uses
 // fork/exec, SIGSTOP/SIGCONT, pactl and X11.
 #include "process.h"
+#include "terminal.h"
 
 #include <chrono>
 #include <thread>
@@ -708,7 +709,7 @@ bool ChildProcess::center_window(int x, int y, int w, int h) {
         const int want_x = x + (w - a.width) / 2, want_y = y + (h - a.height) / 2;
         static int logged_w = -1, logged_h = -1;
         if (a.width != logged_w || a.height != logged_h) {
-            std::fprintf(stderr, "AM2R window: %dx%d at %d,%d (hub area %dx%d at %d,%d)\n", a.width, a.height, cx, cy,
+            terminal::detail("AM2R window: %dx%d at %d,%d (hub area %dx%d at %d,%d)\n", a.width, a.height, cx, cy,
                          w, h, x, y);
             logged_w = a.width;
             logged_h = a.height;

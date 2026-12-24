@@ -40,6 +40,7 @@
 #include "slots.h"
 #include "rom_verify.h"
 #include "tracker.h"
+#include "terminal.h"
 #include "travel.h"
 #include "uat.h"
 
@@ -121,7 +122,8 @@ struct Options {
     bool hub = false;                  // start at the hub menu instead of loading a game
     bool am2r_multiworld = false;      // AM2R via Multisquared + link (randomized; development)
     bool am2r_close = false;           // close AM2R on a game switch instead of parking it
-    int log_level = RETRO_LOG_WARN;    // core messages below this are dropped
+    bool verbose = false;
+    bool sphere_hints = false;
     std::map<std::string, std::string> roms;   // from the command line
 };
 
@@ -130,7 +132,9 @@ void usage() {
                  "usage: quadm [--m1 <rom>] [--m2 <AM2R.exe|runner>] [--m3 <rom>] [--m4 <rom>] [--start m1|m2|m3|m4]\n"
                  "             [--hub] [--am2r-multiworld] [--am2r-close] [--data <dir>] [--cores <dir>] [--vanillasaves]\n"
                  "             [--widescreen]\n"
-                 "             [--skip-verify] [--verbose]\n"
+                 "             [--skip-verify] [--verbose] [--sphere-hints]\n"
+                 "--verbose: print routine game, delivery, and emulator diagnostics.\n"
+                 "--sphere-hints: show the next-item hint in the travel hub for pooled seeds.\n"
                  "--widescreen: 16:9 window and AM2R's widescreen HUD (default: 4:3).\n"
                  "Without --start or --hub, QuadM opens on its title screen.\n"
                  "--start: go straight into that game (development).\n"
@@ -162,7 +166,8 @@ bool parse_args(int argc, char **argv, Options &o) {
         else if (a == "--hub") { o.hub = true; }
         else if (a == "--am2r-multiworld") { o.am2r_multiworld = true; }
         else if (a == "--am2r-close") { o.am2r_close = true; }
-        else if (a == "--verbose") { o.log_level = RETRO_LOG_DEBUG; }
+        else if (a == "--verbose") { o.verbose = true; }
+        else if (a == "--sphere-hints") { o.sphere_hints = true; }
         else return false;
     }
     return true;
@@ -421,7 +426,7 @@ public:
                         std::fprintf(stderr, "Fusion station dialogue: %s\n", why.c_str());
                 }
             }
-            std::fprintf(stderr, "%s: randomized ROM %s\n", game_name(slot.id), rom.string().c_str());
+            terminal::detail("%s: randomized ROM %s\n", game_name(slot.id), rom.string().c_str());
         } else {
             std::ifstream f(slot.rom, std::ios::binary);
             if (!f) {
@@ -430,8 +435,9 @@ public:
             }
             image.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
             RomCheck check = verify_rom(slot.id, image);
-            std::fprintf(stderr, "%s%s\n", check.message.c_str(),
-                         check.stripped_header ? " (copier header removed)" : "");
+            if (terminal::verbose || !check.ok)
+                std::fprintf(stderr, "%s%s\n", check.message.c_str(),
+                             check.stripped_header ? " (copier header removed)" : "");
             if (!check.ok && !opt_.skip_verify) {
                 error = check.message;
                 return false;
@@ -449,8 +455,8 @@ public:
         };
         // Cores can log heavily (mGBA logs every DMA at info level); writing that to a Windows
         // console stalls emulation, so only warnings and errors are shown unless --verbose.
-        cb.log = [this](retro_log_level lvl, const std::string &msg) {
-            if (int(lvl) < opt_.log_level) return;
+        cb.log = [](retro_log_level lvl, const std::string &msg) {
+            if (!terminal::verbose && lvl < RETRO_LOG_WARN) return;
             static const char *names[] = {"debug", "info", "warn", "error"};
             std::fprintf(stderr, "[core %s] %s\n", lvl <= RETRO_LOG_ERROR ? names[lvl] : "?",
                          msg.c_str());
@@ -492,14 +498,17 @@ public:
             ResumeState snap;
             std::string why;
             const std::string file = " (file " + std::to_string(active_file_) + ")";
+            bool report = terminal::verbose;
             if (!read_resume(resume_path(slot, ctx_slot_, active_file_).string(), snap) &&
                 !(active_file_ == 1 && read_resume(legacy_resume_path(slot, ctx_slot_).string(), snap)))
                 resume_status_ = "no snapshot for this file yet: booted to title" + file;
             else if (apply_resume(core_, snap, why))
                 resume_status_ = "resumed at last save" + file;
-            else
+            else {
                 resume_status_ = "snapshot not used (" + why + "): booted to title" + file;
-            std::fprintf(stderr, "%s: %s\n", game_name(slot.id), resume_status_.c_str());
+                report = true;
+            }
+            if (report) std::fprintf(stderr, "%s: %s\n", game_name(slot.id), resume_status_.c_str());
         }
         home_ = home_spec(slot.id);
         watch_.reset(core_, home_);
@@ -508,7 +517,7 @@ public:
         saves_seen_ = 0;
         prompt_open_ = false;
 
-        std::fprintf(stderr, "%s: %s %s, %ux%u @ %.3f fps\n", game_name(slot.id),
+        terminal::detail("%s: %s %s, %ux%u @ %.3f fps\n", game_name(slot.id),
                      core_.system_info().library_name, core_.system_info().library_version,
                      av.geometry.base_width, av.geometry.base_height, av.timing.fps);
 
@@ -592,13 +601,13 @@ public:
                 error = "AM2R: " + error;
                 return false;
             }
-            std::fprintf(stderr, "AM2R: slot %d's save %s\n", ctx_slot_,
+            terminal::detail("AM2R: slot %d's save %s\n", ctx_slot_,
                          staged ? "staged as save1" : "not made yet: AM2R starts at its title (new game)");
         }
         // AM2R's controls are kept for both variants (DECISIONS.md #28): a change made in either
         // carries over to the other.
         if (am2r::apply_controls(am2r::config_path(am2r_data_dir_, mw), am2r_controls_path().string()))
-            std::fprintf(stderr, "AM2R: controls set from QuadM's copy (%s)\n", am2r_controls_path().string().c_str());
+            terminal::detail("AM2R: controls set from QuadM's copy (%s)\n", am2r_controls_path().string().c_str());
         save_watch_.reset(save_dir, game_id);
         am2r_mw_ = mw;
         am2r_dna_active_ = false;
@@ -643,7 +652,7 @@ public:
             int pw = 0, ph = 0;
             SDL_GetWindowSizeInPixels(w, &pw, &ph);
             am2r_scale = std::max(1, ph / kWindowBaseH);
-            std::fprintf(stderr, "hub window: %dx%d (%dx%d pixels) at %d,%d, display scale %.2f; AM2R scale %d\n",
+            terminal::detail("hub window: %dx%d (%dx%d pixels) at %d,%d, display scale %.2f; AM2R scale %d\n",
                          am2r_rect_.w, am2r_rect_.h, pw, ph, am2r_rect_.x, am2r_rect_.y,
                          double(SDL_GetWindowDisplayScale(w)), am2r_scale);
         }
@@ -671,7 +680,7 @@ public:
         am2r_unmute_at_ = SDL_GetTicks() + 2000;
         am2r_file_ = resume_slot;
         last_save_ = am2r::SaveInfo{};
-        std::fprintf(stderr, "AM2R: started %s; watching %s\n", exe.c_str(), save_dir.c_str());
+        terminal::detail("AM2R: started %s; watching %s\n", exe.c_str(), save_dir.c_str());
         return true;
     }
 
@@ -712,8 +721,9 @@ public:
         const bool hidden = process_.hide_windows();
         const bool frozen = process_.suspend();
         am2r_parked_ = true;
-        std::fprintf(stderr, "AM2R parked:%s%s%s\n", muted ? " muted" : " (no audio stream to mute)",
-                     hidden ? ", hidden" : ", (no window to hide)", frozen ? ", frozen" : ", (could not freeze)");
+        if (terminal::verbose || !frozen)
+            std::fprintf(stderr, "AM2R parked:%s%s%s\n", muted ? " muted" : " (no audio stream to mute)",
+                         hidden ? ", hidden" : ", (no window to hide)", frozen ? ", frozen" : ", (could not freeze)");
     }
 
     // Back into a parked AM2R: thaw, show and unmute it, and resume the link.
@@ -731,7 +741,7 @@ public:
         am2r_place_until_ = SDL_GetTicks() + 2000;
         am2r_next_place_ = 0;
         resume_status_ = "resumed from parked";
-        std::fprintf(stderr, "AM2R resumed\n");
+        terminal::detail("AM2R resumed\n");
         return true;
     }
 
@@ -745,7 +755,7 @@ public:
             std::fprintf(stderr, "AM2R: %s\n", err.c_str());
         if (!am2r_data_dir_.empty() &&
             am2r::capture_controls(am2r::config_path(am2r_data_dir_, am2r_mw_), am2r_controls_path().string()))
-            std::fprintf(stderr, "AM2R: controls changed; kept for both AM2R variants\n");
+            terminal::detail("AM2R: controls changed; kept for both AM2R variants\n");
         if (!am2r_data_dir_.empty()) am2r::remove_boot_file(am2r_data_dir_);   // normally already gone
         if (!am2r_finish_file_.empty()) {
             std::error_code ec;
@@ -944,7 +954,7 @@ public:
         SDL_SetWindowPosition(w, x, y);
         g_window_scale = n;
         save_config(data_root() / "games.cfg");
-        std::fprintf(stderr, "window size: %dx%d (%dx)\n", hub_w_, hub_h_, n);
+        terminal::detail("window size: %dx%d (%dx)\n", hub_w_, hub_h_, n);
         if (process_.running()) status_ = "AM2R takes the new size the next time it starts";
     }
 
@@ -963,7 +973,7 @@ public:
     // the item and its exact location on the second.
     bool hint_available() const {
         SeedRecord rec;
-        return play_slot_ > 0 && record_for(play_slot_, rec) && pooled(rec.mode);
+        return opt_.sphere_hints && play_slot_ > 0 && record_for(play_slot_, rec) && pooled(rec.mode);
     }
 
     // Fill the hint lines for the hub menu from the playing slot's seed and ledger.
@@ -1673,7 +1683,7 @@ private:
         if (ledger_pooled_ && !rec.is_archipelago() && !region_hints_.load(dirs_.logic, mw_seed_, err))
             std::fprintf(stderr, "Region hints unavailable: %s\n", err.c_str());
         if (rec.is_archipelago()) ledger_.set_archipelago(true);   // items from the server too (#62)
-        std::fprintf(stderr, "delivery: slot %d, %zu checks so far\n", n, ledger_.checks().size());
+        terminal::detail("delivery: slot %d, %zu checks so far\n", n, ledger_.checks().size());
         return true;
     }
 
@@ -1843,7 +1853,7 @@ private:
             return;
         }
         if (uat_.start("QuadM", version_, err))
-            std::fprintf(stderr, "tracker: UAT on ws://localhost:%d\n", uat_.port());
+            terminal::detail("tracker: UAT on ws://localhost:%d\n", uat_.port());
         else
             std::fprintf(stderr, "tracker: %s\n", err.c_str());
     }
@@ -1891,7 +1901,7 @@ private:
                     std::error_code ec;
                     if (tracker_pack() != old_folder && fs::is_regular_file(old_folder / "quadm-pack.txt"))
                         fs::remove_all(old_folder, ec);
-                    std::fprintf(stderr, "tracker: PopTracker pack written to %s\n", tracker_pack().string().c_str());
+                    terminal::detail("tracker: PopTracker pack written to %s\n", tracker_pack().string().c_str());
                 } else {
                     std::fprintf(stderr, "tracker: %s\n", err.c_str());
                 }
@@ -1987,7 +1997,7 @@ private:
             error = "cannot write " + rom.string();
             return false;
         }
-        std::fprintf(stderr, "%s: wrote %s (%llu ms)\n", game_name(g.id), rom.string().c_str(),
+        terminal::detail("%s: wrote %s (%llu ms)\n", game_name(g.id), rom.string().c_str(),
                      static_cast<unsigned long long>(SDL_GetTicks() - t0));
         return true;
     }
@@ -2055,9 +2065,9 @@ private:
             seed.set("region_hints", new_item_hints_ != ItemHints::Off);
             if (new_item_hints_ == ItemHints::Precise) seed.set("hint_detail", "precise");
         }
-        for (const auto &line : log) std::fprintf(stderr, "slot %d: %s\n", n, line.c_str());
+        for (const auto &line : log) terminal::detail("slot %d: %s\n", n, line.c_str());
         if (!write_slot_files(n, rec, seed)) return false;
-        std::fprintf(stderr, "slot %d: randomized in %llu ms\n", n,
+        terminal::detail("slot %d: randomized in %llu ms\n", n,
                      static_cast<unsigned long long>(SDL_GetTicks() - t0));
         return true;
     }
@@ -3551,11 +3561,13 @@ private:
                 if (am2r_dna_active_ && am2r_dna_check_count_ != ledger_.checks().size()) publish_am2r_dna();
             }
             if (new_clear && game_finished("m2")) return;
-            const std::string link_state = st.connected
-                                               ? std::string("connected") + (st.seed_received ? ", placement sent" : "")
-                                               : "not connected: " + st.last_error;
+            const bool link_error = !st.last_error.empty() && st.last_error != "game not listening yet";
+            std::string link_state;
+            if (!st.connected) link_state = "not connected: " + st.last_error;
+            else if (link_error) link_state = st.last_error;
+            else link_state = st.seed_received ? "connected, placement sent" : "connected";
             if (link_state != last_link_state_) {   // console log for diagnosing connection problems
-                std::fprintf(stderr, "AM2R link: %s\n", link_state.c_str());
+                if (terminal::verbose || link_error) std::fprintf(stderr, "AM2R link: %s\n", link_state.c_str());
                 last_link_state_ = link_state;
             }
         } else if (!am2r_finish_file_.empty() && now >= am2r_next_finish_poll_) {
@@ -3569,7 +3581,7 @@ private:
             }
         }
         if (!process_.running()) {
-            std::fprintf(stderr, "AM2R exited\n");
+            terminal::detail("AM2R exited\n");
             close_am2r();
             current_ = nullptr;
             prompt_open_ = false;
@@ -3603,9 +3615,10 @@ private:
                 if (!am2r::capture_slot_save(am2r_save_dir_, slot, am2r_store(am2r_slot_, am2r_mw_).string(), err))
                     std::fprintf(stderr, "AM2R: %s\n", err.c_str());
             }
-            std::fprintf(stderr, "AM2R: saved in slot %d at save point %d%s%s\n", slot, info.save_point,
-                         info.ok ? "" : (" (" + info.error + ")").c_str(),
-                         info.new_file ? " (new file: a new game starting, no travel)" : "");
+            if (terminal::verbose || !info.ok)
+                std::fprintf(stderr, "AM2R: saved in slot %d at save point %d%s%s\n", slot, info.save_point,
+                             info.ok ? "" : (" (" + info.error + ")").c_str(),
+                             info.new_file ? " (new file: a new game starting, no travel)" : "");
             // A new game writes its file right away (at the ship): that isn't the player saving.
             if (info.ok && !info.new_file && save_offers_travel(travel_now(), info.save_point == am2r::kShipSavePoint)) {
                 open_prompt();
@@ -3625,7 +3638,7 @@ private:
                 int cw = 0, ch = 0;
                 SDL_GetWindowSize(w, &cw, &ch);
                 if (hub_w_ > 0 && (cw != hub_w_ || ch != hub_h_)) {
-                    std::fprintf(stderr, "hub window came back %dx%d; restoring %dx%d\n", cw, ch, hub_w_, hub_h_);
+                    terminal::detail("hub window came back %dx%d; restoring %dx%d\n", cw, ch, hub_w_, hub_h_);
                     SDL_SetWindowSize(w, hub_w_, hub_h_);
                 }
                 raise_tries_ = 20;   // keep asking for focus for ~2 s (every 100 ms) until we have it
@@ -3684,7 +3697,7 @@ private:
                 // game (Zero Mission writes its file right away) is not the player saving; in Super
                 // Metroid the first station save creates the file, so this is per game.
                 if (new_file && home_.new_game_writes_file) {
-                    std::fprintf(stderr, "%s: file %d created (a new game starting): no travel\n",
+                    terminal::detail("%s: file %d created (a new game starting): no travel\n",
                                  game_name(current_->id), active_file_);
                 } else if (save_offers_travel(travel_now(), home)) {
                     open_prompt();
@@ -3712,11 +3725,13 @@ private:
         sram_copy_ = std::move(now);
         if (opt_.vanilla_saves || !current_) return new_file;
         ResumeState snap;
-        if (capture_resume(core_, snap) && write_resume(resume_path(*current_, ctx_slot_, active_file_).string(), snap))
+        const bool saved = capture_resume(core_, snap) && write_resume(resume_path(*current_, ctx_slot_, active_file_).string(), snap);
+        if (saved)
             resume_status_ = "snapshot taken at last save (file " + std::to_string(active_file_) + ")";
         else
             resume_status_ = "snapshot failed (core can't save state?)";
-        std::fprintf(stderr, "%s: %s\n", game_name(current_->id), resume_status_.c_str());
+        if (!saved || terminal::verbose)
+            std::fprintf(stderr, "%s: %s\n", game_name(current_->id), resume_status_.c_str());
         return new_file;
     }
 
@@ -3926,10 +3941,12 @@ private:
             }
         };
         SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
-        SDL_RenderDebugText(renderer_, x, y, "QuadM - hub (placeholder)");
+        SDL_RenderDebugText(renderer_, x, y, "QuadM - hub");
         y += 20;
         auto items = menu_items();
         for (int i = 0; i < int(items.size()); ++i) {
+            const bool after_games = i > 0 && items[i - 1].kind == MenuItem::Game && items[i].kind != MenuItem::Game;
+            if (after_games || items[i].kind == MenuItem::Quit) y += 12;
             const bool sel = (i == menu_cursor_);
             if (sel) SDL_SetRenderDrawColor(renderer_, 255, 200, 64, 255);
             else SDL_SetRenderDrawColor(renderer_, 200, 200, 200, 255);
@@ -4266,6 +4283,7 @@ int main(int argc, char **argv) {
         return 2;
     }
 
+    terminal::verbose = opt.verbose;
     const fs::path data_dir = opt.data_dir;
     const fs::path system_dir = data_dir / "system";
     const fs::path save_dir = data_dir / "saves";
@@ -4331,7 +4349,7 @@ int main(int argc, char **argv) {
     {
         int pw = 0, ph = 0;
         SDL_GetWindowSizeInPixels(window, &pw, &ph);
-        std::fprintf(stderr, "video driver %s; hub window asked %dx%d, got %dx%d pixels; display scale %.2f\n",
+        terminal::detail("video driver %s; hub window asked %dx%d, got %dx%d pixels; display scale %.2f\n",
                      SDL_GetCurrentVideoDriver(), win_w, win_h, pw, ph, double(dpi));
     }
 

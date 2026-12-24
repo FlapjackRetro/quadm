@@ -27,6 +27,7 @@ Linux users will be provided their own release at a future date.
 
 ## Docs
 
+- [docs/FAQS.md](docs/FAQS.md): frequently asked questions
 - [docs/SETUP.md](docs/SETUP.md): playing QuadM from the Windows release (installing, controls, New Game, AM2R, Archipelago)
 - [docs/SOURCES.md](docs/SOURCES.md): the eight community logic sources, versions, licenses and required originals
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): planned design and how each source's logic will be extracted
