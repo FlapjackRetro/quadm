@@ -37,6 +37,8 @@ If the issue is that you don't understand your goals, if you picked the defaults
 - defeat the golden 4 and Mother Brain
 - obtain 5 Infant Metroids and confront SA-X, then crash the station
 
+If you are still completely lost, each seed generates a spoiler log in userdata/slots.
+
 ## Q: I'm playing in AM2R and defeated a Metroid, but got no in-game or terminal message on the item, and of course there was no sprite. What did I just get?
 
 AM2R specifically will not tell you if you obtained an item meant exclusively for AM2R. So, you likely 
@@ -56,3 +58,13 @@ picked up one of:
 
 You may end up having to recollect an item for that game specifically, though in some cases 
 you will get to keep any items you collected before getting softlocked.
+
+## Q: I'm a streamer and want to capture QuadM in OBS, how do I do that?
+
+QuadM provides a PopTracker pack as part of installation, located in userdata/tracker. You can use it 
+as part of your overlay to show your audience the collected items.
+
+As for capturing QuadM itself, you will need to use a Display Capture over the QuadM window and crop it 
+down to the exact window. This is because AM2R is its own application and sits in the background or foreground 
+depending on if you're currently playing it or not. I have made sure that AM2R occupies the same space 
+on the screen, so a single Display Capture should suffice.
