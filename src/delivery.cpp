@@ -35,6 +35,8 @@ bool Ledger::load(const std::string &path) {
     play_ms_ = 0;
     partial_time_ = false;
     if (!read_json_file(path, doc, err)) return false;
+    // JSON numbers are doubles. Whole milliseconds are exact through 2^53 - 1.
+    // A ledger from before timing began can only report time tracked since the update.
     const double ms = doc["play_ms"].as_number();
     if (ms > 0 && ms <= 9007199254740991.0) play_ms_ = static_cast<uint64_t>(ms);
     partial_time_ = !doc["play_ms"].is_number() || doc["partial_time"].as_bool();
@@ -529,6 +531,8 @@ public:
             if (room == 16) station = mf::HintStation::Nexus;
             if (room == 32) station = mf::HintStation::OperationsDeck;
         }
+        // Leaving dialogue clears the latch. A held-open station fires once, and opening
+        // it again repeats the hint. A failed read leaves the previous latch intact.
         if (!ok || station == active_station_) return mf::HintStation::None;
         active_station_ = station;
         return station;
@@ -603,6 +607,8 @@ private:
             } else if (auto u = upgrades().find(n); u != upgrades().end()) {
                 const Upgrade &g = u->second;
                 if (!inv.count(g.inv)) inv[g.inv] = bus.r(I + g.inv, 1, ok);
+                // Equip a newly acquired upgrade once. Later syncs must respect a player
+                // who switched an owned upgrade off in Fusion's pause menu.
                 if (!(inv[g.inv] & (1u << g.inv_bit))) {
                     if (!tog.count(g.tog)) tog[g.tog] = bus.r(I + g.tog, 1, ok);
                     tog[g.tog] |= 1u << g.tog_bit;

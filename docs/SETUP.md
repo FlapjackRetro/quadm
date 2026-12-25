@@ -89,9 +89,10 @@ Fusion with:
 - **Esc** or **F1** on the keyboard, or
 - **L + R + Down + B** held together for two seconds on a controller.
 
-It lists the games in this playthrough (choose one to go to it), a volume setting for each
-emulated game (left/right), and **Quit QuadM**. B or Esc
-closes it. The game pauses while it's open, and also whenever QuadM's window isn't in focus.
+It lists the games in this playthrough, **Options**, and **Quit QuadM**. Choose **Options** to
+adjust volume, change controls, or resize the window. **Install AM2R** is grayed out during play
+and is available from the main menu. B or Esc returns from Options to the hub. Press it again
+to resume the current game. Emulated games pause while the hub is open or its window is out of focus.
 
 Item finds, terminal hints, and errors appear during normal play. To see detailed save, emulator,
 and delivery messages while troubleshooting, launch with `quadm.exe --verbose`.
@@ -122,9 +123,9 @@ keeps that setup and uses it for both AM2R versions.
 
 | Option | What it does |
 | --- | --- |
-| Window size | Left/right: the window's size, in whole multiples of AM2R's 320x240 screen. AM2R's window always matches QuadM's; it takes a new size the next time AM2R starts. |
-| Controls | Remapping and the controller test (above). |
 | ZM / SM / MF volume | Left/right: each emulated game's volume, in 5% steps. AM2R's volume is in AM2R's own options. |
+| Controls | Remapping and the controller test (above). |
+| Window size | Left/right: the window's size, in whole multiples of AM2R's 320x240 screen. AM2R's window always matches QuadM's; it takes a new size the next time AM2R starts. |
 | Install AM2R | Installs (or reinstalls) AM2R from the zip in QuadM's folder, as in step 3. |
 
 ## 6. Starting a new game

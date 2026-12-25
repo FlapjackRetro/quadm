@@ -29,8 +29,8 @@ namespace quadm::hint {
 // Formats one terminal hint event, including all lines from the same check or station.
 std::string terminal_box(const std::vector<std::string> &lines);
 
-// Terminal hints indexed by the player's vanilla check. Fusion's Sector 5 data room
-// originally gave two upgrades, so a check can have more than one hint.
+// Built once from the local pooled seed. Vanilla checks and Fusion navigation stations
+// map to hint lines. The AM2R pause map instead needs unchecked pickup IDs by region.
 class RegionHints {
 public:
     bool load(const std::string &logic_dir, const Json &seed, std::string &error);

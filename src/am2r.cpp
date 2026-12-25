@@ -350,7 +350,8 @@ bool write_boot_file(const std::string &dir, int slot, bool widescreen, int scal
     return true;
 }
 
-// The pause map may open as the hub records a check. Publish the complete file in one rename.
+// The pause map may open between link polls. Give it the outstanding location IDs so it
+// can subtract pickups already collected in-game. Publish all regions in one rename.
 bool write_dna_hints(const std::string &dir, const std::map<std::string, std::vector<int>> &regions,
                      std::string &error) {
     const fs::path path = fs::path(dir) / "quadm_dna.ini";

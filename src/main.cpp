@@ -851,6 +851,7 @@ public:
             sample_play_clock(false);
             if (!screen_input()) return false;
             raw_select_ = raw_up_ = raw_down_ = raw_back_ = false;
+            if (menu_open_ && external_running()) poll_external();
             update_title_music();
             update_visibility();
             draw();
@@ -888,7 +889,7 @@ public:
         return true;
     }
 
-    void open_menu() { menu_open_ = true; menu_cursor_ = 0; hint_level_ = 0; }
+    void open_menu() { screen_ = Screen::None; menu_open_ = true; menu_cursor_ = 0; hint_level_ = 0; }
 
     // L+R+Down+B (the bottom button) held for two seconds opens the hub menu in an emulated game
     // (DECISIONS.md #52): the controller's Esc. The buttons are the player's RetroPad bindings. It
@@ -912,6 +913,14 @@ public:
     }
 
     // --- volume (the emulated games; AM2R plays its own sound) ------------------------------------
+    // Options starts with one volume row for each of the three emulated games.
+    enum OptionsRow { ControlsRow = 3, WindowSizeRow, InstallAm2rRow };
+
+    void open_options() {
+        screen_ = Screen::Options;
+        screen_cursor_ = ControlsRow;
+    }
+
     // The i-th emulated game (Zero Mission, Super Metroid, Fusion).
     static GameSlot *volume_slot(int i) {
         for (auto &g : g_slots)
@@ -1183,7 +1192,7 @@ private:
     // A file dropped on the window: a ROM QuadM knows takes its game's place (games.cfg), then the
     // stand-in sprites are brought up to date.
     void drop_file(const char *path) {
-        if (!path || tool_ || screen_ == Screen::None || screen_ == Screen::Bind || screen_ == Screen::ControllerTest)
+        if (!path || tool_ || menu_open_ || screen_ == Screen::None || screen_ == Screen::Bind || screen_ == Screen::ControllerTest)
             return;
         GameSlot *g = identify_rom(path);
         if (!g) {
@@ -1214,7 +1223,7 @@ private:
         std::vector<std::string> args = {"--data", fs::absolute(data_root()).string(), "--no-pause"};
         if (which == 1) args.insert(args.end(), {"--only", "multiworld"});
         if (which == 2) args.insert(args.end(), {"--only", "vanilla"});
-        screen_ = Screen::Options, screen_cursor_ = 5;   // where the player lands afterwards
+        screen_ = Screen::Options, screen_cursor_ = InstallAm2rRow;   // where the player lands afterwards
         run_tool("quadm-install-am2r", args, "Installing AM2R", [this](int code) {
             if (GameSlot *m2 = slot_for("m2"); m2 && !opt_.roms.count("m2"))
                 m2->rom = installed_am2r(data_root(), opt_.am2r_multiworld);
@@ -1701,6 +1710,8 @@ private:
     }
 
     void sample_play_clock(bool playing) {
+        // The previous sample owns the elapsed interval. Opening the hub counts the last
+        // stretch of gameplay, then clears the sample so the next game starts a fresh interval.
         const uint64_t now = SDL_GetTicks();
         if (play_sample_ && ledger_slot_ && ledger_slot_ == ctx_slot_)
             ledger_.add_play_ms(now - play_sample_);
@@ -1774,6 +1785,8 @@ private:
         if (game == kGameTags.end() || !ledger_games_[game - kGameTags.begin()]) return false;
         sample_play_clock(false);
         if (mw_client_) delivery_tick();
+        // Save the clear and its released checks together before switching screens. If the
+        // write fails, the live ledger still lets the ending trigger retry on the next poll.
         auto updated = ledger_;
         const int n = ledger_pooled_ ? delivery::finish_game(mw_seed_, updated, tag) : (updated.finish(tag), 0);
         std::error_code ec;
@@ -2208,11 +2221,13 @@ private:
             c = {{"New Game", "", true}, {"Load Game", "", true}, {"Options", "", true}, {"Quit Game", "", true},
                  {"Credits", "", true}};
             break;
-        case Screen::Options:   // Window size comes first (TODO.md), once it exists
-            c = {{"Window size", window_size_note(), true}, {"Controls", "remap, test", true}};
-            for (const auto &g : g_slots)   // rows 2-4: left/right changes it
+        case Screen::Options:
+            for (const auto &g : g_slots)
                 if (!g.external) c.push_back({std::string(short_name(g.id)) + " volume", volume_text(g.volume), true});
-            c.push_back({"Install AM2R", am2r_install_note(), !tool_path("quadm-install-am2r").empty()});   // row 5 (#44)
+            c.push_back({"Controls", "remap, test", true});
+            c.push_back({"Window size", window_size_note(), true});
+            c.push_back({"Install AM2R", menu_open_ ? "main menu only" : am2r_install_note(),
+                         !menu_open_ && !tool_path("quadm-install-am2r").empty()});
             break;
         case Screen::InstallAm2r:   // #45: the player may want only one of the two
             c = {{"Both", "vanilla AM2R for Vanilla games, Multisquared for the randomized modes", true},
@@ -2394,7 +2409,7 @@ private:
     // Hydro Station (AM2R's musArea2A.ogg, from the user's AM2R install) loops on all of QuadM's
     // title screens and stops only once a game has actually launched (load() leaves the screens).
     void update_title_music() {
-        const bool want = screen_ != Screen::None;
+        const bool want = screen_ != Screen::None && !menu_open_;
         if (!want) {
             if (music_.playing()) music_.stop();
             return;
@@ -2512,12 +2527,12 @@ private:
         };
         if (edge(RETRO_DEVICE_ID_JOYPAD_UP) || (raw_up_ && !now_[RETRO_DEVICE_ID_JOYPAD_UP])) step(-1);
         if (edge(RETRO_DEVICE_ID_JOYPAD_DOWN) || (raw_down_ && !now_[RETRO_DEVICE_ID_JOYPAD_DOWN])) step(1);
-        if (screen_ == Screen::Options && screen_cursor_ == 0) {   // left/right: the next size (#46)
+        if (screen_ == Screen::Options && screen_cursor_ == WindowSizeRow) {
             if (edge(RETRO_DEVICE_ID_JOYPAD_LEFT)) change_window_scale(-1);
             if (edge(RETRO_DEVICE_ID_JOYPAD_RIGHT)) change_window_scale(1);
         }
-        if (screen_ == Screen::Options && screen_cursor_ >= 2) {
-            if (GameSlot *g = volume_slot(screen_cursor_ - 2)) {
+        if (screen_ == Screen::Options && screen_cursor_ < ControlsRow) {
+            if (GameSlot *g = volume_slot(screen_cursor_)) {
                 if (edge(RETRO_DEVICE_ID_JOYPAD_LEFT)) change_volume(*g, -1);
                 if (edge(RETRO_DEVICE_ID_JOYPAD_RIGHT)) change_volume(*g, 1);
             }
@@ -2525,9 +2540,12 @@ private:
         if (back) {
             status_.clear();
             if (screen_ == Screen::Main) screen_ = Screen::Title, screen_cursor_ = 0;
-            else if (screen_ == Screen::Options) screen_ = Screen::Main, screen_cursor_ = 2;
-            else if (screen_ == Screen::InstallAm2r) screen_ = Screen::Options, screen_cursor_ = 5;
-            else if (screen_ == Screen::Controls) screen_ = Screen::Options, screen_cursor_ = 1;
+            else if (screen_ == Screen::Options) {
+                if (menu_open_) screen_ = Screen::None;   // return to Options in the travel hub
+                else screen_ = Screen::Main, screen_cursor_ = 2;
+            }
+            else if (screen_ == Screen::InstallAm2r) screen_ = Screen::Options, screen_cursor_ = InstallAm2rRow;
+            else if (screen_ == Screen::Controls) screen_ = Screen::Options, screen_cursor_ = ControlsRow;
             else if (screen_ == Screen::NewPlay) screen_ = Screen::Main, screen_cursor_ = 0;
             else if (screen_ == Screen::NewMode) screen_ = Screen::NewPlay, screen_cursor_ = 0;
             else if (screen_ == Screen::ApConnect) screen_ = Screen::NewPlay, screen_cursor_ = 1;
@@ -2564,12 +2582,12 @@ private:
             if (screen_cursor_ == 3) return false;   // Quit Game
             if (screen_cursor_ == 0) screen_ = Screen::NewPlay, screen_cursor_ = 0;
             else if (screen_cursor_ == 1) screen_ = Screen::LoadSlot, screen_cursor_ = 0;
-            else if (screen_cursor_ == 2) screen_ = Screen::Options, screen_cursor_ = 1;   // Controls
+            else if (screen_cursor_ == 2) open_options();
             else if (screen_cursor_ == 4) open_credits();
             break;
         case Screen::Options:
-            if (screen_cursor_ == 1) screen_ = Screen::Controls, screen_cursor_ = 0;
-            else if (screen_cursor_ == 5 && !tool_path("quadm-install-am2r").empty())
+            if (screen_cursor_ == ControlsRow) screen_ = Screen::Controls, screen_cursor_ = 0;
+            else if (screen_cursor_ == InstallAm2rRow)
                 screen_ = Screen::InstallAm2r, screen_cursor_ = installed_am2r_choice();
             break;
         case Screen::InstallAm2r:
@@ -2836,6 +2854,7 @@ private:
             std::string chosen_note;
             for (int i = 0; i < int(c.size()); ++i) {
                 if (screen_ == Screen::LoadGame && i == int(g_slots.size())) y += kRow;   // gap before Restart this seed
+                if (screen_ == Screen::Options && i >= ControlsRow) y += kRow;
                 const bool sel = i == (screen_ == Screen::Bind ? bind_row_ : screen_cursor_);
                 if (!c[size_t(i)].enabled) SDL_SetRenderDrawColor(renderer_, 90, 90, 100, 255);
                 else if (sel) SDL_SetRenderDrawColor(renderer_, 255, 200, 64, 255);
@@ -3025,7 +3044,7 @@ private:
                 SDL_SetRenderDrawColor(renderer_, 255, 170, 90, 255);
                 float w = centered(y, "Warning: Zero Mission's travel point needs Morph Ball.");
                 w = centered(w, "Start in Zero Mission without it, with Morph Ball in another game,");
-                w = centered(w, "and in Realistic travel you can't leave: a softlock.");
+                w = centered(w, "and you will not be able to reach a save station: a softlock.");
                 centered(w, "Start in another game to be safe.");
             }
             break;
@@ -3233,6 +3252,8 @@ private:
         status_.clear();
         if (seed_clear) update_title_music();
         credits_start_ = SDL_GetTicks();
+        // The seed ending plays music during the black screen and star fade. Anchor the
+        // first scroll interval to the end of that intro so the banner enters from the bottom.
         credits_last_ = credits_start_ + (seed_clear ? kClearBlackMs + kClearStarFadeMs : 0);
         credits_scroll_ = 0.0;
         credits_fast_ = false;
@@ -3759,13 +3780,12 @@ private:
 
     // --- menu ----------------------------------------------------------------------------------
     struct MenuItem {
-        enum Kind { Game, Volume, Hint, Quit } kind;
+        enum Kind { Game, Options, Hint, Quit } kind;
         std::string label;
         GameSlot *slot = nullptr;
     };
 
-    // The hub menu's rows: this playthrough's games, each emulated game's volume, the hint
-    // (when the seed has one) and Quit.
+    // The hub stays open under Options and its submenus so Back returns to the same game session.
     std::vector<MenuItem> menu_items() const {
         std::vector<MenuItem> items;
         for (auto &s : g_slots) {
@@ -3777,12 +3797,7 @@ private:
             else if (s.external && am2r_parked_) label += "  (parked)";
             items.push_back({MenuItem::Game, label, &s});
         }
-        for (auto &s : g_slots)
-            if (!s.external && slot_plays(s)) {   // only the games this playthrough plays (#40)
-                std::string label = std::string(short_name(s.id)) + " volume";
-                label.append(label.size() < 22 ? 22 - label.size() : 0, ' ');
-                items.push_back({MenuItem::Volume, label + volume_text(s.volume), &s});
-            }
+        items.push_back({MenuItem::Options, "Options"});
         if (hint_available())
             items.push_back({MenuItem::Hint, hint_level_ == 0 ? "Hint: next item" : hint_level_ == 1 ? "Hint: show the exact item"
                                                                                                      : "Hint: shown"});
@@ -3812,24 +3827,23 @@ private:
         return ignore_until_released_;
     }
 
-    // The hub menu's controls: up/down to move, left/right for volume, B to close.
+    // The hub menu's controls: up/down to move, B to close.
     bool menu_input() {
         if (waiting_for_release()) return true;
         auto items = menu_items();
         const int n = int(items.size());
         if (edge(RETRO_DEVICE_ID_JOYPAD_UP)) menu_cursor_ = (menu_cursor_ + n - 1) % n;
         if (edge(RETRO_DEVICE_ID_JOYPAD_DOWN)) menu_cursor_ = (menu_cursor_ + 1) % n;
-        if (edge(RETRO_DEVICE_ID_JOYPAD_B) && current_) menu_open_ = false;
-        if (items[menu_cursor_].kind == MenuItem::Volume) {
-            if (edge(RETRO_DEVICE_ID_JOYPAD_LEFT)) change_volume(*items[menu_cursor_].slot, -1);
-            if (edge(RETRO_DEVICE_ID_JOYPAD_RIGHT)) change_volume(*items[menu_cursor_].slot, 1);
+        if (edge(RETRO_DEVICE_ID_JOYPAD_B) && current_) {
+            menu_open_ = false;
+            return true;
         }
         if (edge(RETRO_DEVICE_ID_JOYPAD_A) || (edge(RETRO_DEVICE_ID_JOYPAD_START) &&
                                                 !now_[RETRO_DEVICE_ID_JOYPAD_SELECT])) {
             const MenuItem &it = items[menu_cursor_];
             if (it.kind == MenuItem::Quit) return false;
-            if (it.kind == MenuItem::Volume) {
-                // left/right change it
+            if (it.kind == MenuItem::Options) {
+                open_options();
             } else if (it.kind == MenuItem::Hint) {
                 show_hint();
             } else if (it.slot == current_) {
@@ -3959,7 +3973,7 @@ private:
         }
         y += 12;
         SDL_SetRenderDrawColor(renderer_, 150, 150, 150, 255);
-        text(x, "A/Start: select   Left/Right: volume   B/Esc: back   Esc/F1: menu   F2: debug");
+        text(x, "A/Start: select   B/Esc: back   Esc/F1: menu   F2: debug");
         text(x, "Switching keeps only in-game saves.");
         if (!status_.empty()) {
             y += 4;

@@ -34,10 +34,8 @@
 //     the sprite (AM2R's own, or a stand-in quadm-sprites added: DECISIONS.md #31). The game grants nothing on pickup either way: only what the hub
 //     sends back.
 //
-// The boot code deliberately adds no new variables and calls only functions the game already
-// uses: on this GameMaker 1.4 data file, a first version using a new global flag plus
-// parameter_count()/parameter_string() crashed at startup ("trying to index a variable which is
-// not an array").
+// The controller reads launch settings from the hub's INI file. An earlier attempt to
+// pass them through parameter_count()/parameter_string() crashed this GameMaker 1.4 build.
 
 const string QuadmName = "QuadM-AM2R";
 
@@ -142,6 +140,8 @@ if (itemid >= 0 && file_exists(""quadm_names.ini""))
 
     // 5. QuadM region hints: only the pause map's down-arrow text is replaced.
     // global.currentroom is the gameplay room the subscreen returns to when closed.
+    // Match its area prefix first, then its nest and room exceptions. The final name must
+    // match the section written by the hub in quadm_dna.ini.
     var controlCreate = Data.Code.ByName("gml_Object_oControl_Create_0");
     Require(controlCreate != null, "oControl Create event not found");
     importGroup.QueueAppend(controlCreate, @"
@@ -216,6 +216,7 @@ if (oControl.quadmDnaHints && file_exists(""quadm_dna.ini""))
 else
 {
     // Community Updates has the same ship outro as Multisquared, but no GameCompleted link.
+    // The hub supplies a fresh marker filename per launch so a previous ending cannot clear this slot.
     var controlCreate = Data.Code.ByName("gml_Object_oControl_Create_0");
     var shipOutro = Data.Code.ByName("gml_Object_oShipOutro_Create_0");
     Require(controlCreate != null && shipOutro != null, "Community Updates ending events not found");

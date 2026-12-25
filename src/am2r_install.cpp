@@ -185,6 +185,8 @@ private:
                 say(line);   // keep curl's errors and retry notices
             }
         };
+        // Curl redraws its progress meter with carriage returns. Waiting for a newline
+        // would hide the speed until the download ends.
         for (int ch; (ch = std::fgetc(pipe)) != EOF;) {
             if (ch == '\r' || ch == '\n') {
                 report();

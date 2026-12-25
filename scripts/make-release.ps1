@@ -75,6 +75,7 @@ $coreDlls | ForEach-Object { Copy-Item $_.FullName (Join-Path $Stage "cores") }
 Need (Join-Path $Root "data\am2r\am2r-cu.sha256") "Community Updates manifest"
 Copy-Item (Join-Path $Root "deps.lock") $Stage
 Copy-Item -Recurse (Join-Path $Root "data") (Join-Path $Stage "data")
+# The packaged hub reads this label at startup. Pass the same version to the apworld build below.
 [IO.File]::WriteAllText((Join-Path $Stage "data\quadm-version.txt"), $Version)
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage "patches") | Out-Null
 Copy-Item -Recurse (Join-Path $Root "patches\am2r") (Join-Path $Stage "patches\am2r")

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The hub menu's hint (hint.h, DECISIONS.md #56): the next item worth fetching, taken from
-// the seed's spheres in order and judged against what each game has received so far.
+// RegionHints indexes seed placements for pickup and station hints. The optional
+// next-item hub hint uses the seed's spheres and the player's current inventory.
 #include "hint.h"
 
 #include "logic.h"
@@ -137,6 +137,8 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
                 if (owner == "m4" && item == "Power Bomb Data") stations[mf::HintStation::Nexus].push_back(line);
             };
             if (group.is_string()) {
+                // One shared placement has a single destination, but each member game's
+                // vanilla pickup can reveal it. Use the member's native name to find its check.
                 for (const auto &[owner, item] : seed["shared_majors"][group.as_string()].members())
                     add(owner, item.as_string());
             } else {

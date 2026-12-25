@@ -717,6 +717,8 @@ struct PickupPalette {
 };
 
 PickupPalette pickup_palette(const std::vector<uint8_t> &rom, const std::set<int> &sets) {
+    // A pickup has the same tile data in every room state. A palette index is safe
+    // for that pickup only if all its tilesets put the same colour at that index.
     PickupPalette palette;
     palette.allowed.fill(0xFFFE);   // colour zero is transparent
     for (int set : sets) {

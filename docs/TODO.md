@@ -140,6 +140,10 @@ also prints a crash report (exception, module offsets) on Windows.
 
 ## Later
 
+- **Expose more AM2R and Fusion randomizer settings.** The [settings inventory](RANDOMIZER_SETTINGS.md)
+  lists upstream choices, QuadM's current values, and the generator, game client, ROM, or hint changes
+  each option needs.
+
 - **Evaluate MapRandomizer as a possible Super Metroid base.** Its skill assumptions define
   which tricks a seed may require. Its progression presets (Normal, Tricky, Technical,
   Challenge, Desolate) influence when key items become available, how often harder allowed
