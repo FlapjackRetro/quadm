@@ -386,6 +386,15 @@ refreshes the runtime DLLs). Linux: `deps/tools/cmake/bin/cmake --build build`.
 
 ## The apworld (Archipelago, DECISIONS.md #60)
 
+For a Windows release, run `scripts\setup.ps1` and `scripts\build-maprando.ps1` first.
+The latter prepares the pinned sibling MapRandomizer checkout, builds the Rust helper and installs
+the offline map pools. Then run `scripts\make-release.ps1 -Version <version>`. The zip includes
+the helper, its runtime data and the worker used by **Refresh SM map pools**.
+
+The first MapRandomizer ROM installs the pinned Mosaic base patches. For an offline playtest,
+run `MapRandomizer\install-maprando-base.ps1 -Archive <path-to-maprando-mosaic.tar.zst>`
+in the extracted release using the archive cached by the developer build.
+
 `make-release.ps1` includes `quadm.apworld` in the Windows zip and stamps it and the hub's
 seed metadata with the release version. To build the world separately, use:
 

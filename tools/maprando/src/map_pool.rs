@@ -126,11 +126,12 @@ pub fn refresh(root: &Path, dir: &Path) -> Result<()> {
     let stage = dir.join(format!("work-{:016x}", rand::random::<u64>()));
     fs::create_dir(&stage)?;
     let stage = Stage(stage);
-    std::env::set_current_dir(
-        root.parent()
-            .context("Missing workspace")?
-            .join("MapRandomizer/rust"),
-    )?;
+    let runtime_root = if root.join("MapRandomizer").is_dir() {
+        root.as_path()
+    } else {
+        root.parent().context("Missing workspace")?
+    };
+    std::env::set_current_dir(runtime_root.join("MapRandomizer/rust"))?;
     let data = GameData::load(Path::new("."))?;
     let presets = PresetData::load(
         Path::new("data/tech_data.json"),

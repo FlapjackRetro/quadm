@@ -103,6 +103,24 @@ try {
     if (Test-Path 'C:/msys64/ucrt64/bin/gcc.exe') { $env:Path = "C:/msys64/ucrt64/bin;$env:Path" }
     cargo build --locked --release --manifest-path $manifest --target-dir $target
     if ($LASTEXITCODE) { throw 'MapRandomizer compilation failed.' }
+    # Keep crate notices with the binary so the release machine doesn't need Cargo.
+    $cargoDir = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+    $crates = cargo tree --locked --offline --manifest-path $manifest --edges normal --prefix none --format '{p}|{l}'
+    if ($LASTEXITCODE) { throw 'Could not list the MapRandomizer runtime dependencies.' }
+    $notices = foreach ($line in ($crates | Sort-Object -Unique)) {
+        if ($line -notmatch '^([\w-]+) v([^ |]+)\|([^|]*?)$' -or $line.EndsWith(' (*)')) { continue }
+        $crate, $ver, $license = $Matches[1], $Matches[2], $Matches[3]
+        "$crate $ver ($license) - https://crates.io/crates/$crate/$ver"
+        $dir = Get-Item "$cargoDir/registry/src/*/$crate-$ver" | Select-Object -First 1
+        Get-ChildItem -LiteralPath $dir.FullName -File | Where-Object {
+            $_.Name -match '^(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|UNLICENSE)([-._].*)?$'
+        } | Sort-Object Name | ForEach-Object {
+            $_.Name
+            [IO.File]::ReadAllText($_.FullName)
+        }
+        ''
+    }
+    [IO.File]::WriteAllLines("$build/maprando-crate-notices.txt", [string[]]$notices)
     Copy-Item "$target/release/quadm-maprando.exe" "$build/quadm-maprando.exe" -Force
 } finally {
     $env:Path = $oldPath

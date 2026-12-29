@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a Windows release zip of QuadM from a finished build (scripts\setup.ps1 first).
+# Builds a Windows release zip from scripts\setup.ps1 and scripts\build-maprando.ps1.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\make-release.ps1 [-Version 0.4.0] [-Build build] [-Out dist] [-SourceUrl https://...]
 #
@@ -24,19 +24,23 @@ function In-Root([string]$p) { if ([IO.Path]::IsPathRooted($p)) { $p } else { Jo
 $BuildDir = In-Root $Build
 $OutDir = In-Root $Out
 $Deps = Join-Path $Root "deps\src"
+$MapRando = Join-Path (Split-Path $Root -Parent) "MapRandomizer"
 
 if (-not $Version) {
     $m = Select-String -Path (Join-Path $Root "CMakeLists.txt") -Pattern 'project\(QuadM VERSION ([0-9.]+)'
     if (-not $m) { throw "no version in CMakeLists.txt: give -Version" }
     $Version = $m.Matches[0].Groups[1].Value
 }
-$Name = "QuadM-$Version"
-$Stage = Join-Path $OutDir $Name
-$Zip = Join-Path $OutDir "$Name-windows.zip"
+if ($Version.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $Version -match '[. ]$') {
+    throw "Release version must be usable in a Windows folder name: $Version"
+}
+$ReleaseName = "QuadM-$Version"
+$Zip = Join-Path $OutDir "$ReleaseName-windows.zip"
 
 # git, for licence files a sparse checkout doesn't have on disk (they're read from its commit)
 $Git = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $Git -and (Test-Path "$Msys2Root\usr\bin\git.exe")) { $Git = "$Msys2Root\usr\bin\git.exe" }
+if (-not $Git) { throw 'Git is required to stage the pinned MapRandomizer data.' }
 
 function Need([string]$path, [string]$what) {
     if (-not (Test-Path $path)) { throw "$what not found: $path (run scripts\setup.ps1 first)" }
@@ -50,13 +54,19 @@ foreach ($line in Get-Content (Join-Path $Root "deps.lock")) {
     if (-not $Lock.ContainsKey($f[0])) { $Lock[$f[0]] = $f }
 }
 
+if (!(Test-Path -LiteralPath (Join-Path $BuildDir 'quadm-maprando.exe') -PathType Leaf)) {
+    throw 'Missing quadm-maprando.exe. Run scripts\build-maprando.ps1 before packaging.'
+}
+# Finish staging and compressing before replacing a previous release of this version.
+$OutDir = [IO.Path]::GetFullPath($OutDir)
+$Scratch = Join-Path $OutDir ('.stage-' + [guid]::NewGuid().ToString('N'))
+$Stage = Join-Path $Scratch $ReleaseName
+try {
 Write-Host "==> staging $Stage"
-if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
-if (Test-Path $Zip) { Remove-Item -Force $Zip }
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 
 # --- programs and the MinGW runtime DLLs the cores need ------------------------------
-foreach ($exe in "quadm.exe", "quadm-install-am2r.exe", "quadm-sprites.exe") {
+foreach ($exe in "quadm.exe", "quadm-install-am2r.exe", "quadm-sprites.exe", "quadm-maprando.exe") {
     Need (Join-Path $BuildDir $exe) $exe
     Copy-Item (Join-Path $BuildDir $exe) $Stage
 }
@@ -86,6 +96,16 @@ if (-not (Test-Path $Python)) { $Python = "python" }
 & $Python (Join-Path $Root "tools\apworld\build.py") --version $Version --out (Join-Path $Stage "quadm.apworld")
 if ($LASTEXITCODE -ne 0) { throw "building quadm.apworld failed" }
 
+# Stage only the pinned runtime data and the offline map pools. Keep the checkout,
+# private seeds, ROMs and native GPU environment out of the distribution.
+& $Python (Join-Path $Root 'tools\maprando\stage_release.py') $MapRando (Join-Path $Stage 'MapRandomizer') $Git
+if ($LASTEXITCODE -ne 0) { throw 'Staging MapRandomizer failed. Check the output above and run scripts\build-maprando.ps1.' }
+Copy-Item -LiteralPath (Join-Path $Root 'scripts\install-maprando-base.ps1') -Destination (Join-Path $Stage 'MapRandomizer')
+$Refresh = New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'tools\maprando')
+foreach ($file in 'refresh_pool.py', 'fresh-serving.json') {
+    Copy-Item -LiteralPath (Join-Path $Root "tools\maprando\$file") -Destination $Refresh.FullName
+}
+
 # --- the apworld files the seed writers and quadm-sprites read -----------------------------
 foreach ($rel in "mzm-apworld", "fusion-apworld\worlds\metroidfusion", "archipelago\worlds\sm") {
     $src = Join-Path $Deps $rel
@@ -103,6 +123,9 @@ Get-ChildItem (Join-Path $Stage "deps") -Recurse -Force -Directory |
 $Lic = Join-Path $Stage "licenses"
 New-Item -ItemType Directory -Force -Path $Lic | Out-Null
 Copy-Item (Join-Path $Root "LICENSE") (Join-Path $Stage "LICENSE.txt")
+$crateNotices = Join-Path $BuildDir 'maprando-crate-notices.txt'
+if (!(Test-Path -LiteralPath $crateNotices)) { throw 'Run scripts\build-maprando.ps1 to generate the Rust crate notices.' }
+Copy-Item -LiteralPath $crateNotices -Destination $Lic
 
 # name in deps.lock, what it is, the folders under deps\src to look in
 $third = @(
@@ -120,6 +143,11 @@ $third = @(
 )
 $names = "LICENSE", "LICENSE.txt", "LICENSE.md", "COPYING", "COPYING.txt", "COPYING.0BSD", "LICENSE.0BSD"
 $notice = @("QuadM $Version bundles or is built with the following. Their licences are in this folder.", "")
+$notice += 'Super Metroid MapRandomizer (experimental), with sm-json-data and lznint.'
+$notice += '  https://github.com/blkerby/MapRandomizer (commit recorded in MapRandomizer/REVISION)'
+$notice += '  Credits and license texts: data/credits/licenses/'
+$notice += '  Rust dependencies: licenses/maprando-crate-notices.txt'
+$notice += ''
 $missing = @()
 foreach ($t in $third) {
     $name = $t[0]; $what = $t[1]; $dirs = @($t[2])
@@ -193,6 +221,14 @@ The file names don't matter: QuadM recognises each one by its contents.
 
 Your saves and settings are kept in the userdata folder here. To install AM2R again later, use
 Options > Install AM2R in QuadM.
+
+For randomized Super Metroid, choose VARIA or the experimental MapRandomizer during New Game.
+The first MapRandomizer ROM needs an internet connection for a verified 6 MB download of
+base room patches. Later seeds reuse those files. To install ahead of time, run
+  powershell -ExecutionPolicy Bypass -File .\MapRandomizer\install-maprando-base.ps1
+MapRandomizer includes Vanilla, Small, Familiar, Standard and Wild layouts. Shuffled layouts
+use the included map pools. Options > Refresh SM map pools generates additional layouts with
+an NVIDIA GPU and Docker Desktop configured for Linux containers.
 Licences: LICENSE.txt and the licenses folder.$(if ($SourceUrl) { "`nSource code: $SourceUrl" })
 "@ -replace "`r?`n", "`r`n" | Set-Content -NoNewline -Encoding ASCII (Join-Path $Stage "INSTALLATION INSTRUCTIONS.txt")
 
@@ -205,6 +241,18 @@ if ($bad) { throw "game or player files in the release: $($bad.FullName -join ',
 # --- zip -------------------------------------------------------------------------------
 Write-Host "==> writing $Zip"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory($Stage, $Zip, [IO.Compression.CompressionLevel]::Optimal, $true)
+$NewZip = Join-Path $Scratch "$ReleaseName-windows.zip"
+[IO.Compression.ZipFile]::CreateFromDirectory($Stage, $NewZip, [IO.Compression.CompressionLevel]::Optimal, $true)
+$PublishedStage = Join-Path $OutDir $ReleaseName
+if ([IO.Path]::GetDirectoryName($PublishedStage) -ne $OutDir.TrimEnd('\','/')) { throw "Invalid output path: $PublishedStage" }
+if (Test-Path -LiteralPath $PublishedStage) { Remove-Item -LiteralPath $PublishedStage -Recurse -Force }
+Move-Item -LiteralPath $Stage -Destination $PublishedStage
+if (Test-Path -LiteralPath $Zip) { [IO.File]::Replace($NewZip, $Zip, (Join-Path $Scratch 'previous.zip')) }
+else { [IO.File]::Move($NewZip, $Zip) }
 $size = [math]::Round((Get-Item $Zip).Length / 1MB, 1)
 Write-Host "==> done: $Zip ($size MB)"
+} finally {
+    if ([IO.Path]::GetDirectoryName($Scratch) -eq $OutDir.TrimEnd('\','/') -and (Test-Path -LiteralPath $Scratch)) {
+        Remove-Item -LiteralPath $Scratch -Recurse -Force
+    }
+}

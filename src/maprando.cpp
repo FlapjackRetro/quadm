@@ -37,15 +37,19 @@ struct Work {
 bool run(const randomize::Dirs &dirs, const Work &work, const char *mode, const std::string &seed,
          const std::string &skill, const std::string &progression, std::string &error) {
     const fs::path root = fs::canonical(dirs.logic).parent_path().parent_path();
-    fs::path exe = root / "build" / "quadm-maprando";
+    // The release is self-contained. A development build uses the sibling checkout.
+    const bool packaged = fs::is_directory(root / "MapRandomizer");
+    const fs::path runtime = (packaged ? root : root.parent_path()) / "MapRandomizer" / "rust";
+    fs::path exe = (packaged ? root : root / "build") / "quadm-maprando";
 #ifdef _WIN32
     exe += ".exe";
 #endif
-    if (!fs::is_regular_file(exe)) {
-        error = "Missing " + exe.string() + ". Build the MapRandomizer experiment with scripts/build-maprando.ps1.";
+    if (!fs::is_regular_file(exe) || !fs::is_directory(runtime)) {
+        error = packaged ? "Incomplete MapRandomizer installation. Extract the full QuadM release."
+                         : "Missing MapRandomizer backend. Run scripts/build-maprando.ps1.";
         return false;
     }
-    std::vector<fs::path> args = {exe, root.parent_path() / "MapRandomizer" / "rust", work.path,
+    std::vector<fs::path> args = {exe, runtime, work.path,
         root / "data" / "patch" / "maprando-locations.json", mode, seed, skill, progression};
     const fs::path logfile = work.path / "backend.log";
 #ifdef _WIN32

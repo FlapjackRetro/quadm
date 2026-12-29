@@ -98,6 +98,7 @@ Randomizer communities under CC BY 4.0. QuadM converts traversal results into lo
 The lznint compression library by NobodyNada uses CC0 1.0. [lznint license](https://github.com/NobodyNada/lznint/blob/2005ae96bd5c600cbc5c62e042233443da06e233/LICENSE)
 
 Copies of these notices ship in
-`data/credits/licenses`. Third-party assets such as Mosaic require their own distribution review
-before packaging the experimental backend. MapRandomizer's contributor credits appear in
+`data/credits/licenses`. The Windows release downloads the pinned Mosaic archive directly from
+upstream on first ROM creation, verifies its SHA-256 and installs the Vanilla base patches.
+MapRandomizer's contributor credits appear in
 QuadM's Super Metroid credits. [Upstream credits](https://maprando.com/about#credits)

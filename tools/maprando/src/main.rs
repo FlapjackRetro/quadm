@@ -549,6 +549,18 @@ fn main() -> Result<()> {
         fs::write(work.join("result.json"), serde_json::to_vec(&result)?)?;
     } else {
         ensure!(args[4] == "patch", "Unknown operation");
+        #[cfg(windows)]
+        {
+            let installer = Path::new("../install-maprando-base.ps1");
+            if installer.is_file() && !Path::new("../patches/mosaic/tilesets.bps").is_file() {
+                let status = std::process::Command::new("powershell.exe")
+                    .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"])
+                    .arg(installer)
+                    .status()
+                    .context("Starting the MapRandomizer base patch installer")?;
+                ensure!(status.success(), "Base patch setup failed. Run MapRandomizer/install-maprando-base.ps1 to retry.");
+            }
+        }
         let seed = read_json(&work.join("game.json"))?;
         ensure!(
             seed["maprando"]["revision"] == REVISION,
