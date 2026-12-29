@@ -6,7 +6,7 @@
 
 namespace quadm {
 
-const SlotLayout *slot_layout(GameId id) {
+const SlotLayout *slot_layout(GameId id, bool maprando) {
     // Zero Mission: struct Sram { 2 x 0x40 screen options; SaveFile files[3]; SaveFile filesCopy[3];
     //   ... } (mzm decomp, include/structs/save_file.h). Each file starts with "ZERO_MISSION_010":
     //   in a real save that tag is at 128 and its backup at 14048, so sizeof(SaveFile) = 4640.
@@ -17,10 +17,11 @@ const SlotLayout *slot_layout(GameId id) {
     // of file n sits right after it. Erased flash reads 0xFF; Super Metroid's empty files are 0x00.
     static const SlotLayout m1{128, 4640, 4640, 14048, 0xFF};
     static const SlotLayout m3{0x10, 0x65C, 0x65C, 0, 0x00};
+    static const SlotLayout m3_maprando{0x10, 0xA00, 0xA00, 0, 0x00};   // saveload.asm SRAMAddressTable
     static const SlotLayout m4{0x200, 0x2400, 0x1200, 0x200 + 0x1200, 0xFF};
     switch (id) {
     case GameId::M1: return &m1;
-    case GameId::M3: return &m3;
+    case GameId::M3: return maprando ? &m3_maprando : &m3;
     case GameId::M4: return &m4;
     default: return nullptr;
     }
@@ -38,8 +39,8 @@ int changed_slot(GameId id, const uint8_t *before, size_t before_size, const uin
     return 0;
 }
 
-bool slot_has_data(GameId id, const uint8_t *sram, size_t size, int slot) {
-    const SlotLayout *l = slot_layout(id);
+bool slot_has_data(GameId id, const uint8_t *sram, size_t size, int slot, bool maprando) {
+    const SlotLayout *l = slot_layout(id, maprando);
     if (!l || !sram || slot < 1 || slot > kSlots) return false;
     const size_t start = l->base + size_t(slot - 1) * l->stride;
     if (start + l->size > size) return false;

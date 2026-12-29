@@ -1,0 +1,12 @@
+[package]
+name = "quadm-maprando"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+maprando = { path = "../../../MapRandomizer/rust/maprando" }
+maprando-game = { path = "../../../MapRandomizer/rust/maprando-game" }
+rand = "0.8.5"
+serde_json = "1"

@@ -716,13 +716,14 @@ struct PickupPalette {
     std::array<uint16_t, 8> allowed{};
 };
 
-PickupPalette pickup_palette(const std::vector<uint8_t> &rom, const std::set<int> &sets) {
+PickupPalette pickup_palette(const std::vector<uint8_t> &rom, const std::set<int> &sets, uint32_t tileset_pointers) {
     // A pickup has the same tile data in every room state. A palette index is safe
     // for that pickup only if all its tilesets put the same colour at that index.
     PickupPalette palette;
     palette.allowed.fill(0xFFFE);   // colour zero is transparent
     for (int set : sets) {
-        const size_t p = snes_to_pc(0x8FE6A2) + set * 9 + 6;
+        const size_t index = snes_to_pc(tileset_pointers) + 2 * set;
+        const size_t p = snes_to_pc(0x8F0000 | rom.at(index) | rom.at(index + 1) << 8) + 6;
         const uint32_t addr = rom.at(p) | rom.at(p + 1) << 8 | uint32_t(rom.at(p + 2)) << 16;
         const auto bytes = sm_decompress(rom, snes_to_pc(addr));
         for (size_t c = 0; c < palette.colors.size(); ++c) {
@@ -732,6 +733,34 @@ PickupPalette pickup_palette(const std::vector<uint8_t> &rom, const std::set<int
         }
     }
     return palette;
+}
+
+PickupPalette maprando_pickup_palette(const std::vector<uint8_t> &rom, const std::set<int> &sets) {
+    auto palette = pickup_palette(rom, sets, 0x8FFD00);
+    // MapRandomizer's map_area.asm sets these BG colors after decompressing the
+    // tileset. The explored-map pair varies by area, even in the same tileset.
+    palette.allowed[0] &= ~0x0600u;  // entries 9 and 10
+    auto fixed = [&](unsigned index, uint16_t color) {
+        palette.colors[index] = color;
+        palette.allowed[index / 16] |= 1u << (index % 16);
+    };
+    fixed(0x0B, 0x7FFF);  // explored white
+    const auto tank = snes_to_pc(0x82FFFE);
+    fixed(0x0D, uint16_t(rom.at(tank) | rom.at(tank + 1) << 8));
+    // Slot E can still take the tileset target color during a door transition.
+    if (palette.colors[0x0E] != 0x7FFF) palette.allowed[0] &= ~(1u << 14);
+    fixed(0x1D, 0x294A);  // unexplored map gray, light gray and white
+    fixed(0x1E, 0x4631);
+    fixed(0x1F, 0x7FFF);
+    return palette;
+}
+
+void encode_pickup(const std::string &png, const PickupPalette &palette, std::vector<uint8_t> &tiles,
+                   std::vector<uint8_t> &rows) {
+    sprites::Sprite sprite;
+    std::string err;
+    if (!sprites::load_png(png, sprite, err)) fail(err);
+    sprites::encode_snes(sprites::resample(sprite, 2), palette.colors.data(), 8, palette.allowed.data(), tiles, rows);
 }
 
 // The basepatch chooses graphics 21 + word 3 of the location record. Keep its first 23
@@ -760,13 +789,9 @@ void write_standins(std::vector<uint8_t> &rom, const std::vector<Foreign> &forei
         if (fresh) {
             if (k >= 100) fail("too many Super Metroid pickup graphics");   // 100 pickup locations
             auto pal = palettes.find(sets);
-            if (pal == palettes.end()) pal = palettes.emplace(sets, pickup_palette(rom, sets)).first;
-            sprites::Sprite sprite;
-            std::string err;
-            if (!sprites::load_png(f.png, sprite, err)) fail(err);
+            if (pal == palettes.end()) pal = palettes.emplace(sets, pickup_palette(rom, sets, 0x8FE7A7)).first;
             std::vector<uint8_t> tiles, rows;
-            sprites::encode_snes(sprites::resample(sprite, 2), pal->second.colors.data(), 8,
-                                 pal->second.allowed.data(), tiles, rows);
+            encode_pickup(f.png, pal->second, tiles, rows);
             const uint32_t gfx = k < kFirstBankCount ? 0x89AF00 + uint32_t(k) * 256
                                                      : 0xB89000 + uint32_t(k - kFirstBankCount) * 256;
             const uint32_t entry = kEntries + uint32_t(k) * 10;
@@ -806,6 +831,92 @@ void write_standins(std::vector<uint8_t> &rom, const std::vector<Foreign> &forei
 }
 
 }  // namespace
+
+void write_maprando_sprites(std::vector<uint8_t> &rom, const Json &game, const Json &tilesets,
+                            const std::string &bank_dir) {
+    const sprites::Bank bank(bank_dir);
+    const auto &locations = game["maprando"]["logic"]["locations"];
+    std::map<std::set<int>, PickupPalette> palettes;
+    std::map<std::pair<std::string, std::set<int>>, std::vector<uint8_t>> variants;
+
+    // Bank FF in the pinned vanilla Mosaic build is empty expansion ROM. Each check
+    // gets a 16-byte descriptor slot. Unique two-frame sprites start at FF:9000.
+    auto write_unused = [&](uint32_t address, const std::vector<uint8_t> &bytes, uint8_t empty) {
+        const size_t p = snes_to_pc(address);
+        for (size_t i = 0; i < bytes.size(); ++i)
+            if (rom.at(p + i) != empty) fail("MapRandomizer pickup graphics overlap existing ROM data");
+        std::copy(bytes.begin(), bytes.end(), rom.begin() + p);
+    };
+    for (const auto &[name, placement] : game["placements"].members()) {
+        const auto owner = placement["game"].as_string(), item = placement["item"].as_string();
+        if (owner == "m3" || owner == "none" || !bank.has(owner, item)) continue;
+        const auto &id = locations[name]["id"];
+        if (!id.is_number() || id.as_int() < 0 || id.as_int() > 255) fail("Invalid MapRandomizer pickup ID at " + name);
+        std::set<int> sets;
+        for (const auto &set : tilesets[std::to_string(id.as_int())].items()) sets.insert(set.as_int());
+        if (sets.empty()) fail("Missing MapRandomizer pickup room at " + name);
+        const auto png = bank.path(owner, item);
+        if (variants.empty()) {
+            // Unassigned slots must retain a null pointer for the Q fallback.
+            const auto table = rom.begin() + snes_to_pc(0xFF8000);
+            if (std::any_of(table, table + 0x1000, [](uint8_t v) { return v != 0; }))
+                fail("MapRandomizer pickup descriptor space is occupied");
+        }
+        auto [variant, fresh] = variants.try_emplace({png, sets});
+        if (fresh) {
+            if (variants.size() > 100) fail("Too many MapRandomizer pickup sprites");
+            auto pal = palettes.find(sets);
+            if (pal == palettes.end()) pal = palettes.emplace(sets, maprando_pickup_palette(rom, sets)).first;
+            std::vector<uint8_t> tiles, rows;
+            encode_pickup(png, pal->second, tiles, rows);
+            const uint32_t gfx = 0xFF9000 + uint32_t(variants.size() - 1) * 256;
+            write_unused(gfx, tiles, 0);
+            auto &record = variant->second;
+            record = {uint8_t(gfx), uint8_t(gfx >> 8)};
+            record.insert(record.end(), rows.begin(), rows.end());
+        }
+        write_unused(0xFF8000 + id.as_int() * 16, variant->second, 0);
+    }
+    if (variants.empty()) return;
+
+    auto replace = [&](uint32_t address, const std::vector<uint8_t> &before, const std::vector<uint8_t> &after) {
+        const size_t p = snes_to_pc(address);
+        if (!std::equal(before.begin(), before.end(), rom.begin() + p)) fail("Unexpected MapRandomizer PLM graphics loader");
+        std::copy(after.begin(), after.end(), rom.begin() + p);
+    };
+    // The three foreign PLMs start with the vanilla load instruction and ten
+    // inline bytes. Select a descriptor by room argument, then resume the exact
+    // exposed/orb/shot-block script after those ten bytes. Zero means use its Q.
+    for (uint32_t addr : {0x84F00Cu, 0x84F03Au, 0x84F075u})
+        replace(addr, {0x64, 0x87, 0x00, 0x91}, {0xE2, 0xF0});
+    write_unused(0x84F0E2, {
+        0xDA, 0xBD,0xC7,0x1D, 0x0A,0x0A,0x0A,0x0A, 0xAA, // PHX / LDA room argument,X / x16 / TAX
+        0xBF,0x00,0x80,0xFF, 0xF0,0x12,                  // LDA FF:8000,X / BEQ fallback
+        0x8A,0x09,0x00,0x40,0xFA,0x5A,0xA8,0x20,0x64,0x87, // TXA / ORA #4000 / PLX / PHY / TAY / JSR load
+        0x7A,0x98,0x18,0x69,0x0A,0x00,0xA8,0x60,        // PLY / Y += 10 / RTS
+        0xFA,0x4C,0x64,0x87                             // fallback: PLX / JMP load
+    }, 0xFF);
+
+    // The vanilla loader remembers Y for VRAM reloads after pausing or a door.
+    // QuadM tokens occupy 4000..4FFF. Preserve both native ROM pointers and
+    // uninitialized VRAM slots. Handle the tile pointer and all eight rows.
+    for (uint32_t addr : {0x84878Fu, 0x8487B0u})
+        replace(addr, {0xB9,0x00,0x00}, {0x20,0x08,0xF1});
+    write_unused(0x84F108, {
+        0xC0,0x00,0x40, 0x90,0x0D, 0xC0,0x00,0x50,0xB0,0x08, // CPY #4000 / BCC native / CPY #5000 / BCS native
+        0xDA,0xBB,0xBF,0x00,0x40,0xFF,0xFA,0x60,        // PHX / TYX / LDA FF:4000,X / PLX / RTS
+        0xB9,0x00,0x00,0x60                             // native: LDA 0000,Y / RTS
+    }, 0xFF);
+    replace(0x848794, {0xA9,0x89,0x00}, {0x20,0x20,0xF1});
+    write_unused(0x84F120, {
+        0xC0,0x00,0x40, 0x90,0x09, 0xC0,0x00,0x50,0xB0,0x04, // choose native outside 4000..4FFF
+        0xA9,0xFF,0x00,0x60, 0xA9,0x89,0x00,0x60        // LDA #00FF or #0089 / RTS
+    }, 0xFF);
+
+    const uint16_t sum = uint16_t(mirror_sum(rom.data(), rom.size()));
+    rom[0x7FDC] = uint8_t(~sum); rom[0x7FDD] = uint8_t((sum >> 8) ^ 0xFF);
+    rom[0x7FDE] = uint8_t(sum);  rom[0x7FDF] = uint8_t(sum >> 8);
+}
 
 // rompatcher.py's seed-dependent part plus QuadM's additions. Builds VARIA's item list
 // from the seed (other games' items aside), applies the template's patches in the

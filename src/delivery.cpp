@@ -500,6 +500,91 @@ private:
     std::map<std::string, int> ids_;
 };
 
+// MapRandomizer keeps vanilla pickup flags and equipment in WRAM. Its SRAM layout
+// belongs to its own save system. The old AP send/receive queues do not exist here.
+class MapRandoClient : public Client {
+public:
+    bool init(const Paths &paths, std::string &error) {
+        Json data;
+        if (!read_json_file(paths.patch + "/m3.json", data, error)) return false;
+        for (const auto &[name, loc] : data["locations"].members())
+            if (!loc["boss"].as_bool() && loc["id"].is_number()) ids_[name] = loc["id"].as_int();
+        items_ = data["items"];
+        return true;
+    }
+    void read_checks(LibretroCore &core, std::vector<std::string> &out) override {
+        Mem ram = memory(core);
+        if (!playing(ram)) return;
+        for (const auto &[name, id] : ids_)
+            if (checked(ram, id)) out.push_back(name);
+    }
+    void grant(LibretroCore &core, const std::vector<Owed> &owed) override {
+        Mem ram = memory(core);
+        if (!playing(ram)) return;
+        std::map<std::string, unsigned> counts;
+        for (const Owed &o : owed) {
+            if (o.found_in == "m3") {
+                // Death/loadback can undo a local pickup while its check stays in QuadM's ledger.
+                auto loc = ids_.find(o.location);
+                if (loc == ids_.end() || !checked(ram, loc->second)) continue;
+            }
+            ++counts[o.item];
+            const Json &item = items_[o.item];
+            equip(ram, 0x09A2, item["item_bits"].as_int(), false);
+            equip(ram, 0x09A6, item["beam_bits"].as_int(), true);
+        }
+        // Remote grants bypass the pickup routines that install the two visor/tool HUD icons.
+        // Check the live tilemap so an already-owned item can recover after a snapshot load.
+        const unsigned equipped = ram.get(0x09A2, 2);
+        if (equipped & 0x8000) install_hud_icon(ram, 0xC636, 0x3A, 5);  // X-Ray Scope
+        if (equipped & 0x4000) install_hud_icon(ram, 0xC630, 0x38, 4);  // Grappling Beam
+        const unsigned tanks = counts["Energy Tank"];
+        const unsigned disabled = std::min(tanks, ram.get(0x09EC, 2));
+        capacity(ram, 0x09C4, 0x09C2, 99 + (tanks - disabled) * 100);
+        capacity(ram, 0x09C8, 0x09C6, counts["Missile"] * 5);
+        capacity(ram, 0x09CC, 0x09CA, counts["Super Missile"] * 5);
+        capacity(ram, 0x09D0, 0x09CE, counts["Power Bomb"] * 5);
+        if (counts["Reserve Tank"] && ram.get(0x09D4, 2) == 0) ram.put(0x09C0, 2, 1);
+        // A reserve pickup raises capacity without filling the reserve.
+        if (counts["Reserve Tank"] * 100 > ram.get(0x09D4, 2))
+            ram.put(0x09D4, 2, counts["Reserve Tank"] * 100);
+    }
+private:
+    std::map<std::string, int> ids_;
+    Json items_;
+    static Mem memory(LibretroCore &core) {
+        Mem ram;
+        ram.p = core.memory(RETRO_MEMORY_SYSTEM_RAM, ram.n);
+        return ram;
+    }
+    static bool playing(const Mem &ram) { return ram.ok(0, 0xD884) && ram.get(0x0998, 2) == 8; }
+    static bool checked(const Mem &ram, int id) { return (ram.get(0xD870 + id / 8, 1) & (1u << (id % 8))) != 0; }
+    static void install_hud_icon(Mem ram, unsigned top, unsigned tile, unsigned hud_index) {
+        // As in SM's $80:9A4C, only fill an empty slot. Each row uses one tile and its
+        // horizontal reflection. The game owns subsequent selection and palette changes.
+        if ((ram.get(top, 2) & 0x03FF) != 0x0F) return;
+        const unsigned attributes = ram.get(0x09D2, 2) == hud_index ? 0x3000 : 0x3400;
+        ram.put(top,        2, attributes | tile);
+        ram.put(top + 2,    2, attributes | 0x4000 | tile);
+        ram.put(top + 0x40, 2, attributes | (tile + 1));
+        ram.put(top + 0x42, 2, attributes | 0x4000 | (tile + 1));
+    }
+    static void capacity(Mem ram, int maximum, int current, unsigned target) {
+        const unsigned before = ram.get(maximum, 2);
+        if (target <= before) return;
+        ram.put(maximum, 2, target);
+        ram.put(current, 2, std::min(target, ram.get(current, 2) + target - before));
+    }
+    static void equip(Mem ram, int equipped, unsigned bits, bool beam) {
+        const unsigned owned = ram.get(equipped + 2, 2);
+        if (!(bits & ~owned)) return;
+        unsigned active = ram.get(equipped, 2) | bits;
+        if (beam && (active & 12) == 12) active &= ~(bits == 4 ? 8u : 4u);
+        ram.put(equipped + 2, 2, owned | bits);
+        ram.put(equipped, 2, active);
+    }
+};
+
 // ---------------------------------------------------------------- Fusion (metroidfusion Client.py)
 
 // Fusion: checks from the game's location bitfields (minor in EWRAM, major in IWRAM) in
@@ -696,13 +781,18 @@ private:
 }  // namespace
 
 // (delivery.h) The client for an emulated game; AM2R has its own link (am2r.cpp).
-std::unique_ptr<Client> make_client(const std::string &tag, const Paths &paths, std::string &error) {
+std::unique_ptr<Client> make_client(const std::string &tag, const Paths &paths, std::string &error, bool maprando) {
     if (tag == "m1") {
         auto c = std::make_unique<ZeroMission>();
         if (!c->init(paths, error)) return nullptr;
         return c;
     }
     if (tag == "m3") {
+        if (maprando) {
+            auto c = std::make_unique<MapRandoClient>();
+            if (!c->init(paths, error)) return nullptr;
+            return c;
+        }
         auto c = std::make_unique<SuperMetroid>();
         if (!c->init(paths, error)) return nullptr;
         return c;

@@ -23,7 +23,7 @@ struct SlotLayout {
     uint8_t blank;               // byte value of an erased file
 };
 // nullptr for games without a layout (AM2R: one file per slot).
-const SlotLayout *slot_layout(GameId id);
+const SlotLayout *slot_layout(GameId id, bool maprando = false);
 
 // Which file (1-3) differs between two save RAM images, 0 if none or unknown. Compares only the
 // bytes both images have (mGBA reports a larger area before the game first touches it).
@@ -31,7 +31,7 @@ int changed_slot(GameId id, const uint8_t *before, size_t before_size, const uin
 
 // Whether file `slot` (1-3) holds a save: its region is neither blank (all 0x00 or all 0xFF) nor
 // missing from the image.
-bool slot_has_data(GameId id, const uint8_t *sram, size_t size, int slot);
+bool slot_has_data(GameId id, const uint8_t *sram, size_t size, int slot, bool maprando = false);
 
 // Erases file `slot` (1-3) in a save RAM image so the game sees an empty file: the file and its
 // backup copy are blanked, and Super Metroid's checksums for it are reset to the empty pattern.

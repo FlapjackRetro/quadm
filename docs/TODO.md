@@ -156,6 +156,48 @@ also prints a crash report (exception, module offsets) on Windows.
   logic and ROM patches while preserving cross-game delivery.
   [MapRandomizer](https://github.com/blkerby/MapRandomizer) · [Progression settings](https://maprando.com/generate)
 
+  On `experiment/sm-maprandomizer`, local Super Metroid seeds can use VARIA or experimental MapRandomizer revision
+  `dbeaac351c4e758970c51db5951c11ac9299ca4c`. With that checkout beside QuadM and Rust
+  installed, run `.\scripts\build-maprando.ps1` and build QuadM normally. The helper reads
+  the upstream data locally during generation and ROM writing. The build script prepares the
+  pinned submodules and vanilla Mosaic patches. Old slots and Archipelago seeds retain their writer.
+
+  After AM2R logic, the Super Metroid backend picker defaults to VARIA Randomizer with Regular
+  difficulty. Selecting experimental MapRandomizer opens its three setup pages. Left and Right cycle the highlighted setting.
+  Skill assumptions run from Basic through Medium, Hard, Very Hard, Expert and Extreme.
+  Item progression offers Normal, Tricky, Technical and Challenge. The defaults are Basic
+  and Normal, with Default quality of life, Bosses objectives, the vanilla map, Ammo doors,
+  a ship start, and Save the animals set to No. QoL sets the item markers: Off uses Simple, Low uses Uniques, Default uses 3-Tiered, and
+  High and Max use 4-Tiered. Infant Metroids and Metroid DNA use the small missile dot in every tier.
+  Other layouts are candidates for later playtesting.
+  For example, `quadm-seed --m3-skill very-hard --m3-progression tricky m3` selects
+  Very Hard skill and Tricky progression for a local Super Metroid seed. Single-world seeds
+  use the native item placements. Pooled seeds use the inventories from MapRandomizer's route
+  as prerequisites for the corresponding checks in QuadM's fill. These are conservative
+  requirements. A player can discover other routes. The seed stores its map, doors, rules and
+  placements so hints and ROM rebuilding use the same world.
+
+  Foreign pickups use the exported Zero Mission, AM2R and Fusion sprites, matched to the
+  room's Mosaic palettes with fixed rows across animation frames. Simple map markers remain
+  dots. Empty checks and missing sprites use the Q fallback. Newly patched ROMs show the
+  original Super Metroid title sequence with QuadM's silver-blue subtitle. Remaining experiment work
+  includes evaluating progression across game combinations. The earlier
+  apworld also derives regions from MapRandomizer's progression steps.
+  [Tagged apworld source](https://github.com/lordlou/Archipelago/tree/v0.119.4/worlds/sm_map_rando)
+
+- **Potential roadmap item (deferred): vanilla door locks in MapRandomizer.** No near-term implementation is planned. The supported door presets are Blue, Ammo, and Beam.
+  The test generator supplies 66 directional ammo locks before item placement. All 104
+  vanilla-lock seeds and their 104 Ammo controls passed the solver and ROM writer with visible
+  markers (48 multi-world, 48 shared majors, and 8 SM-only per door set).
+  In bsnes, the HUD and pause map updated independently for both pickup orders in Cathedral,
+  Speed Booster Hall, and Etecoon Energy Tank Room, and both door-opening orders on the two
+  Green Brinstar Main Shaft tiles. The green Landing Site exit and yellow Kihunter exit into
+  the Moat also retained their one-way locks.
+  Check the five overlapping tiles in a generated vanilla-lock ROM with
+  `python tools/maprando/tests/visible_doors.py <test-rom.sfc>`.
+  If revisited, account for escape-state changes and the powered/unpowered Electric Death Room.
+  The solver test used the union of room states.
+
 - **Investigate late-game visits in Fusion and AM2R.** Playtests have covered much of the
   early game, some of the mid game, and little of the late game. Super Metroid's Golden Four
   already require visiting their boss areas, and Zero Mission offers **Bosses required**.

@@ -1,0 +1,402 @@
+{
+ "491980": {
+  "id": 0,
+  "name": "Power Bomb (Crateria surface)"
+ },
+ "492008": {
+  "id": 1,
+  "name": "Missile (outside Wrecked Ship bottom)"
+ },
+ "492014": {
+  "id": 2,
+  "name": "Missile (outside Wrecked Ship top)"
+ },
+ "492020": {
+  "id": 3,
+  "name": "Missile (outside Wrecked Ship middle)"
+ },
+ "492104": {
+  "id": 4,
+  "name": "Missile (Crateria moat)"
+ },
+ "492132": {
+  "id": 5,
+  "name": "Energy Tank, Gauntlet"
+ },
+ "492526": {
+  "id": 6,
+  "name": "Missile (Crateria bottom)"
+ },
+ "492548": {
+  "id": 7,
+  "name": "Bomb"
+ },
+ "492594": {
+  "id": 8,
+  "name": "Energy Tank, Terminator"
+ },
+ "492644": {
+  "id": 9,
+  "name": "Missile (Crateria gauntlet right)"
+ },
+ "492650": {
+  "id": 10,
+  "name": "Missile (Crateria gauntlet left)"
+ },
+ "492664": {
+  "id": 11,
+  "name": "Super Missile (Crateria)"
+ },
+ "492678": {
+  "id": 12,
+  "name": "Missile (Crateria middle)"
+ },
+ "492716": {
+  "id": 13,
+  "name": "Power Bomb (green Brinstar bottom)"
+ },
+ "492772": {
+  "id": 14,
+  "name": "Super Missile (pink Brinstar)"
+ },
+ "492824": {
+  "id": 15,
+  "name": "Missile (green Brinstar below super missile)"
+ },
+ "492830": {
+  "id": 16,
+  "name": "Super Missile (green Brinstar top)"
+ },
+ "492844": {
+  "id": 17,
+  "name": "Reserve Tank, Brinstar"
+ },
+ "492850": {
+  "id": 18,
+  "name": "Missile (green Brinstar behind missile)"
+ },
+ "492856": {
+  "id": 19,
+  "name": "Missile (green Brinstar behind reserve tank)"
+ },
+ "493064": {
+  "id": 21,
+  "name": "Missile (pink Brinstar top)"
+ },
+ "493070": {
+  "id": 22,
+  "name": "Missile (pink Brinstar bottom)"
+ },
+ "493076": {
+  "id": 23,
+  "name": "Charge Beam"
+ },
+ "493148": {
+  "id": 24,
+  "name": "Power Bomb (pink Brinstar)"
+ },
+ "493174": {
+  "id": 25,
+  "name": "Missile (green Brinstar pipe)"
+ },
+ "493278": {
+  "id": 26,
+  "name": "Morphing Ball"
+ },
+ "493388": {
+  "id": 27,
+  "name": "Power Bomb (blue Brinstar)"
+ },
+ "493464": {
+  "id": 28,
+  "name": "Missile (blue Brinstar middle)"
+ },
+ "493470": {
+  "id": 29,
+  "name": "Energy Tank, Brinstar Ceiling"
+ },
+ "493506": {
+  "id": 30,
+  "name": "Energy Tank, Etecoons"
+ },
+ "493520": {
+  "id": 31,
+  "name": "Super Missile (green Brinstar bottom)"
+ },
+ "493562": {
+  "id": 33,
+  "name": "Energy Tank, Waterway"
+ },
+ "493570": {
+  "id": 34,
+  "name": "Missile (blue Brinstar bottom)"
+ },
+ "493604": {
+  "id": 35,
+  "name": "Energy Tank, Brinstar Gate"
+ },
+ "493622": {
+  "id": 36,
+  "name": "Missile (blue Brinstar top)"
+ },
+ "493628": {
+  "id": 37,
+  "name": "Missile (blue Brinstar behind missile)"
+ },
+ "493686": {
+  "id": 38,
+  "name": "X-Ray Scope"
+ },
+ "493770": {
+  "id": 39,
+  "name": "Power Bomb (red Brinstar sidehopper room)"
+ },
+ "493838": {
+  "id": 40,
+  "name": "Power Bomb (red Brinstar spike room)"
+ },
+ "493844": {
+  "id": 41,
+  "name": "Missile (red Brinstar spike room)"
+ },
+ "493934": {
+  "id": 42,
+  "name": "Spazer"
+ },
+ "493980": {
+  "id": 43,
+  "name": "Energy Tank, Kraid"
+ },
+ "494060": {
+  "id": 44,
+  "name": "Missile (Kraid)"
+ },
+ "494282": {
+  "id": 48,
+  "name": "Varia Suit"
+ },
+ "494308": {
+  "id": 49,
+  "name": "Missile (lava room)"
+ },
+ "494372": {
+  "id": 50,
+  "name": "Ice Beam"
+ },
+ "494406": {
+  "id": 51,
+  "name": "Missile (below Ice Beam)"
+ },
+ "494500": {
+  "id": 52,
+  "name": "Energy Tank, Crocomire"
+ },
+ "494508": {
+  "id": 53,
+  "name": "Hi-Jump Boots"
+ },
+ "494528": {
+  "id": 54,
+  "name": "Missile (above Crocomire)"
+ },
+ "494566": {
+  "id": 55,
+  "name": "Missile (Hi-Jump Boots)"
+ },
+ "494572": {
+  "id": 56,
+  "name": "Energy Tank (Hi-Jump Boots)"
+ },
+ "494596": {
+  "id": 57,
+  "name": "Power Bomb (Crocomire)"
+ },
+ "494612": {
+  "id": 58,
+  "name": "Missile (below Crocomire)"
+ },
+ "494634": {
+  "id": 59,
+  "name": "Missile (Grapple Beam)"
+ },
+ "494646": {
+  "id": 60,
+  "name": "Grapple Beam"
+ },
+ "494654": {
+  "id": 61,
+  "name": "Reserve Tank, Norfair"
+ },
+ "494660": {
+  "id": 62,
+  "name": "Missile (Norfair Reserve Tank)"
+ },
+ "494674": {
+  "id": 63,
+  "name": "Missile (bubble Norfair green door)"
+ },
+ "494694": {
+  "id": 64,
+  "name": "Missile (bubble Norfair)"
+ },
+ "494708": {
+  "id": 65,
+  "name": "Missile (Speed Booster)"
+ },
+ "494722": {
+  "id": 66,
+  "name": "Speed Booster"
+ },
+ "494780": {
+  "id": 67,
+  "name": "Missile (Wave Beam)"
+ },
+ "494794": {
+  "id": 68,
+  "name": "Wave Beam"
+ },
+ "495214": {
+  "id": 70,
+  "name": "Missile (Gold Torizo)"
+ },
+ "495220": {
+  "id": 71,
+  "name": "Super Missile (Gold Torizo)"
+ },
+ "495408": {
+  "id": 73,
+  "name": "Missile (Mickey Mouse room)"
+ },
+ "495562": {
+  "id": 74,
+  "name": "Missile (lower Norfair above fire flea room)"
+ },
+ "495570": {
+  "id": 75,
+  "name": "Power Bomb (lower Norfair above fire flea room)"
+ },
+ "495808": {
+  "id": 76,
+  "name": "Power Bomb (Power Bombs of shame)"
+ },
+ "495872": {
+  "id": 77,
+  "name": "Missile (lower Norfair near Wave Beam)"
+ },
+ "495880": {
+  "id": 78,
+  "name": "Energy Tank, Ridley"
+ },
+ "495888": {
+  "id": 79,
+  "name": "Screw Attack"
+ },
+ "496004": {
+  "id": 80,
+  "name": "Energy Tank, Firefleas"
+ },
+ "508517": {
+  "id": 128,
+  "name": "Missile (Wrecked Ship middle)"
+ },
+ "508649": {
+  "id": 129,
+  "name": "Reserve Tank, Wrecked Ship"
+ },
+ "508655": {
+  "id": 130,
+  "name": "Missile (Gravity Suit)"
+ },
+ "508697": {
+  "id": 131,
+  "name": "Missile (Wrecked Ship top)"
+ },
+ "508727": {
+  "id": 132,
+  "name": "Energy Tank, Wrecked Ship"
+ },
+ "508759": {
+  "id": 133,
+  "name": "Super Missile (Wrecked Ship left)"
+ },
+ "508773": {
+  "id": 134,
+  "name": "Right Super, Wrecked Ship"
+ },
+ "508781": {
+  "id": 135,
+  "name": "Gravity Suit"
+ },
+ "508983": {
+  "id": 136,
+  "name": "Missile (green Maridia shinespark)"
+ },
+ "508989": {
+  "id": 137,
+  "name": "Super Missile (green Maridia)"
+ },
+ "509053": {
+  "id": 138,
+  "name": "Energy Tank, Mama turtle"
+ },
+ "509059": {
+  "id": 139,
+  "name": "Missile (green Maridia tatori)"
+ },
+ "509103": {
+  "id": 140,
+  "name": "Super Missile (yellow Maridia)"
+ },
+ "509109": {
+  "id": 141,
+  "name": "Missile (yellow Maridia super missile)"
+ },
+ "509235": {
+  "id": 142,
+  "name": "Missile (yellow Maridia false wall)"
+ },
+ "509273": {
+  "id": 143,
+  "name": "Plasma Beam"
+ },
+ "509405": {
+  "id": 144,
+  "name": "Missile (left Maridia sand pit room)"
+ },
+ "509411": {
+  "id": 145,
+  "name": "Reserve Tank, Maridia"
+ },
+ "509419": {
+  "id": 146,
+  "name": "Missile (right Maridia sand pit room)"
+ },
+ "509425": {
+  "id": 147,
+  "name": "Power Bomb (right Maridia sand pit room)"
+ },
+ "509443": {
+  "id": 148,
+  "name": "Missile (pink Maridia)"
+ },
+ "509449": {
+  "id": 149,
+  "name": "Super Missile (pink Maridia)"
+ },
+ "509669": {
+  "id": 150,
+  "name": "Spring Ball"
+ },
+ "509773": {
+  "id": 151,
+  "name": "Missile (Draygon)"
+ },
+ "509781": {
+  "id": 152,
+  "name": "Energy Tank, Botwoon"
+ },
+ "509863": {
+  "id": 154,
+  "name": "Space Jump"
+ }
+}

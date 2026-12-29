@@ -20,6 +20,7 @@
 #include "../src/sm_patch.h"
 #include "../src/process.h"
 #include "../src/randomize.h"
+#include "../src/sm_setup.h"
 #include "../src/sha256.h"
 #include "../src/tracker.h"
 #include "../src/uat.h"
@@ -67,6 +68,17 @@ static int g_failures = 0;
             ++g_failures;                                                        \
         }                                                                        \
     } while (0)
+
+// Keep existing deterministic fixtures on their original seed rules.
+static bool make_varia_fixture(const randomize::Dirs &dirs, uint64_t seed, const std::array<bool, 4> &games,
+                               const std::string &version, Json &doc, std::string &error,
+                               std::vector<std::string> *log = nullptr, bool multi = false, bool anywhere = false,
+                               bool release = true, const std::array<bool, 4> &played = {true, true, true, true},
+                               const randomize::SharedOptions *shared = nullptr) {
+    std::array<randomize::LogicChoice, 4> choices{};
+    choices[2].preset = "regular";
+    return randomize::make_seed_file(dirs, seed, games, version, doc, error, log, multi, anywhere, release, played, shared, choices);
+}
 
 static void test_sha256() {
     auto h = [](const char *t) { return sha256_hex(reinterpret_cast<const uint8_t *>(t), std::strlen(t)); };
@@ -214,7 +226,7 @@ static void test_host(const std::string &core_path) {
 
         size_t size = 0;
         uint8_t *sys = core.memory(RETRO_MEMORY_SYSTEM_RAM, size);
-        CHECK(sys && size == 0x8000);
+        CHECK(sys && size == 0x20000);
         if (sys) CHECK(sys[0] == (1u << RETRO_DEVICE_ID_JOYPAD_RIGHT));
 
         uint8_t *sram = core.memory(RETRO_MEMORY_SAVE_RAM, size);
@@ -322,9 +334,8 @@ static void test_resume(const std::string &core_path) {
         // bytes count.
         if (sram && size > 32) {
             CHECK(core.load_state(back.state));
-            ResumeState partial = back;
-            partial.save_ram_size = 32;
-            partial.save_ram_hash = save_ram_hash(core, 32);
+            ResumeState partial;
+            CHECK(capture_resume(core, partial, 32) && partial.save_ram_size == 32);
             sram[40] ^= 0x5A;                                  // outside the covered bytes
             CHECK(apply_resume(core, partial, why));
             partial.save_ram_size = size + 1;                  // more than the core has: refused
@@ -410,7 +421,7 @@ static void test_travel(const std::string &core_path) {
 
     // Bus addresses through the core's memory map (the GBA path): 0x03000002 = wram[2].
     size_t avail = 0;
-    CHECK(core.map_address(0x03000002, avail) == wram + 2 && avail == wsize - 2);
+    CHECK(core.map_address(0x03000002, avail) == wram + 2 && avail == 0x8000 - 2);
     CHECK(core.map_address(0x02000000, avail) == nullptr);
     HomeSpec bus = spec;
     bus.bus_addresses = true;
@@ -554,7 +565,7 @@ static void test_am2r_seed_placement() {
     dirs.logic = std::string(QUADM_SOURCE_DIR) + "/data/logic";
     Json seed, logic;
     std::string err, msg;
-    CHECK(randomize::make_seed_file(dirs, 42, {false, true, false, false}, "test", seed, err));
+    CHECK(make_varia_fixture(dirs, 42, {false, true, false, false}, "test", seed, err));
     CHECK(!seed["games"]["m1"]["randomized"].as_bool() && seed["games"]["m2"]["randomized"].as_bool());
     CHECK(read_json_file(dirs.logic + "/m2.json", logic, err));
     CHECK(am2r::placement_from_seed(seed, logic, msg, err));
@@ -581,7 +592,7 @@ static void test_am2r_seed_placement() {
     // Multi-world pool: other games' items get look-alikes or the AP item, and a name each; the
     // link never grants them.
     Json multi;
-    CHECK(randomize::make_seed_file(dirs, 42, {true, true, true, true}, "test", multi, err, nullptr, true));
+    CHECK(make_varia_fixture(dirs, 42, {true, true, true, true}, "test", multi, err, nullptr, true));
     std::map<int, std::string> names;
     CHECK(am2r::placement_from_seed(multi, logic, msg, err, &names));
     const auto mp = am2r::parse_placement(msg);
@@ -1039,6 +1050,10 @@ static void test_slots() {
     sm2[0x0004] = 1;                        // its checksum, outside the files
     CHECK(changed_slot(GameId::M3, sm.data(), sm.size(), sm2.data(), sm2.size()) == 3);
     CHECK(slot_has_data(GameId::M3, sm2.data(), sm2.size(), 3));
+    sm2 = sm;
+    sm2[0x1410] = 7;   // third rotating MapRandomizer file
+    CHECK(slot_has_data(GameId::M3, sm2.data(), sm2.size(), 3, true));
+    CHECK(!slot_has_data(GameId::M3, sm2.data(), sm2.size(), 2, true));
 
     // mGBA before save-type detection: the "before" image is 128 KB, the new one 32 KB.
     std::vector<uint8_t> big(0x20000, 0xFF), small(0x8000, 0xFF);
@@ -1204,13 +1219,14 @@ static void test_logic_presets() {
     CHECK(randomize::logic_file("m2", LogicChoice{}) == "m2-medium.json");   // the default
     CHECK(randomize::logic_file("m2", LogicChoice{"hard"}) == "m2.json");    // as before presets
     CHECK(randomize::logic_file("m4", LogicChoice{}) == "m4-medium.json" && randomize::logic_file("m4", LogicChoice{"easy"}) == "m4.json");
-    CHECK(randomize::logic_file("m3", LogicChoice{}) == "m3.json" && randomize::logic_file("m1", LogicChoice{}) == "m1.json");
+    CHECK(randomize::logic_file("m3", LogicChoice{}).empty() && randomize::logic_file("m1", LogicChoice{}) == "m1.json");
+    CHECK(randomize::logic_file("m3", LogicChoice{"regular"}) == "m3.json");
     const std::string dir = std::string(QUADM_SOURCE_DIR) + "/data/logic/";
     for (const char *tag : {"m1", "m2", "m3", "m4"}) {
         const std::vector<std::string> presets = randomize::logic_presets(tag);
         for (const auto &p : presets) {
             const std::string f = dir + randomize::logic_file(tag, LogicChoice{p});
-            if (!std::filesystem::exists(f)) continue;
+            if (!std::filesystem::is_regular_file(f)) continue;
             logic::Game g;
             std::string err;
             CHECK(logic::load_game_file(f, g, err));
@@ -1230,6 +1246,158 @@ static void test_logic_presets() {
     CHECK(reach_with(hard, {"Space Jump"}) && !reach_with(med, {"Space Jump"}) && reach_with(med, {"Space Jump", "Super Missile"}));
 }
 
+static void test_maprando_delivery(const std::string &core_path) {
+    delivery::Paths paths;
+    paths.patch = std::string(QUADM_SOURCE_DIR) + "/data/patch";
+    std::string err;
+    auto sm = delivery::make_client("m3", paths, err, true);
+    LibretroCore core;
+    if (!sm || !core.open(core_path, ".", ".", {}, err) || !core.load_game("test.bin", {1}, err)) {
+        CHECK(false);
+        return;
+    }
+    size_t size;
+    auto *ram = core.memory(RETRO_MEMORY_SYSTEM_RAM, size);
+    if (!ram || size < 0xD884) { CHECK(false); return; }
+    std::fill(ram, ram + size, 0);
+    ram[0xD870] = 0x80;   // vanilla Bomb Torizo check ID 7
+    std::vector<std::string> checks;
+    sm->read_checks(core, checks);
+    CHECK(checks.empty());
+    ram[0x0998] = 8;
+    sm->read_checks(core, checks);
+    CHECK(checks == std::vector<std::string>{"Bomb"});
+    std::vector<delivery::Owed> owed = {{"Morph Ball","m2","",""}, {"Missile","m1","",""}, {"Missile","m3","Bomb",""}};
+    sm->grant(core, owed);
+    CHECK(ram[0x09A4] == 4 && ram[0x09A2] == 4);
+    CHECK(ram[0x09C8] == 10 && ram[0x09C6] == 10);
+    ram[0x09A2] = 0;   // manually unequip and spend a missile
+    ram[0x09C6] = 9;
+    sm->grant(core, owed);
+    CHECK(ram[0x09A2] == 0 && ram[0x09C6] == 9);
+    ram[0xD870] = ram[0x09C8] = ram[0x09C6] = 0;   // restore an older in-game save
+    sm->grant(core, owed);
+    CHECK(ram[0x09C8] == 5 && ram[0x09C6] == 5);
+
+    // A snapshot with X-Ray already owned and selected, followed by a fresh remote Grapple.
+    const auto word = [&](unsigned addr) { return ram[addr] | (ram[addr + 1] << 8); };
+    ram[0x09A3] = ram[0x09A5] = 0x80;
+    ram[0x09D2] = 5;
+    ram[0xC636] = ram[0xC630] = 0x0F;
+    ram[0xC637] = 0x10;  // a blank tile recolored by the game's HUD selection routine
+    owed.push_back({"X-Ray Scope","m2","",""});
+    owed.push_back({"Grappling Beam","m1","",""});
+    sm->grant(core, owed);
+    CHECK(word(0xC636) == 0x303A && word(0xC638) == 0x703A);
+    CHECK(word(0xC676) == 0x303B && word(0xC678) == 0x703B);
+    CHECK(word(0xC630) == 0x3438 && word(0xC632) == 0x7438);
+    CHECK(word(0xC670) == 0x3439 && word(0xC672) == 0x7439);
+    ram[0x09D2] = 4;
+    sm->grant(core, owed);
+    CHECK(word(0xC636) == 0x303A && word(0xC630) == 0x3438);  // leave installed icons to SM
+}
+
+// The native backend is built separately on the experiment branch. These paths
+// exercise ROM-independent generation when its data and executable are present.
+static void test_sm_setup() {
+    SmSetup wizard;
+    CHECK(wizard.label(0).find("VARIA Randomizer") != std::string::npos);
+    CHECK(wizard.advance() && wizard.rows() == 1 && wizard.choice().preset == "regular");
+    CHECK(randomize::logic_file("m3", wizard.choice()) == "m3.json");
+    CHECK(wizard.back());
+    wizard.change(0, 1);
+    CHECK(wizard.label(0).find("Experimental") != std::string::npos);
+    CHECK(!wizard.back() && wizard.advance() && wizard.rows() == 3);
+    const auto defaults = wizard.choice();
+    CHECK(defaults.preset == "Basic" && defaults.progression == "Normal");
+    CHECK(defaults.map.quality == "Default" && defaults.map.objectives == "Bosses");
+    CHECK(defaults.map.doors == "Ammo" && defaults.map.start == "Ship" && defaults.map.animals == "No");
+    wizard.change(2, -1);
+    CHECK(wizard.choice().map.quality == "Low");
+    CHECK(wizard.advance());
+    wizard.change(0, -1);
+    wizard.change(1, 1);
+    wizard.change(2, 1);
+    CHECK(wizard.label(1).find("Vanilla") != std::string::npos);
+    CHECK(wizard.advance());
+    wizard.change(0, 1);
+    wizard.change(1, -1);
+    CHECK(!wizard.advance());
+    const auto map = wizard.choice().map;
+    CHECK(map.objectives == "None" && map.doors == "Beam" && map.start == "Random" && map.animals == "Random");
+    CHECK(wizard.back() && wizard.back() && wizard.back());
+    wizard.change(0, -1);
+    CHECK(wizard.advance() && wizard.rows() == 1 && wizard.choice().preset == "regular");
+    for (const char *preset : {"veteran", "expert", "master", "newbie", "casual", "regular"}) {
+        wizard.change(0, 1);
+        CHECK(wizard.choice().preset == preset && !randomize::logic_file("m3", wizard.choice()).empty());
+    }
+    CHECK(!wizard.advance());
+    wizard.open(true);
+    CHECK(wizard.back());
+    wizard.change(0, 1);
+    wizard.open(true);
+    CHECK(wizard.rows() == 2 && wizard.choice().map.quality == "Low");
+}
+
+static void test_maprando_seeds() {
+    namespace fs = std::filesystem;
+    const fs::path root(QUADM_SOURCE_DIR);
+    fs::path helper = root / "build" / "quadm-maprando";
+#ifdef _WIN32
+    helper += ".exe";
+#endif
+    if (!fs::is_regular_file(helper)) return;
+    randomize::Dirs dirs;
+    dirs.logic = (root / "data" / "logic").string();
+    for (bool shared : {false, true}) {
+        std::array<randomize::LogicChoice, 4> choices{};
+        if (shared) {
+            choices[2].preset = "Very Hard";
+            choices[2].progression = "Technical";
+            choices[2].map = {"High", "Chozos", "Beam", "Random", "Yes"};
+        }
+        const std::array<bool, 4> games{shared, shared, true, shared};
+        randomize::SharedOptions opts;
+        Json seed;
+        std::string error, spoiler;
+        if (!randomize::make_seed_file(dirs, 4660, games, "test", seed, error, nullptr, true, false,
+                                       true, games, shared ? &opts : nullptr, choices)) {
+            std::fprintf(stderr, "MapRandomizer fixture: %s\n", error.c_str());
+            CHECK(false);
+            return;
+        }
+        const auto &m3 = seed["games"]["m3"];
+        CHECK(m3["placements"].size() == 100 && m3["logic"]["backend"].as_string() == "maprando");
+        const auto &settings = m3["maprando"]["settings"];
+        CHECK(settings["map_settings"]["source"].as_string() == "vanilla" &&
+              settings["quality_of_life_settings"]["item_markers"].as_string() == (shared ? "4-Tiered" : "3-Tiered"));
+        CHECK(settings["item_progression_settings"]["preset"].as_string() == (shared ? "Technical" : "Normal"));
+        CHECK(settings["skill_assumption_settings"]["preset"].as_string() == (shared ? "Very Hard" : "Basic"));
+        CHECK(m3["maprando"]["quality_preset"].as_string() == (shared ? "High" : "Default"));
+        CHECK(settings["objective_settings"]["preset"].as_string() == (shared ? "Chozos" : "Bosses"));
+        CHECK(settings["doors_settings"]["preset"].as_string() == (shared ? "Beam" : "Ammo"));
+        CHECK(settings["start_location_settings"]["mode"].as_string() == (shared ? "Random" : "Ship"));
+        CHECK(m3["maprando"]["plan"]["save_animals"].as_string() == (shared ? "Yes" : "No"));
+        const auto start = m3["maprando"]["plan"]["start_location"]["name"].as_string();
+        CHECK(m3["maprando"]["logic"]["start"]["region"].as_string() == (start == "Ship" ? "Landing Site" : start));
+        bool foreign = false;
+        for (const auto &[name, p] : m3["placements"].members()) {
+            CHECK(m3["maprando"]["logic"]["locations"][name]["id"].is_number());
+            if (p["game"].as_string() != "m3") foreign = true;
+        }
+        CHECK(foreign == shared);
+        if (!shared) {
+            Json replay;
+            CHECK(randomize::make_seed_file(dirs, 4660, games, "test", replay, error, nullptr, true, false,
+                                            true, games, nullptr, choices) && replay.dump() == seed.dump());
+        }
+        hint::RegionHints hints;
+        CHECK(hints.load(dirs.logic, seed, error) && randomize::spoiler_text(dirs, seed, spoiler, error));
+        CHECK(spoiler.find(shared ? "MapRandomizer (Very Hard / Technical" : "MapRandomizer (Basic / Normal") != std::string::npos);
+    }
+}
+
 // Multi-world delivery: the ledger, what each game is owed, and the clients' data (when fetched).
 // The next-item hint (#36, #56) only names what is reachable with the items received; majors
 // first, then the first copy of each expansion type, Metroids only once they are all a game still
@@ -1241,7 +1409,7 @@ static void test_hint() {
         if (!std::filesystem::exists(dirs.logic + "/" + tag + ".json")) return;
     Json seed;
     std::string err;
-    CHECK(randomize::make_seed_file(dirs, 7, {true, true, true, true}, "test", seed, err, nullptr, true));
+    CHECK(make_varia_fixture(dirs, 7, {true, true, true, true}, "test", seed, err, nullptr, true));
     hint::RegionHints station;
     CHECK(station.load(dirs.logic, seed, err));
     const auto &infants = station.fusion_stations().at(mf::HintStation::OperationsDeck);
@@ -2078,7 +2246,7 @@ static void test_tracker() {
 
     // single-world: counts from the checked locations
     Json seed;
-    CHECK(randomize::make_seed_file(dirs, 7, {true, true, true, true}, "test", seed, err));
+    CHECK(make_varia_fixture(dirs, 7, {true, true, true, true}, "test", seed, err));
     delivery::Ledger ledger;
     std::map<std::string, int> want;
     int added = 0;
@@ -2098,7 +2266,7 @@ static void test_tracker() {
     // shared majors: a group found once counts for every game it's in
     randomize::SharedOptions opts;
     Json sm;
-    CHECK(randomize::make_seed_file(dirs, 5, {true, true, true, true}, "test", sm, err, nullptr, true, false, true,
+    CHECK(make_varia_fixture(dirs, 5, {true, true, true, true}, "test", sm, err, nullptr, true, false, true,
                                     {true, true, true, true}, &opts));
     delivery::Ledger sl;
     for (const auto &[tag, g] : sm["games"].members())
@@ -2181,7 +2349,7 @@ static void test_shared_majors() {
     std::string err;
     randomize::SharedOptions opts;
     Json seed;
-    CHECK(randomize::make_seed_file(dirs, 5, {true, true, true, true}, "test", seed, err, nullptr, true, false, true,
+    CHECK(make_varia_fixture(dirs, 5, {true, true, true, true}, "test", seed, err, nullptr, true, false, true,
                                     {true, true, true, true}, &opts));
     CHECK(seed["mode"].as_string() == "shared_majors" && seed["freed_checks"].as_string() == "empty");
     const Json &table = seed["shared_majors"];
@@ -2221,7 +2389,7 @@ static void test_shared_majors() {
 
     opts.freed_ammo = true;   // the freed checks hold ammo instead
     Json ammo;
-    CHECK(randomize::make_seed_file(dirs, 5, {true, true, true, true}, "test", ammo, err, nullptr, true, false, true,
+    CHECK(make_varia_fixture(dirs, 5, {true, true, true, true}, "test", ammo, err, nullptr, true, false, true,
                                     {true, true, true, true}, &opts));
     size_t none = 0;
     for (const auto &[tag, g] : ammo["games"].members())
@@ -2229,11 +2397,11 @@ static void test_shared_majors() {
     CHECK(none == 0 && ammo["freed_checks"].as_string() == "ammo");
 
     Json two;   // two games: only what both have is shared; Morph Ball anywhere (early_anywhere)
-    CHECK(randomize::make_seed_file(dirs, 5, {true, false, false, true}, "test", two, err, nullptr, true, true, true,
+    CHECK(make_varia_fixture(dirs, 5, {true, false, false, true}, "test", two, err, nullptr, true, true, true,
                                     {true, false, false, true}, &opts));
     CHECK(two["shared_majors"]["Morph Ball"]["m4"].is_string() && !two["shared_majors"]["Spring Ball"].is_object());
     CHECK(two["early_items"].as_string() == "anywhere");
-    CHECK(!randomize::make_seed_file(dirs, 5, {true, true, true, true}, "test", two, err, nullptr, false, false, true,
+    CHECK(!make_varia_fixture(dirs, 5, {true, true, true, true}, "test", two, err, nullptr, false, false, true,
                                      {true, true, true, true}, &opts));   // needs a pooled seed
 }
 
@@ -2246,9 +2414,9 @@ static void test_release() {
         if (!std::filesystem::exists(dirs.logic + "/" + tag + ".json")) return;
     Json seed, kept;
     std::string err;
-    CHECK(randomize::make_seed_file(dirs, 9, {true, true, true, true}, "test", seed, err, nullptr, true));
+    CHECK(make_varia_fixture(dirs, 9, {true, true, true, true}, "test", seed, err, nullptr, true));
     CHECK(seed["release"].as_string() == "on_goal" && delivery::release_on_goal(seed));
-    CHECK(randomize::make_seed_file(dirs, 9, {true, true, true, true}, "test", kept, err, nullptr, true, false, false));
+    CHECK(make_varia_fixture(dirs, 9, {true, true, true, true}, "test", kept, err, nullptr, true, false, false));
     CHECK(kept["release"].as_string() == "off" && !delivery::release_on_goal(kept));
     Json old = seed;   // seeds from before the setting release
     old.set("release", Json());
@@ -2318,7 +2486,7 @@ static void test_delivery() {
     std::string err;
     for (const char *tag : {"m1", "m2", "m3", "m4"})
         if (!std::filesystem::exists(dirs.logic + "/" + tag + ".json")) return;
-    CHECK(randomize::make_seed_file(dirs, 42, {true, true, true, true}, "test", seed, err, nullptr, true));
+    CHECK(make_varia_fixture(dirs, 42, {true, true, true, true}, "test", seed, err, nullptr, true));
     // check every location of m3 and m1, in that order
     delivery::Ledger ledger;
     for (const char *tag : {"m3", "m1"})
@@ -2540,7 +2708,7 @@ static void test_fill() {
     if (all)
         for (uint64_t seed = 1; seed <= 3; ++seed) {
             Json doc;
-            bool ok = randomize::make_seed_file(dirs, seed, {true, true, true, true}, "test", doc, err, nullptr, true);
+            bool ok = make_varia_fixture(dirs, seed, {true, true, true, true}, "test", doc, err, nullptr, true);
             if (!ok) std::fprintf(stderr, "multi seed %llu: %s\n", static_cast<unsigned long long>(seed), err.c_str());
             CHECK(ok);
             CHECK(doc["mode"].as_string() == "multi_world_pool");
@@ -2595,6 +2763,8 @@ int main(int argc, char **argv) {
     test_hint();
     test_region_hints();
     test_logic_presets();
+    test_sm_setup();
+    test_maprando_seeds();
     test_release();
     test_shared_majors();
     test_uat();
@@ -2627,6 +2797,7 @@ int main(int argc, char **argv) {
 #endif
     if (argc > 1) {
         test_host(argv[1]);
+        test_maprando_delivery(argv[1]);
         test_fullpath(argv[1]);
         test_travel(argv[1]);
         test_fusion_hint_stations(argv[1]);

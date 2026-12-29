@@ -24,7 +24,7 @@ bool write_resume(const std::string &path, const ResumeState &r);
 bool read_resume(const std::string &path, ResumeState &r);
 
 // Snapshot the running game (call right after an in-game save has settled).
-bool capture_resume(const LibretroCore &core, ResumeState &out);
+bool capture_resume(const LibretroCore &core, ResumeState &out, size_t save_limit = SIZE_MAX);
 
 // Restores `r` if it belongs to this core build and this save RAM. `why` explains a refusal.
 bool apply_resume(LibretroCore &core, const ResumeState &r, std::string &why);

@@ -35,6 +35,7 @@ add_library(quadm_core STATIC
   src/mzm_patch.cpp
   src/mf_patch.cpp
   src/sm_patch.cpp
+  src/maprando.cpp
   src/randomize.cpp
   src/delivery.cpp
   src/sprites.cpp

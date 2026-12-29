@@ -30,6 +30,7 @@
 #include "delivery.h"
 #include "hint.h"
 #include "randomize.h"
+#include "sm_setup.h"
 #include "input.h"
 #include "libretro_host.h"
 #include "mf_patch.h"
@@ -511,6 +512,19 @@ public:
             if (report) std::fprintf(stderr, "%s: %s\n", game_name(slot.id), resume_status_.c_str());
         }
         home_ = home_spec(slot.id);
+        SeedRecord record;
+        maprando_running_ = slot.id == GameId::M3 && record_for(ctx_slot_, record) && record.sm_maprando;
+        if (maprando_running_) {
+            // stats.asm increments this word at a station or ship save. The
+            // adjacent global play timer changes even while no save is in progress.
+            home_.save_begin = 0x1E14;
+            home_.save_end = 0x1E16;
+            // The custom ship start uses its own load-station index. A save in
+            // Landing Site itself can only be the ship.
+            home_.station_addr = 0x079B;
+            home_.home_station = 0x91F8;
+            home_.location_label = "room";
+        }
         watch_.reset(core_, home_);
         start_delivery(slot.tag);
         copy_save_ram(sram_copy_);
@@ -815,6 +829,8 @@ public:
                 case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: raw_select_ = true; break;
                 case SDL_SCANCODE_UP: raw_up_ = true; break;
                 case SDL_SCANCODE_DOWN: raw_down_ = true; break;
+                case SDL_SCANCODE_LEFT: raw_left_ = true; break;
+                case SDL_SCANCODE_RIGHT: raw_right_ = true; break;
                 default: break;
                 }
             }
@@ -850,7 +866,7 @@ public:
         if (screen_ != Screen::None) {
             sample_play_clock(false);
             if (!screen_input()) return false;
-            raw_select_ = raw_up_ = raw_down_ = raw_back_ = false;
+            raw_select_ = raw_up_ = raw_down_ = raw_left_ = raw_right_ = raw_back_ = false;
             if (menu_open_ && external_running()) poll_external();
             update_title_music();
             update_visibility();
@@ -1277,7 +1293,7 @@ private:
     // --- New Game: logic presets (DECISIONS.md #48-#50) ----------------------------------------
     // One screen per chosen game that has presets, in game order, after "choose the games"; a game
     // left out skips its screen. Zero Mission: Easy / Medium / Hard and the bosses goal; AM2R:
-    // Medium / Hard (#57); Super Metroid: VARIA's six; Fusion: Easy / Medium / Hard. Vanilla
+    // Medium / Hard (#57); Super Metroid: backend and presets; Fusion: Easy / Medium / Hard. Vanilla
     // randomizes nothing, so it has none.
     std::vector<size_t> logic_games() const {
         std::vector<size_t> v;
@@ -1297,10 +1313,13 @@ private:
         return 0;
     }
     // The logic screen for one game.
-    void open_logic(size_t game) {
+    void open_logic(size_t game, bool from_next = false) {
         logic_game_ = game;
         screen_ = Screen::NewLogic;
-        screen_cursor_ = preset_row();
+        if (g_slots[game].id == GameId::M3) {
+            sm_setup_.open(from_next);
+            screen_cursor_ = from_next ? sm_setup_.rows() : 0;
+        } else screen_cursor_ = preset_row();
     }
     // The screen after the logic screens (or "choose the games" without them).
     void after_logic() {
@@ -1324,13 +1343,13 @@ private:
         size_t prev = SIZE_MAX;
         for (size_t g : logic_games())
             if (g < logic_game_) prev = g;
-        if (prev != SIZE_MAX) open_logic(prev);
+        if (prev != SIZE_MAX) open_logic(prev, true);
         else screen_ = Screen::NewGames, screen_cursor_ = 4;
     }
     // The screen before the mode's own questions: the last logic screen, else the games.
     void back_to_logic() {
         const auto g = logic_games();
-        if (!g.empty()) open_logic(g.back());
+        if (!g.empty()) open_logic(g.back(), true);
         else screen_ = Screen::NewGames, screen_cursor_ = 4;
     }
 
@@ -1729,7 +1748,7 @@ private:
         mw_tick_ = 0;
         if (!delivery_open(ctx_slot_) || !mw_seed_["games"][tag]["randomized"].as_bool()) return;
         std::string err;
-        mw_client_ = delivery::make_client(tag, {dirs_.patch, dirs_.deps}, err);
+        mw_client_ = delivery::make_client(tag, {dirs_.patch, dirs_.deps}, err, mw_seed_["games"][tag]["maprando"].is_object());
         if (!mw_client_) std::fprintf(stderr, "delivery: %s\n", err.c_str());
         mw_tag_ = tag;
     }
@@ -1749,14 +1768,16 @@ private:
             const Json &p = placements[n];
             if (!p.is_object() || !ledger_.add(tag, n)) continue;
             grew = true;
-            print_terminal_hints(region_hints_.at(tag, n));
+            const auto &hints = region_hints_.at(tag, n);
             if (p["game"].as_string() == "ap")   // another player's (#62)
                 std::fprintf(stderr, "delivery: %s found %s's %s at %s\n", delivery::game_title(tag),
                              p["player"].as_string().c_str(), p["item"].as_string().c_str(), n.c_str());
-            else if (p["shared"].is_string() || p["game"].as_string() != tag) {
+            else if (!hints.empty() || p["shared"].is_string() || p["game"].as_string() != tag) {
                 std::fprintf(stderr, "delivery: %s found %s at %s\n", delivery::game_title(tag),
                              delivery::found_item_label(p).c_str(), n.c_str());
             }
+            // Keep the box directly below the check that triggered it, even for a native pickup.
+            print_terminal_hints(hints);
         }
         if (grew) {
             std::string err;
@@ -2055,7 +2076,7 @@ private:
         return true;
     }
 
-    bool randomize_slot(int n, const SeedRecord &rec) {
+    bool randomize_slot(int n, SeedRecord &rec) {
         auto fail = [&](const std::string &why) { return slot_failed(n, why); };
         if (!slot_ready_for(n, rec)) return false;
         Json seed;
@@ -2066,6 +2087,7 @@ private:
         shared.freed_ammo = new_freed_ammo_;
         const bool sm = rec.mode == Mode::SharedMajors;
         std::array<randomize::LogicChoice, 4> logic = new_logic_;   // #48, #49: only the games with screens
+        logic[2] = sm_setup_.choice();
         for (size_t i = 0; i < logic.size(); ++i)
             if (!new_games_[i]) logic[i] = {};
         if (!randomize::make_seed_file(dirs_, rec.seed, rec.randomized, version_, seed, err, &log,
@@ -2074,6 +2096,7 @@ private:
                                        new_release_, rec.played,
                                        sm ? &shared : nullptr, logic))
             return fail("seed generation failed: " + err);
+        rec.sm_maprando = seed["games"]["m3"]["maprando"].is_object();
         if (pooled(rec.mode)) {
             seed.set("region_hints", new_item_hints_ != ItemHints::Off);
             if (new_item_hints_ == ItemHints::Precise) seed.set("hint_detail", "precise");
@@ -2322,14 +2345,11 @@ private:
                      {"Medium", "Beginner wall jumps and shinesparks; bosses with fewer Missiles and Energy Tanks",
                       true},
                      {"Hard", "Advanced wall jumps and shinesparks; expert combat: bosses with the bare minimum", true}};
-            } else {   // Super Metroid: VARIA's presets, in VARIA's words
-                c = {{"Newbie", "New to randomizers, but finished Super Metroid 100% and knows the basics (wall jump, "
-                                "shinespark, mid-air morph)", true},
-                     {"Casual", "Occasional rando player: no hell runs or suitless Maridia, some easy tricks", true},
-                     {"Regular", "Plays rando regularly: knows many tricks that open up the game", true},
-                     {"Veteran", "Experienced rando player: harder everything, some tougher tricks", true},
-                     {"Expert", "Knows almost all tricks: full suitless Maridia, Lower Norfair hell runs, etc.", true},
-                     {"Master", "Everything on hardest, all tricks known", true}};
+            } else {
+                for (int i = 0; i < sm_setup_.rows(); ++i)
+                    c.push_back({sm_setup_.label(i), sm_setup_.detail(i), true});
+                c.push_back({"Continue", "", true});
+                break;
             }
             c[size_t(preset_row())].label += " (chosen)";
             break;
@@ -2399,8 +2419,10 @@ private:
         if (!f) return SlotState::Empty;
         const std::vector<uint8_t> sram((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
         if (own_files(g, n)) {   // the slot's own save file: any in-game file counts
+            SeedRecord rec;
+            const bool maprando = g.id == GameId::M3 && record_for(n, rec) && rec.sm_maprando;
             for (int file = 1; file <= kSlots; ++file)
-                if (slot_has_data(g.id, sram.data(), sram.size(), file)) return SlotState::Saved;
+                if (slot_has_data(g.id, sram.data(), sram.size(), file, maprando)) return SlotState::Saved;
             return SlotState::Empty;
         }
         return slot_has_data(g.id, sram.data(), sram.size(), n) ? SlotState::Saved : SlotState::Empty;
@@ -2527,6 +2549,11 @@ private:
         };
         if (edge(RETRO_DEVICE_ID_JOYPAD_UP) || (raw_up_ && !now_[RETRO_DEVICE_ID_JOYPAD_UP])) step(-1);
         if (edge(RETRO_DEVICE_ID_JOYPAD_DOWN) || (raw_down_ && !now_[RETRO_DEVICE_ID_JOYPAD_DOWN])) step(1);
+        if (screen_ == Screen::NewLogic && g_slots[logic_game_].id == GameId::M3) {
+            const int delta = int(raw_right_ || edge(RETRO_DEVICE_ID_JOYPAD_RIGHT)) -
+                              int(raw_left_ || edge(RETRO_DEVICE_ID_JOYPAD_LEFT));
+            sm_setup_.change(screen_cursor_, delta);
+        }
         if (screen_ == Screen::Options && screen_cursor_ == WindowSizeRow) {
             if (edge(RETRO_DEVICE_ID_JOYPAD_LEFT)) change_window_scale(-1);
             if (edge(RETRO_DEVICE_ID_JOYPAD_RIGHT)) change_window_scale(1);
@@ -2561,7 +2588,10 @@ private:
             else if (screen_ == Screen::NewRegionHints || screen_ == Screen::NewGames)
                 screen_ = Screen::NewMode, screen_cursor_ = new_mode_ == Mode::SharedMajors ? 3 : new_mode_ == Mode::MultiWorldPool ? 2
                                                            : new_mode_ == Mode::SingleWorldPool ? 1 : 0;
-            else if (screen_ == Screen::NewLogic) previous_logic();
+            else if (screen_ == Screen::NewLogic) {
+                if (g_slots[logic_game_].id == GameId::M3 && sm_setup_.back()) screen_cursor_ = sm_setup_.rows();
+                else previous_logic();
+            }
             else if (screen_ == Screen::NewRelease) back_to_logic();
             else if (screen_ == Screen::NewMorph) screen_ = Screen::NewRelease, screen_cursor_ = new_release_ ? 0 : 1;
             else if (screen_ == Screen::NewFreed) {
@@ -2580,8 +2610,11 @@ private:
         switch (screen_) {
         case Screen::Main:
             if (screen_cursor_ == 3) return false;   // Quit Game
-            if (screen_cursor_ == 0) screen_ = Screen::NewPlay, screen_cursor_ = 0;
-            else if (screen_cursor_ == 1) screen_ = Screen::LoadSlot, screen_cursor_ = 0;
+            if (screen_cursor_ == 0) {
+                sm_setup_ = SmSetup{};
+                screen_ = Screen::NewPlay;
+                screen_cursor_ = 0;
+            } else if (screen_cursor_ == 1) screen_ = Screen::LoadSlot, screen_cursor_ = 0;
             else if (screen_cursor_ == 2) open_options();
             else if (screen_cursor_ == 4) open_credits();
             break;
@@ -2666,7 +2699,11 @@ private:
             }
             break;
         case Screen::NewLogic:   // the presets (A picks and goes on); Zero Mission's last row: the goal
-            if (size_t(screen_cursor_) < logic_presets_here().size()) {
+            if (g_slots[logic_game_].id == GameId::M3) {
+                if (screen_cursor_ < sm_setup_.rows()) ++screen_cursor_;
+                else if (sm_setup_.advance()) screen_cursor_ = 0;
+                else next_logic();
+            } else if (size_t(screen_cursor_) < logic_presets_here().size()) {
                 new_logic_[logic_game_].preset = logic_presets_here()[size_t(screen_cursor_)];
                 next_logic();
             } else {
@@ -3026,7 +3063,8 @@ private:
             break;
         case Screen::NewLogic:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
-            list(centered(heading_y, std::string("New Game: ") + short_name(g_slots[logic_game_].id) + "'s logic") + 6.0f,
+            list(centered(heading_y, g_slots[logic_game_].id == GameId::M3 ? sm_setup_.heading() :
+                                   std::string("New Game: ") + short_name(g_slots[logic_game_].id) + "'s logic") + 6.0f,
                  screen_choices(), true);
             break;
         case Screen::NewRelease:
@@ -3140,6 +3178,7 @@ private:
         centered(footer_y, screen_ == Screen::Working ? "Please wait"
                              : screen_ == Screen::Title ? "Enter / Start"
                              : screen_ == Screen::Bind ? "Binding an input another button has swaps the two"
+                             : screen_ == Screen::NewLogic && g_slots[logic_game_].id == GameId::M3 ? "Left/Right: change   A: next   B: back"
                                                         : "A/Start: select   B: back");
         if (screen_ == Screen::Main) {
             const std::string release = "v" + version_;
@@ -3739,14 +3778,19 @@ private:
         // Which file the game just saved to: the one whose region of save RAM changed.
         std::vector<uint8_t> now;
         copy_save_ram(now);
-        const int file = changed_slot(current_->id, sram_copy_.data(), sram_copy_.size(), now.data(), now.size());
-        const bool new_file = file && !slot_has_data(current_->id, sram_copy_.data(), sram_copy_.size(), file);
+        // MapRandomizer records the most recent rotating file at $70:1FEC.
+        const int file = maprando_running_ && now.size() > 0x1FED && now[0x1FEC] < kSlots
+            ? 1 + now[0x1FEC] : changed_slot(current_->id, sram_copy_.data(), sram_copy_.size(), now.data(), now.size());
+        const bool new_file = file && !slot_has_data(current_->id, sram_copy_.data(), sram_copy_.size(), file, maprando_running_);
         if (file) active_file_ = file;
         if (active_file_ < 1) active_file_ = 1;
         sram_copy_ = std::move(now);
         if (opt_.vanilla_saves || !current_) return new_file;
         ResumeState snap;
-        const bool saved = capture_resume(core_, snap) && write_resume(resume_path(*current_, ctx_slot_, active_file_).string(), snap);
+        // Only the save files identify a MapRandomizer resume. Its global play
+        // timer and optional quick saves continue changing after we take it.
+        const bool saved = capture_resume(core_, snap, maprando_running_ ? 0x1E10 : SIZE_MAX) &&
+                           write_resume(resume_path(*current_, ctx_slot_, active_file_).string(), snap);
         if (saved)
             resume_status_ = "snapshot taken at last save (file " + std::to_string(active_file_) + ")";
         else
@@ -4177,6 +4221,7 @@ private:
     am2r::SaveWatch save_watch_;
     am2r::SaveInfo last_save_;
     int last_save_slot_ = 0;
+    bool maprando_running_ = false;
     bool link_seen_ = false;
     bool window_shown_ = true;
     int raise_tries_ = 20;      // at start too: the window may open without focus (the user, 2026-11-22)
@@ -4243,6 +4288,7 @@ private:
     bool esc_back_ = false;
     bool focused_ = true;            // the hub window has keyboard focus (emulation pauses without it)
     bool raw_back_ = false, raw_select_ = false, raw_up_ = false, raw_down_ = false;   // keys the screens always obey
+    bool raw_left_ = false, raw_right_ = false;
     unsigned bind_target_ = 0;       // console button being rebound (Screen::Bind)
     int bind_row_ = 0;
     uint64_t bind_started_ = 0;
@@ -4271,6 +4317,7 @@ private:
     bool new_freed_ammo_ = false;       // New Game, shared majors: freed checks hold ammo, not nothing
     std::array<bool, 4> new_games_{true, true, true, true};   // New Game: the games played (#40)
     std::array<randomize::LogicChoice, 4> new_logic_{};   // New Game: each game's logic preset (#48, #49)
+    SmSetup sm_setup_;
     size_t logic_game_ = 0;                               // the game the logic screen is for
     SeedRecord seed_;         // the playing slot's record
     int play_slot_ = 0;       // QuadM slot being played; 0 = development path (no record)

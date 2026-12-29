@@ -36,21 +36,29 @@ struct SharedOptions {
 
 // Logic presets (DECISIONS.md #48, #49): a game's logic file in data/logic for a preset. Zero
 // Mission has easy / medium / hard and the bosses goal (m1.json is medium with Mecha Ridley open,
-// m1-hard-bosses.json and so on); Super Metroid VARIA's six presets (m3.json is regular, the
-// others m3-<preset>.json); Fusion easy / medium / hard (m4.json is easy, as before, though New
+// m1-hard-bosses.json and so on); Super Metroid stores its MapRandomizer rules in the seed.
+// Fusion has easy / medium / hard (m4.json is easy, as before, though New
 // Game defaults to medium: m4-medium.json, m4-hard.json; #50); AM2R medium / hard (m2.json is
 // hard, the apworld's own rules; New Game defaults to medium, m2-medium.json; #57).
 struct LogicChoice {
-    std::string preset;     // "": the game's default (Super Metroid regular, the others medium)
+    std::string preset;     // "": the game's default (Basic skill for Super Metroid)
     bool bosses = false;    // Zero Mission: Mecha Ridley's door needs the bosses
+    struct MapOptions {
+        std::string quality = "Default", objectives = "Bosses", doors = "Ammo";
+        std::string start = "Ship", animals = "No";
+    };
+    std::string progression{}; // MapRandomizer item progression, default Normal
+    MapOptions map{};
 };
 // A game's presets, easiest first, and its default; none for a game without presets.
 const std::vector<std::string> &logic_presets(const std::string &tag);
+const std::vector<std::string> &sm_progression_presets();
 std::string default_preset(const std::string &tag);
 std::string base_preset(const std::string &tag);   // the preset in <tag>.json
 std::string logic_file(const std::string &tag, const LogicChoice &choice);
-// The logic file a seed's game was filled with (its "logic.file"; <tag>.json for an older seed).
+// An empty filename denotes seed-specific MapRandomizer rules. read_seed_logic handles both forms.
 std::string seed_logic_file(const Json &seed, const std::string &tag);
+bool read_seed_logic(const std::string &dir, const Json &seed, const std::string &tag, Json &doc, std::string &err);
 
 // A seed file: each game in `randomized` (indexed m1..m4) is filled from its logic; the others
 // are written as {"randomized": false}, plus "played": false for a game `played` turns off

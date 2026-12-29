@@ -80,3 +80,24 @@ Extraction order, easiest first: Fusion, Super Metroid, Zero Mission, AM2R.
 - [x] Multisquared's license covers a multi-game randomizer that includes AM2R (Lojemiru and
       TheyCallMeXander, rm-steele/AM2R-Multisquared issue #1, 2026-11-17; DECISIONS.md #34)
 - [x] Release gate for the QuadM tweak: closed by the user on the strength of #34 (2026-11-17)
+
+## Experimental Super Metroid MapRandomizer backend
+
+The local backend uses [MapRandomizer revision dbeaac3](https://github.com/blkerby/MapRandomizer/tree/dbeaac351c4e758970c51db5951c11ac9299ca4c).
+Its root MIT license credits maddo and kyleb (2023) and requires the copyright and permission
+notices to accompany copies or substantial portions. QuadM retains the full notice, including
+the upstream exception for subdirectories with their own licenses. [Upstream license](https://github.com/blkerby/MapRandomizer/blob/dbeaac351c4e758970c51db5951c11ac9299ca4c/LICENSE)
+
+The MIT terms for that code are compatible with QuadM's GPLv3 license.
+[GNU's GPLv3 compatibility guide](https://www.gnu.org/licenses/quick-guide-gplv3.pdf#page=4)
+
+The pinned sm-json-data logic credits the A Link to the Past Randomizer and Super Metroid
+Randomizer communities under CC BY 4.0. QuadM converts traversal results into local seed rules.
+[sm-json-data attribution](https://github.com/vg-json-data/sm-json-data/blob/a642b828e54263c9dc2f623c6ea02a4a9adea296/LICENSE.md)
+
+The lznint compression library by NobodyNada uses CC0 1.0. [lznint license](https://github.com/NobodyNada/lznint/blob/2005ae96bd5c600cbc5c62e042233443da06e233/LICENSE)
+
+Copies of these notices ship in
+`data/credits/licenses`. Third-party assets such as Mosaic require their own distribution review
+before packaging the experimental backend. MapRandomizer's contributor credits appear in
+QuadM's Super Metroid credits. [Upstream credits](https://maprando.com/about#credits)

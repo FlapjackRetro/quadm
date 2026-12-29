@@ -90,9 +90,9 @@ bool read_resume(const std::string &path, ResumeState &r) {
     return true;
 }
 
-bool capture_resume(const LibretroCore &core, ResumeState &out) {
-    out.save_ram_size = save_ram_size(core);
-    out.save_ram_hash = save_ram_hash(core);
+bool capture_resume(const LibretroCore &core, ResumeState &out, size_t save_limit) {
+    out.save_ram_size = std::min(save_ram_size(core), save_limit);
+    out.save_ram_hash = save_ram_hash(core, out.save_ram_size);
     out.core_name = core.system_info().library_name ? core.system_info().library_name : "";
     out.core_version = core.system_info().library_version ? core.system_info().library_version : "";
     return core.save_state(out.state);

@@ -46,6 +46,7 @@ struct SeedRecord {
     std::string am2r = "community-updates";   // AM2R variant (DECISIONS.md #14)
     std::string created;                      // ISO 8601, local time
     std::string quadm_version;
+    bool sm_maprando = false;   // SM's rotating in-game save files use MapRandomizer's layout
     bool adopted = false;                     // made for saves that predate seed records
     // Archipelago (DECISIONS.md #61): the room the seed came from; empty for a local seed. The
     // password isn't kept: it's asked for again when the hub connects.

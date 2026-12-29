@@ -6,6 +6,7 @@
 
 #include "fill.h"
 #include "logic.h"
+#include "maprando.h"
 #include "mf_patch.h"
 #include "mzm_patch.h"
 #include "seed.h"
@@ -14,6 +15,7 @@
 
 #include <chrono>
 #include <cctype>
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -106,7 +108,7 @@ bool load_shared(const Dirs &dirs, fill::World &world, Json &table, std::string 
 bool fill_multi(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &randomized, Json &games_json,
                 std::vector<std::vector<std::string>> &spheres, std::string &err, std::vector<std::string> *log,
                 bool early_anywhere, const SharedOptions *shared, Json *shared_table,
-                const std::array<LogicChoice, 4> &logic) {
+                const std::array<LogicChoice, 4> &logic, const Json &maprando) {
     std::vector<std::unique_ptr<LoadedGame>> loaded;
     std::vector<std::string> files;
     fill::World world;
@@ -116,7 +118,9 @@ bool fill_multi(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &rand
         if (!randomized[gi]) continue;   // make_seed_file writes it
         loaded.push_back(std::make_unique<LoadedGame>());
         files.push_back(logic_file(tag, logic[gi]));
-        if (!load_logic(dirs, files.back(), *loaded.back(), err)) return false;
+        if (tag == "m3" && maprando.is_object()) {
+            if (!logic::load_game(maprando["logic"], loaded.back()->game, err)) return false;
+        } else if (!load_logic(dirs, files.back(), *loaded.back(), err)) return false;
     }
     for (auto &lg : loaded) {
         world.games.push_back(&lg->game);
@@ -156,23 +160,28 @@ bool fill_multi(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &rand
 // (randomize.h) The logic presets a game offers, easiest first (none: one logic file).
 const std::vector<std::string> &logic_presets(const std::string &tag) {
     static const std::vector<std::string> m1 = {"easy", "medium", "hard"};   // DECISIONS.md #48
-    static const std::vector<std::string> m3 = {"newbie", "casual", "regular", "veteran", "expert", "master"};   // #49
+    static const std::vector<std::string> m3 = {"Basic", "Medium", "Hard", "Very Hard", "Expert", "Extreme"};
     static const std::vector<std::string> m4 = {"easy", "medium", "hard"};   // #50
     static const std::vector<std::string> m2 = {"medium", "hard"};           // #57
     static const std::vector<std::string> none;
     return tag == "m1" ? m1 : tag == "m2" ? m2 : tag == "m3" ? m3 : tag == "m4" ? m4 : none;
 }
 
+const std::vector<std::string> &sm_progression_presets() {
+    static const std::vector<std::string> presets = {"Normal", "Tricky", "Technical", "Challenge"};
+    return presets;
+}
+
 // (randomize.h) The preset New Game starts on.
 std::string default_preset(const std::string &tag) {
-    return tag == "m1" || tag == "m2" || tag == "m4" ? "medium" : tag == "m3" ? "regular" : "";
+    return tag == "m1" || tag == "m2" || tag == "m4" ? "medium" : tag == "m3" ? "Basic" : "";
 }
 
 // The preset in <tag>.json: the logic the game had before it had presets, so a seed that names
 // <tag>.json keeps meaning what it was filled with. Fusion's default moved to Medium (#50) while
 // m4.json stays Easy; AM2R's is Medium (#57) while m2.json stays the apworld's own, Hard.
 std::string base_preset(const std::string &tag) {
-    return tag == "m4" ? "easy" : tag == "m2" ? "hard" : default_preset(tag);
+    return tag == "m4" ? "easy" : tag == "m2" ? "hard" : tag == "m3" ? "regular" : default_preset(tag);
 }
 
 // (randomize.h) The file for a choice: <tag>[-preset][-bosses].json, with the preset left
@@ -180,14 +189,25 @@ std::string base_preset(const std::string &tag) {
 std::string logic_file(const std::string &tag, const LogicChoice &c) {
     if (logic_presets(tag).empty()) return tag + ".json";
     const std::string preset = c.preset.empty() ? default_preset(tag) : c.preset;
+    if (tag == "m3") {
+        static const std::vector<std::string> varia = {"newbie", "casual", "regular", "veteran", "expert", "master"};
+        if (std::find(varia.begin(), varia.end(), preset) == varia.end()) return {};
+    }
     return tag + (preset == base_preset(tag) ? "" : "-" + preset) + (tag == "m1" && c.bosses ? "-bosses" : "") +
            ".json";
 }
 
 // (randomize.h) The logic file a seed's game was filled with (older seeds: <tag>.json).
 std::string seed_logic_file(const Json &seed, const std::string &tag) {
+    if (tag == "m3" && seed["games"][tag]["maprando"].is_object()) return {};
     const Json &f = seed["games"][tag]["logic"]["file"];
     return f.is_string() && !f.as_string().empty() ? f.as_string() : tag + ".json";
+}
+
+bool read_seed_logic(const std::string &dir, const Json &seed, const std::string &tag, Json &doc, std::string &err) {
+    const Json &embedded = seed["games"][tag]["maprando"]["logic"];
+    if (tag == "m3" && embedded.is_object()) { doc = embedded; return true; }
+    return read_json_file(dir + "/" + seed_logic_file(seed, tag), doc, err);
 }
 
 // (randomize.h) Builds the seed document: settings, every game's placements (or
@@ -211,10 +231,21 @@ bool make_seed_file(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &
     doc.set("travel_logic", "realistic");
     doc.set("quadm_version", quadm_version);
     Json games_json = Json::object();
+    Json mr;
+    const std::string sm_choice = logic[2].preset.empty() ? default_preset("m3") : logic[2].preset;
+    if (rand[2] && logic_file("m3", logic[2]).empty()) {
+        // The first experiment exposed two Basic profiles via --m3-logic.
+        const std::string skill = sm_choice == "maprando" || sm_choice == "maprando-technical" ? "Basic" : sm_choice;
+        const std::string progression = logic[2].progression.empty()
+            ? (sm_choice == "maprando-technical" ? "Technical" : "Normal") : logic[2].progression;
+        if (!maprando::generate(dirs, seed_text, skill, progression, logic[2].map, mr, err)) return false;
+        if (log) log->push_back("Super Metroid: MapRandomizer, vanilla map, " + skill + " skill, " + progression + " progression");
+    }
+    const bool only_maprando = mr.is_object() && !rand[0] && !rand[1] && !rand[3];
     std::vector<std::vector<std::string>> spheres;
     if (multi_world) {
-        Json shared_table;
-        if (!fill_multi(dirs, seed, rand, games_json, spheres, err, log, early_anywhere, shared, &shared_table, logic))
+        Json shared_table = Json::object();
+        if (!only_maprando && !fill_multi(dirs, seed, rand, games_json, spheres, err, log, early_anywhere, shared, &shared_table, logic, mr))
             return false;
         doc.set("early_items", early_anywhere ? "anywhere" : "own_game_m1");
         doc.set("release", release_on_goal ? "on_goal" : "off");
@@ -222,41 +253,54 @@ bool make_seed_file(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &
             doc.set("freed_checks", shared->freed_ammo ? "ammo" : "empty");
             doc.set("shared_majors", shared_table);
         }
-    } else
+    }
 
-    for (size_t gi = 0; gi < kGameTags.size(); ++gi) {
-        const std::string tag = kGameTags[gi];
-        if (!rand[gi]) continue;   // written below
-        logic::Game g;
-        const std::string file = logic_file(tag, logic[gi]);
-        if (!logic::load_game_file(dirs.logic + "/" + file, g, err)) return false;
-        varia::Bosses bosses;
-        logic::NativeFn native;
-        if (g.uses_natives()) {
-            if (!bosses.load(g.native, g, err)) {
+    if (!multi_world || only_maprando) {
+        for (size_t gi = 0; gi < kGameTags.size(); ++gi) {
+            const std::string tag = kGameTags[gi];
+            if (!rand[gi]) continue;   // written below
+            if (tag == "m3" && mr.is_object()) {
+                Json game = Json::object();
+                game.set("randomized", true);
+                game.set("placements", mr["placements"]);
+                games_json.set(tag, game);
+                for (size_t i = 0; i < mr["spheres"].size(); ++i) {
+                    if (spheres.size() <= i) spheres.resize(i + 1);
+                    for (const auto &ref : mr["spheres"][i].items()) spheres[i].push_back(ref.as_string());
+                }
+                continue;
+            }
+            logic::Game g;
+            const std::string file = logic_file(tag, logic[gi]);
+            if (!logic::load_game_file(dirs.logic + "/" + file, g, err)) return false;
+            varia::Bosses bosses;
+            logic::NativeFn native;
+            if (g.uses_natives()) {
+                if (!bosses.load(g.native, g, err)) {
+                    err = tag + ": " + err;
+                    return false;
+                }
+                native = bosses.native_fn();
+            }
+            fill::Result r;
+            const auto t0 = std::chrono::steady_clock::now();
+            if (!fill::generate(g, game_seed(seed, tag), &native, r, err)) {
                 err = tag + ": " + err;
                 return false;
             }
-            native = bosses.native_fn();
-        }
-        fill::Result r;
-        const auto t0 = std::chrono::steady_clock::now();
-        if (!fill::generate(g, game_seed(seed, tag), &native, r, err)) {
-            err = tag + ": " + err;
-            return false;
-        }
-        if (log) {
-            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-            char line[160];
-            std::snprintf(line, sizeof line, "%s: placed %zu locations in %zu spheres (%d attempt%s, %.0f ms)",
-                          tag.c_str(), static_cast<size_t>(g.location_ids.size()), r.spheres.size(), r.attempts,
-                          r.attempts == 1 ? "" : "s", ms);
-            log->push_back(line);
-        }
-        games_json.set(tag, fill::game_json(g, r, file));
-        for (size_t s = 0; s < r.spheres.size(); ++s) {
-            if (spheres.size() <= s) spheres.resize(s + 1);
-            for (int l : r.spheres[s]) spheres[s].push_back(tag + ":" + g.locations[static_cast<size_t>(l)].name);
+            if (log) {
+                const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+                char line[160];
+                std::snprintf(line, sizeof line, "%s: placed %zu locations in %zu spheres (%d attempt%s, %.0f ms)",
+                              tag.c_str(), static_cast<size_t>(g.location_ids.size()), r.spheres.size(), r.attempts,
+                              r.attempts == 1 ? "" : "s", ms);
+                log->push_back(line);
+            }
+            games_json.set(tag, fill::game_json(g, r, file));
+            for (size_t s = 0; s < r.spheres.size(); ++s) {
+                if (spheres.size() <= s) spheres.resize(s + 1);
+                for (int l : r.spheres[s]) spheres[s].push_back(tag + ":" + g.locations[static_cast<size_t>(l)].name);
+            }
         }
     }
     // the unrandomized games, in tag order like the rest
@@ -264,7 +308,17 @@ bool make_seed_file(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &
     for (size_t gi = 0; gi < kGameTags.size(); ++gi) {
         const std::string tag = kGameTags[gi];
         if (rand[gi]) {
-            all.set(tag, games_json[tag]);
+            Json &game = all.set(tag, games_json[tag]);
+            if (tag == "m3" && mr.is_object()) {
+                Json backend = Json::object();
+                for (const char *key : {"revision", "settings", "plan", "logic"}) backend.set(key, mr[key]);
+                backend.set("quality_preset", logic[2].map.quality);
+                game.set("maprando", backend);
+                Json descriptor = Json::object();
+                descriptor.set("backend", "maprando");
+                descriptor.set("world_version", mr["logic"]["source"]["world_version"]);
+                game.set("logic", descriptor);
+            }
             continue;
         }
         Json g = Json::object();
@@ -295,7 +349,8 @@ bool spoiler_text(const Dirs &dirs, const Json &seed, std::string &out, std::str
     for (const auto &[tag, g] : seed["games"].members()) {
         if (!g["randomized"].as_bool()) continue;
         logic::Game game;
-        if (!logic::load_game_file(dirs.logic + "/" + seed_logic_file(seed, tag), game, err)) return false;
+        Json doc;
+        if (!read_seed_logic(dirs.logic, seed, tag, doc, err) || !logic::load_game(doc, game, err)) return false;
         const auto flags = logic::progression_items(game);
         for (size_t i = 0; i < flags.size(); ++i)
             if (flags[i]) prog[tag].insert(game.items[i]);
@@ -316,6 +371,19 @@ bool spoiler_text(const Dirs &dirs, const Json &seed, std::string &out, std::str
     // each game's logic preset (DECISIONS.md #48): "M1 logic: hard, bosses required"
     for (const auto &[tag, g] : seed["games"].members()) {
         if (!g["randomized"].as_bool()) continue;
+        if (g["maprando"].is_object()) {
+            const auto &settings = g["maprando"]["settings"];
+            o += "M3 logic: MapRandomizer (" + settings["skill_assumption_settings"]["preset"].as_string() +
+                 " / " + settings["item_progression_settings"]["preset"].as_string() +
+                 ", vanilla map, " + settings["quality_of_life_settings"]["item_markers"].as_string() + " item markers)\n";
+            const auto &quality = g["maprando"]["quality_preset"];
+            o += "  Quality of life: " + (quality.is_string() ? quality.as_string() : std::string("Default")) +
+                 ", objectives: " + settings["objective_settings"]["preset"].as_string() +
+                 ", doors: " + settings["doors_settings"]["preset"].as_string() +
+                 ", start: " + settings["start_location_settings"]["mode"].as_string() +
+                 ", save the animals: " + settings["save_animals"].as_string() + "\n";
+            continue;
+        }
         std::string f = seed_logic_file(seed, tag);
         f = f.substr(tag.size(), f.size() - tag.size() - 5);   // "-hard-bosses"
         std::string preset = base_preset(tag), goal;
@@ -409,6 +477,8 @@ bool patch_game(const Dirs &dirs, const std::string &tag, const Json &seed, cons
                mzm::patch_rom(rom, dirs.deps + "/mzm-apworld/patcher/data", input, out, err);
     }
     if (tag == "m3") {
+        if (seed["games"][tag]["maprando"].is_object())
+            return maprando::patch(dirs, seed, rom, out, err);
         Json tmpl;
         return read_json_file(dirs.patch + "/m3.json", tmpl, err) &&
                sm::patch_rom(rom, dirs.deps + "/archipelago/worlds/sm", seed, tmpl, out, err, dirs.sprites);

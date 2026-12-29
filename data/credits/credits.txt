@@ -196,6 +196,182 @@ theonlydude
 z26egors
 Zannick
 
+# MapRandomizer credits from the pinned About page and https://maprando.com/about#credits
+- Super Metroid Map Rando
+~ Design
+Maddo
+kyleb
+~ Generator and escape timing
+Maddo
+~ Spoiler map
+Selicre
+Maddo
+Change
+~ Logic data
+kyleb
+Osse101
+Maddo
+Rushlight
+Minnie Trethewey
+aquanight
+nn357
+DIProgan
+Bokyubi
+Sinth
+~ Strategy videos and animations
+aquanight
+Cruelbeans
+Infinityoverinfinity
+kyleb
+Loptr
+lusername_not_available
+maddo
+Nito
+nn
+NZT
+Osse101
+Sam
+Sinth
+sunwu
+~ Art, palettes and room themes
+kyleb
+Maddo
+AmoebaOfDoom
+Tundain
+chicdead26
+55jedat555
+pirate253
+yuriks
+Vibrant Colors
+selicre
+Sodium
+~ Gameplay, patches and testing
+Kewlan
+aquanight
+karafruit
+Selicre
+123456789you123456789
+Stag Shot
+nn
+AmoebaOfDoom
+Buggmann
+somerando
+NobodyNada
+PJBoy
+~ Strategy demonstrations
+bobbob
+insomniaspeed
+~ Earlier patches and map work
+total
+PJBoy
+strotlog
+ouiche
+Scyzer
+DC
+TestRunner
+MFreak
+Personitis
+theonlydude
+Smiley
+Benox
+Kejardon
+Lioran
+Kazuto
+Stag Shot
+Nodever2
+OmegaDragnet7
+HAMGER
+DarkShock
+~ SpriteSomething
+Artheau
+Minnie Trethewey
+~ Custom sprite artists
+0x00me
+16BitKoala
+_aitchfactor
+Abyss
+Akai Azul
+Albert V
+Aran Jaeger
+ArashiNoKishi
+Artheau
+Auximines
+Bachelorsoft
+Benox50
+Charmander106
+chumpie
+Daltone
+DaWildWildWes
+Dawn
+Dewutt610
+Di10
+DragonKnight
+ferocious_fefe
+Fingers McGee
+Floobus Floofins
+Fredz00z
+FudgeFiddle
+Gala
+Glove
+Involuntarymillenial
+Jonacrab
+Kyzentun
+Little Leaden Hearts
+Looking4Giants
+Lougaroc
+Lunix
+Mattroid
+mccad00
+Metaquarius
+MM102
+mm2nescartridge
+MoeChicken
+Munchy
+Nintoaster
+Omnomnius
+Ouily644
+P. Yoshi
+PaddyCo
+Physix
+PlaguedOne
+Plan
+Pneumatic
+Purple peak1
+Raumball
+RonnSama
+Schlewinow
+ShinobuFujiko
+Shiru
+Spencer Psilopoulos
+Spoonybard
+Starry Melody
+SthianFel64
+Sunwu
+TarThoron
+The_Uber_Camper
+Thomcrow
+Tundain
+Wandering Spider
+WillowPunch
+wuffie
+~ Tools and references
+PJBoy
+grime
+Qwertie
+Scottrick
+ocesse_sm
+chicdead26
+Dicene
+~ Playtesting and community
+Osse
+Joonie
+somerando(cauuyjdp)
+TarThoron
+neen
+~ Randomizer inspirations
+VARIA Randomizer
+SMZ3 Randomizer
+
 - Super Metroid PopTracker pack
 Cyb3RGER
 

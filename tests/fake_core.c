@@ -24,7 +24,7 @@ static retro_input_state_t input_cb;
 
 static uint32_t frame_buf[160 * 144];
 static uint8_t save_ram[64];
-static uint8_t sys_ram[0x8000];  /* GBA IWRAM */
+static uint8_t sys_ram[0x20000];  /* SNES WRAM; first 32 KiB also exposed as GBA IWRAM */
 static unsigned frames;
 static size_t rom_size;
 
@@ -80,7 +80,7 @@ EXPORT bool retro_load_game(const struct retro_game_info *game) {
         desc.ptr = sys_ram;
         desc.start = 0x03000000;
         desc.select = 0xFF000000;
-        desc.len = sizeof sys_ram;
+        desc.len = 0x8000;
         map.descriptors = &desc;
         map.num_descriptors = 1;
         env_cb(RETRO_ENVIRONMENT_SET_MEMORY_MAPS, &map);

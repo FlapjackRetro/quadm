@@ -125,7 +125,7 @@ bool release_on_goal(const Json &seed);
 int finish_game(const Json &seed, Ledger &ledger, const std::string &tag);
 
 // The client for m1, m3 or m4; null with `error` set if its data can't be read.
-std::unique_ptr<Client> make_client(const std::string &tag, const Paths &paths, std::string &error);
+std::unique_ptr<Client> make_client(const std::string &tag, const Paths &paths, std::string &error, bool maprando = false);
 
 // AM2R (through the link): its checked location numbers -> location names, and the item numbers
 // of AM2R items found in the other games.

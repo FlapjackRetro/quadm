@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -28,6 +29,11 @@
 #endif
 
 using namespace quadm;
+
+static std::string preset_key(std::string name) {
+    for (char &c : name) c = c == ' ' ? '-' : char(std::tolower(static_cast<unsigned char>(c)));
+    return name;
+}
 
 int main(int argc, char **argv) {
     randomize::Dirs dirs;
@@ -52,12 +58,35 @@ int main(int argc, char **argv) {
         else if (a == "--m1-logic" && i + 1 < argc) logic[0].preset = argv[++i];   // easy | medium | hard
         else if (a == "--m1-bosses") logic[0].bosses = true;   // Mecha Ridley needs the bosses
         else if (a == "--m2-logic" && i + 1 < argc) logic[1].preset = argv[++i];   // medium | hard (#57)
-        else if (a == "--m3-logic" && i + 1 < argc) logic[2].preset = argv[++i];   // VARIA's presets (#49)
+        else if (a == "--m3-logic" && i + 1 < argc) logic[2].preset = argv[++i];
+        else if (a == "--m3-skill" || a == "--m3-progression" || a == "--m3-qol" ||
+                 a == "--m3-objectives" || a == "--m3-doors" || a == "--m3-start" || a == "--m3-animals") {
+            auto &sm = logic[2];
+            std::string *target;
+            std::vector<std::string> options;
+            if (a == "--m3-skill") { target = &sm.preset; options = randomize::logic_presets("m3"); }
+            else if (a == "--m3-progression") { target = &sm.progression; options = randomize::sm_progression_presets(); }
+            else if (a == "--m3-qol") { target = &sm.map.quality; options = {"Off", "Low", "Default", "High", "Max"}; }
+            else if (a == "--m3-objectives") {
+                target = &sm.map.objectives; options = {"None", "Bosses", "Minibosses", "Chozos", "Pirates", "Metroids", "Random"};
+            } else if (a == "--m3-doors") { target = &sm.map.doors; options = {"Blue", "Ammo", "Beam"}; }
+            else if (a == "--m3-start") { target = &sm.map.start; options = {"Ship", "Random"}; }
+            else { target = &sm.map.animals; options = {"No", "Yes", "Random"}; }
+            const auto value = i + 1 < argc ? preset_key(argv[++i]) : "";
+            const auto it = std::find_if(options.begin(), options.end(), [&](const auto &name) { return preset_key(name) == value; });
+            if (it == options.end()) {
+                std::fprintf(stderr, "Invalid %s preset. Choose one of", a.c_str());
+                for (const auto &name : options) std::fprintf(stderr, " %s", preset_key(name).c_str());
+                std::fprintf(stderr, "\n");
+                return 2;
+            }
+            *target = *it;
+        }
         else if (a == "--m4-logic" && i + 1 < argc) logic[3].preset = argv[++i];   // easy | medium | hard (#50)
         else if (a == "--no-release") release = false;   // multi: finished games keep other games' items
         else if (a == "--early-anywhere") early_anywhere = true;   // multi: ZM's Morph Ball in any game too
         else if (a == "-h" || a == "--help") {
-            std::printf("usage: quadm-seed [--logic DIR] [--seed N] [--out FILE] [--spoiler FILE | --no-spoiler] [--multi | --shared [--freed-ammo]] [--early-anywhere] [--no-release] [--m1-logic easy|medium|hard] [--m1-bosses] [--m2-logic medium|hard] [--m3-logic newbie|casual|regular|veteran|expert|master] [--m4-logic easy|medium|hard] [m1 m2 m3 m4]\n       quadm-seed --from SEEDFILE --spoiler FILE\n       quadm-seed --from SEEDFILE --hint CHECKS.json\n");
+            std::printf("usage: quadm-seed [--logic DIR] [--seed N] [--out FILE] [--spoiler FILE | --no-spoiler] [--multi | --shared [--freed-ammo]] [--early-anywhere] [--no-release] [--m1-logic easy|medium|hard] [--m1-bosses] [--m2-logic medium|hard] [--m3-logic newbie|casual|regular|veteran|expert|master] [--m3-qol off|low|default|high|max] [--m3-objectives none|bosses|minibosses|chozos|pirates|metroids|random] [--m3-doors blue|ammo|beam] [--m3-start ship|random] [--m3-animals no|yes|random] [--m3-skill basic|medium|hard|very-hard|expert|extreme] [--m3-progression normal|tricky|technical|challenge] [--m4-logic easy|medium|hard] [m1 m2 m3 m4]\n       quadm-seed --from SEEDFILE --spoiler FILE\n       quadm-seed --from SEEDFILE --hint CHECKS.json\n");
             return 0;
         } else games.push_back(a);
     }

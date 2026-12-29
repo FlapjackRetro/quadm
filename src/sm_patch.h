@@ -20,6 +20,11 @@ namespace quadm::sm {
 bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_dir, const Json &seed,
                const Json &tmpl, std::vector<uint8_t> &out, std::string &error, const std::string &bank_dir = "");
 
+// Install the exported room pickup graphics in a completed MapRandomizer ROM. The
+// native writer supplies the tilesets in which each foreign check actually appears.
+void write_maprando_sprites(std::vector<uint8_t> &rom, const Json &game, const Json &tilesets,
+                            const std::string &bank_dir);
+
 // CPython's random.Random(seed).randint(0, 0xFFFF), exposed for tests.
 std::vector<uint32_t> python_randint16(uint64_t seed, int count);
 

@@ -1,0 +1,71 @@
+diff --git a/rust/maprando/src/patch.rs b/rust/maprando/src/patch.rs
+index 43dccaefe..f25c4417d 100644
+--- a/rust/maprando/src/patch.rs
++++ b/rust/maprando/src/patch.rs
+@@ -35,7 +35,6 @@ use maprando_game::{
+ };
+ use ndarray::Array3;
+ use rand::{Rng, SeedableRng};
+-use std::iter;
+ 
+ use self::map_tiles::write_tile_4bpp;
+ 
+@@ -930,12 +929,13 @@ impl Patcher<'_> {
+         Ok(())
+     }
+ 
+-    fn place_items(&mut self) -> Result<()> {
++    fn place_items(&mut self, pickups: &[Item]) -> Result<()> {
++        ensure!(
++            pickups.len() == self.game_data.item_locations.len(),
++            "Incomplete pickup list"
++        );
+         let mut nothing_count: isize = 0;
+-        for (&item, &loc) in iter::zip(
+-            &self.randomization.item_placement,
+-            &self.game_data.item_locations,
+-        ) {
++        for (&item, &loc) in pickups.iter().zip(&self.game_data.item_locations) {
+             let item_plm_ptr = self.game_data.node_ptr_map[&loc];
+             let orig_plm_type = self.orig_rom.read_u16(item_plm_ptr)?;
+             let new_plm_type = item_to_plm_type(item, orig_plm_type);
+@@ -4154,6 +4154,30 @@ pub fn make_rom(
+     game_data: &GameData,
+     samus_sprite_categories: &[SamusSpriteCategory],
+     mosaic_themes: &[MosaicTheme],
++) -> Result<Rom> {
++    make_rom_with_pickups(
++        base_rom,
++        randomizer_settings,
++        customize_settings,
++        randomization,
++        game_data,
++        samus_sprite_categories,
++        mosaic_themes,
++        &randomization.item_placement,
++    )
++}
++
++// A multiworld may use a custom pickup PLM while drawing the map marker of a
++// different item. The randomization supplies the marker and pickups supply the PLMs.
++pub fn make_rom_with_pickups(
++    base_rom: &Rom,
++    randomizer_settings: &RandomizerSettings,
++    customize_settings: &CustomizeSettings,
++    randomization: &Randomization,
++    game_data: &GameData,
++    samus_sprite_categories: &[SamusSpriteCategory],
++    mosaic_themes: &[MosaicTheme],
++    pickups: &[Item],
+ ) -> Result<Rom> {
+     let mut orig_rom = base_rom.clone();
+     // clear_free_space(&mut orig_rom)?;
+@@ -4191,7 +4215,7 @@ pub fn make_rom(
+     };
+     patcher.apply_ips_patches()?;
+     patcher.init_extra_room_data()?;
+-    patcher.place_items()?;
++    patcher.place_items(pickups)?;
+     patcher.set_start_location()?;
+     patcher.set_starting_items()?;
+     patcher.fix_save_stations()?;

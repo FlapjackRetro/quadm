@@ -166,6 +166,7 @@ bool write_seed(const std::string &path, const SeedRecord &r) {
           << "created=" << r.created << '\n'
           << "quadm=" << r.quadm_version << '\n';
         if (r.adopted) f << "adopted=1\n";
+        if (r.sm_maprando) f << "sm_backend=maprando\n";
         if (r.is_archipelago())
             f << "ap_server=" << r.ap_server << '\n' << "ap_slot=" << r.ap_slot << '\n'
               << "ap_seed=" << r.ap_seed_name << '\n';
@@ -225,6 +226,7 @@ bool read_seed(const std::string &path, SeedRecord &r) {
     out.created = kv["created"];
     out.quadm_version = kv["quadm"];
     out.adopted = kv["adopted"] == "1";
+    out.sm_maprando = kv["sm_backend"] == "maprando";
     out.ap_server = kv["ap_server"];
     out.ap_slot = kv["ap_slot"];
     out.ap_seed_name = kv["ap_seed"];

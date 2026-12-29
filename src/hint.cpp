@@ -101,7 +101,7 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
     for (const auto &[tag, game] : seed["games"].members()) {
         if (!game["randomized"].as_bool()) continue;
         Json doc;
-        if (!read_json_file(logic_dir + "/" + randomize::seed_logic_file(seed, tag), doc, error)) return false;
+        if (!randomize::read_seed_logic(logic_dir, seed, tag, doc, error)) return false;
         if (tag == "m4") metroids_required = std::max(0, doc["source"]["options"]["InfantMetroidsRequired"].as_int());
         for (const auto &[location, p] : game["placements"].members()) {
             if (tag == "m2" && p["game"].as_string() == "m2" && p["item"].as_string() == "Metroid") {
@@ -243,9 +243,7 @@ bool Hints::load(const std::string &logic_dir, const Json &seed, std::string &er
         if (!g["randomized"].as_bool()) continue;
         Json &doc = docs[tag];
         // the logic the game was filled with (DECISIONS.md #48: a preset's own file)
-        const Json &file = g["logic"]["file"];
-        const std::string name = file.is_string() && !file.as_string().empty() ? file.as_string() : tag + ".json";
-        if (!read_json_file(logic_dir + "/" + name, doc, error)) return false;
+        if (!randomize::read_seed_logic(logic_dir, seed, tag, doc, error)) return false;
         auto loaded = std::make_unique<Game>();
         logic::Game &game = loaded->logic;
         if (!logic::load_game(doc, game, error)) return false;
