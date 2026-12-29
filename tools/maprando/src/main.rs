@@ -3,7 +3,7 @@ mod map_pool;
 mod pickup_messages;
 mod title;
 use anyhow::{Context, Result, ensure};
-use maprando::customize::{CustomizeSettings, TileTheme};
+use maprando::customize::{ControllerButton, ControllerConfig, CustomizeSettings, TileTheme};
 use maprando::difficulty::{get_full_global, get_link_difficulty_length};
 use maprando::map_repository::{
     HttpMapRepository, MapPoolConfig, MapPoolsConfig, MapRepository, PregeneratedMapRepository,
@@ -634,6 +634,16 @@ fn main() -> Result<()> {
         let customize = CustomizeSettings {
             samus_sprite: None,
             tile_theme: TileTheme::Vanilla,
+            // An empty quick-reload binding disables the shortcut in the ROM.
+            controller_config: ControllerConfig {
+                quick_reload_buttons: vec![
+                    ControllerButton::L,
+                    ControllerButton::R,
+                    ControllerButton::Select,
+                    ControllerButton::Start,
+                ],
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut rom = Rom::load(&work.join("input.sfc"))?;

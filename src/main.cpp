@@ -61,6 +61,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <future>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -397,6 +398,8 @@ public:
     }
 
     ~Hub() {
+        // A close during generation lets the slot finish writing before its inputs are destroyed.
+        if (seed_job_.valid()) seed_job_.wait();
         if (tool_) SDL_DestroyProcess(tool_);   // a helper still running finishes on its own
         if (external_running()) current_ = nullptr;   // closed below rather than parked
         unload();
@@ -809,8 +812,11 @@ public:
 
     // Returns false when the user quits.
     bool frame() {
-        tracker_tick();
-        ap_pump();
+        // Slot files belong to the worker until it publishes its result.
+        if (screen_ != Screen::Generating) {
+            tracker_tick();
+            ap_pump();
+        }
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             input_.handle_event(e);
@@ -818,7 +824,7 @@ public:
             if (ap_edit_ >= 0 && ap_text_event(e)) continue;
             if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) focused_ = false;
             if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED) focused_ = true;
-            if (e.type == SDL_EVENT_DROP_FILE) drop_file(e.drop.data);
+            if (e.type == SDL_EVENT_DROP_FILE && screen_ != Screen::Generating) drop_file(e.drop.data);
             if (screen_ == Screen::Bind) {   // rebinding: the next press is the new input
                 bind_event(e);
                 continue;
@@ -838,7 +844,7 @@ public:
             if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
                 if (e.key.scancode == SDL_SCANCODE_ESCAPE) {
                     if (screen_ == Screen::Title) return false;
-                    if (screen_ == Screen::Working) continue;   // a helper is running: wait for it
+                    if (screen_ == Screen::Working || screen_ == Screen::Generating) continue;   // a helper is running: wait for it
                     if (screen_ != Screen::None) {
                         esc_back_ = true;   // handled as B on the title screens
                         raw_back_ = true;
@@ -1051,7 +1057,7 @@ public:
 private:
     // --- title screen, main menu, Load Game ------------------------------------------------------
     enum class Screen { None, Title, Main, NewPlay, ApConnect, ApWorking, ApSeed, ApJoin, NewMode, NewRegionHints, NewGames, NewRelease, NewMorph, NewFreed, NewSlot, ConfirmErase, ConfirmRestart, LoadSlot, LoadGame, Options, Controls, Bind, NewLogic,
-                        ControllerTest, Working, InstallAm2r, RefreshMaps, Credits, MissionComplete };
+                        ControllerTest, Generating, Working, InstallAm2r, RefreshMaps, Credits, MissionComplete };
 
     static const char *short_name(GameId id) {
         switch (id) {
@@ -1381,22 +1387,44 @@ private:
     // The travel mode in force: the playing slot's, or Realistic on development paths.
     Travel travel_now() const { return play_slot_ ? seed_.travel : Travel::Realistic; }
 
-    // New Game: a fresh record for slot n; for a randomized mode also its seed file and patched ROMs.
-    // New Game's slot chosen: a seed made here, or the one the room sent.
+    struct SeedCreation {
+        SeedRecord record;
+        std::string error;
+    };
+
     void begin_new_slot() {
         if (ledger_slot_ == load_slot_) ledger_slot_ = 0;
-        if (!new_ap_) {
-            if (start_seed(load_slot_)) open_game_picker(true);
+        status_.clear();
+        try {
+            seed_job_ = std::async(std::launch::async, &Hub::prepare_new_slot, this, load_slot_);
+        } catch (const std::system_error &e) {
+            status_ = std::string("Cannot start seed generation: ") + e.what();
             return;
         }
-        if (start_ap_seed(load_slot_)) {   // then into the room, and on to the first game (#62)
-            stop_ap_session();
-            start_ap_session(load_slot_);
-            ap_join_starting_ = true;
-            status_.clear();
-            screen_ = Screen::ApJoin;
-            screen_cursor_ = 1;
+        seed_started_ = SDL_GetTicks();
+        screen_ = Screen::Generating;
+    }
+
+    void poll_seed_creation() {
+        if (seed_job_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        SeedCreation result = seed_job_.get();
+        ignore_until_released_ = true;
+        if (!result.error.empty()) {
+            status_ = std::move(result.error);
+            open_new_slots(load_slot_);
+            return;
         }
+        seed_ = std::move(result.record);
+        record_slot_ = load_slot_;
+        if (!new_ap_) {
+            open_game_picker(true);
+            return;
+        }
+        stop_ap_session();
+        start_ap_session(load_slot_);
+        ap_join_starting_ = true;
+        screen_ = Screen::ApJoin;
+        screen_cursor_ = 1;
     }
 
     // --- playing over Archipelago (DECISIONS.md #62) --------------------------------------------
@@ -1633,7 +1661,7 @@ private:
     }
 
     // A slot from the room's seed: the record (mode, games, the room), the seed file and the ROMs.
-    bool start_ap_seed(int n) {
+    SeedRecord ap_seed_record() const {
         const Json &seed = ap_got_.seed;
         const Mode mode = seed["mode"].as_string() == "shared_majors" ? Mode::SharedMajors : Mode::MultiWorldPool;
         SeedRecord rec = SeedRecord::fresh(mode, Travel::Permissive, version_);
@@ -1647,37 +1675,51 @@ private:
         rec.ap_server = trim_copy(ap_server_);
         rec.ap_slot = trim_copy(ap_slot_);
         rec.ap_seed_name = ap_got_.seed_name;
-        std::error_code ec;
-        fs::create_directories(seed_path(n).parent_path(), ec);
-        if (!slot_ready_for(n, rec) || !write_slot_files(n, rec, seed)) return false;
-        seed_ = rec;
-        record_slot_ = n;
-        if (!write_seed(seed_path(n).string(), seed_)) {
-            status_ = "cannot write " + seed_path(n).string();
-            return false;
-        }
-        std::fprintf(stderr, "slot %d: %s seed from Archipelago room %s (%s), slot %s\n", n, mode_label(rec.mode),
-                     rec.ap_seed_name.c_str(), ap_got_.url.c_str(), rec.ap_slot.c_str());
-        return true;
+        return rec;
     }
 
-    bool start_seed(int n) {
-        // Permissive while testing (the user, 2026-11-16): every save offers travel. The seed's
-        // logic is still Realistic (the stricter mode), so either can be chosen later.
-        SeedRecord rec = SeedRecord::fresh(new_mode_, Travel::Permissive, version_);
-        rec.set_played(new_games_);   // the games chosen at New Game (DECISIONS.md #40)
-        std::error_code ec;
-        fs::create_directories(seed_path(n).parent_path(), ec);
-        if (rec.any_randomized() && !randomize_slot(n, rec)) return false;
-        seed_ = rec;
-        record_slot_ = n;
-        if (!write_seed(seed_path(n).string(), seed_)) {
-            status_ = "cannot write " + seed_path(n).string();
-            return false;
+    // Runs on the worker. Setup choices and ROM paths stay fixed on the wait screen;
+    // publish the record only after the seed, spoiler and cartridge ROMs are ready.
+    SeedCreation prepare_new_slot(int n) const {
+        SeedCreation result;
+        auto &rec = result.record;
+        auto &error = result.error;
+        try {
+            fs::create_directories(seed_path(n).parent_path());
+            bool ready;
+            if (new_ap_) {
+                rec = ap_seed_record();
+                ready = slot_ready_for(rec, error) && write_slot_files(n, rec, ap_got_.seed, error);
+            } else {
+                rec = SeedRecord::fresh(new_mode_, Travel::Permissive, version_);
+                rec.set_played(new_games_);
+                ready = !rec.any_randomized() || randomize_slot(n, rec, error);
+            }
+            if (ready) {
+                error.clear();
+                if (!write_seed(seed_path(n).string(), rec)) error = "cannot write " + seed_path(n).string();
+            } else if (error.empty()) {
+                error = "could not prepare the seed";
+            }
+        } catch (const std::exception &e) {
+            error = e.what();
         }
-        std::fprintf(stderr, "slot %d: new %s seed %llu\n", n, mode_label(seed_.mode),
-                     static_cast<unsigned long long>(seed_.seed));
-        return true;
+        if (!error.empty()) {
+            std::error_code ec;
+            fs::remove_all(slot_dir(n), ec);
+            fs::remove(seed_file_path(n), ec);
+            fs::remove(spoiler_path(n), ec);
+            fs::remove(seed_file_path(n).string() + ".tmp", ec);
+            fs::remove(seed_path(n).string() + ".tmp", ec);
+            std::fprintf(stderr, "slot %d: %s\n", n, error.c_str());
+        } else if (new_ap_) {
+            std::fprintf(stderr, "slot %d: %s seed from Archipelago room %s (%s), slot %s\n", n, mode_label(rec.mode),
+                         rec.ap_seed_name.c_str(), ap_got_.url.c_str(), rec.ap_slot.c_str());
+        } else {
+            std::fprintf(stderr, "slot %d: new %s seed %llu\n", n, mode_label(rec.mode),
+                         static_cast<unsigned long long>(rec.seed));
+        }
+        return result;
     }
 
     // --- randomized slots (DECISIONS.md #22, #23) ---------------------------------------------------
@@ -1994,7 +2036,7 @@ private:
     }
 
     // Patch the user's ROM with the seed and write it into the slot (through a .tmp file).
-    bool write_patched_rom(const GameSlot &g, const Json &seed, const fs::path &rom, std::string &error) {
+    bool write_patched_rom(const GameSlot &g, const Json &seed, const fs::path &rom, std::string &error) const {
         if (g.rom.empty()) {
             error = std::string(game_name(g.id)) + ": no ROM set (give it with --" + g.tag + ")";
             return false;
@@ -2038,51 +2080,37 @@ private:
         return true;
     }
 
-    // New Game in a randomized mode: everything the slot needs is checked and made up front, so a
-    // problem shows on the slot screen rather than when a game is entered. On failure nothing is left.
-    // A slot whose files couldn't all be made: none of them are left.
-    bool slot_failed(int n, const std::string &why) {
-        std::error_code ec;
-        fs::remove_all(slot_dir(n), ec);
-        fs::remove(seed_file_path(n), ec);
-        fs::remove(spoiler_path(n), ec);
-        status_ = why;
-        std::fprintf(stderr, "slot %d: %s\n", n, why.c_str());
-        return false;
-    }
-    // What a randomized slot needs before its seed is made: each randomized game's ROM, and
-    // Multisquared for AM2R.
-    bool slot_ready_for(int n, const SeedRecord &rec) {
+    bool slot_ready_for(const SeedRecord &rec, std::string &error) const {
         for (const auto &g : g_slots) {
             if (!rec.is_randomized(g.tag)) continue;
             if (g.external) {
                 const fs::path exe = am2r_exe(true);
-                if (!fs::is_regular_file(exe))
-                    return slot_failed(n, "AM2R: Multisquared not installed (" + exe.string() + "; run scripts/install-am2r)");
+                if (!fs::is_regular_file(exe)) {
+                    error = "AM2R: Multisquared not installed (" + exe.string() + "; run scripts/install-am2r)";
+                    return false;
+                }
             } else if (g.rom.empty()) {
-                return slot_failed(n, std::string(game_name(g.id)) + ": no ROM set (give it with --" + g.tag + ")");
+                error = std::string(game_name(g.id)) + ": no ROM set (give it with --" + g.tag + ")";
+                return false;
             }
         }
         return true;
     }
     // The seed file, its spoiler log and each randomized cartridge game's ROM, into the slot.
-    bool write_slot_files(int n, const SeedRecord &rec, const Json &seed) {
-        std::string err;
-        if (!write_json_file(seed_file_path(n).string(), seed, err)) return slot_failed(n, err);
+    bool write_slot_files(int n, const SeedRecord &rec, const Json &seed, std::string &err) const {
+        if (!write_json_file(seed_file_path(n).string(), seed, err)) return false;
         write_spoiler(n, seed);   // next to it (DECISIONS.md #35)
         for (const auto &g : g_slots) {
             if (g.external || !rec.is_randomized(g.tag)) continue;
             const fs::path rom = slot_dir(n) / (std::string(g.tag) + fs::path(g.rom).extension().string());
-            if (!write_patched_rom(g, seed, rom, err)) return slot_failed(n, err);
+            if (!write_patched_rom(g, seed, rom, err)) return false;
         }
         return true;
     }
 
-    bool randomize_slot(int n, SeedRecord &rec) {
-        auto fail = [&](const std::string &why) { return slot_failed(n, why); };
-        if (!slot_ready_for(n, rec)) return false;
+    bool randomize_slot(int n, SeedRecord &rec, std::string &err) const {
+        if (!slot_ready_for(rec, err)) return false;
         Json seed;
-        std::string err;
         std::vector<std::string> log;
         const auto t0 = SDL_GetTicks();
         randomize::SharedOptions shared;   // DECISIONS.md #41
@@ -2096,15 +2124,17 @@ private:
                                        pooled(rec.mode),
                                        (sm || rec.mode == Mode::MultiWorldPool) && new_morph_anywhere_,   // #55
                                        new_release_, rec.played,
-                                       sm ? &shared : nullptr, logic))
-            return fail("seed generation failed: " + err);
+                                       sm ? &shared : nullptr, logic)) {
+            err = "seed generation failed: " + err;
+            return false;
+        }
         rec.sm_maprando = seed["games"]["m3"]["maprando"].is_object();
         if (pooled(rec.mode)) {
             seed.set("region_hints", new_item_hints_ != ItemHints::Off);
             if (new_item_hints_ == ItemHints::Precise) seed.set("hint_detail", "precise");
         }
         for (const auto &line : log) terminal::detail("slot %d: %s\n", n, line.c_str());
-        if (!write_slot_files(n, rec, seed)) return false;
+        if (!write_slot_files(n, rec, seed, err)) return false;
         terminal::detail("slot %d: randomized in %llu ms\n", n,
                      static_cast<unsigned long long>(SDL_GetTicks() - t0));
         return true;
@@ -2140,7 +2170,7 @@ private:
 
     // Load Game: slot n's record; saves from before seed records get a Vanilla / Realistic one.
     // Slot n's spoiler log, from its seed file.
-    void write_spoiler(int n, const Json &seed) {
+    void write_spoiler(int n, const Json &seed) const {
         std::string text, err;
         if (randomize::spoiler_text(dirs_, seed, text, err))
             std::ofstream(spoiler_path(n), std::ios::binary) << text;
@@ -2505,11 +2535,7 @@ private:
             if (music_.playing()) music_.stop();
             return;
         }
-        if (music_.playing()) {
-            music_.update();
-            return;
-        }
-        if (music_failed_) return;
+        if (music_.playing() || music_failed_) return;
         const GameSlot *m2 = slot_for("m2");
         if (!m2 || m2->rom.empty()) {
             music_failed_ = true;   // AM2R not installed: no title music
@@ -2535,6 +2561,10 @@ private:
 
     // Returns false to quit QuadM.
     bool screen_input() {
+        if (screen_ == Screen::Generating) {
+            poll_seed_creation();
+            return true;
+        }
         if (screen_ == Screen::MissionComplete) {
             if (raw_back_) {   // a fresh press of the keyboard's Esc key
                 screen_ = Screen::Main;
@@ -3206,6 +3236,14 @@ private:
             SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
             list(centered(heading_y, "Install AM2R: which versions") + 6.0f, screen_choices(), true);
             break;
+        case Screen::Generating: {
+            SDL_SetRenderDrawColor(renderer_, 180, 180, 200, 255);
+            const float y = centered(heading_y, "New Game: Slot " + std::to_string(load_slot_));
+            const size_t dots = 1 + ((SDL_GetTicks() - seed_started_) / 350) % 3;
+            const std::string label = new_ap_ ? "Preparing Archipelago seed" : "Seed generation in progress";
+            centered(y + 8.0f, label + std::string(dots, '.') + std::string(3 - dots, ' '));
+            break;
+        }
         case Screen::Working: {
             SDL_SetRenderDrawColor(renderer_, 230, 230, 240, 255);
             const int dots = int(SDL_GetTicks() / 400 % 4);
@@ -3260,7 +3298,7 @@ private:
         }
         SDL_SetRenderDrawColor(renderer_, 120, 120, 135, 255);
         const float footer_y = vh - (screen_ == Screen::Main ? 23.0f : 12.0f);
-        centered(footer_y, screen_ == Screen::Working ? "Please wait"
+        centered(footer_y, (screen_ == Screen::Working || screen_ == Screen::Generating) ? "Please wait"
                              : screen_ == Screen::Title ? "Enter / Start"
                              : screen_ == Screen::Bind ? "Binding an input another button has swaps the two"
                              : setup_selectors() ? "L/R: change  A/Enter: next  B: back"
@@ -4383,6 +4421,8 @@ private:
     int new_value_ = 0;
     bool games_initialized_ = false;
     int load_slot_ = 1;
+    std::future<SeedCreation> seed_job_;
+    uint64_t seed_started_ = 0;
     bool starting_ = false;   // game picker opened from New Game
     Mode new_mode_ = Mode::Vanilla;
     enum class ItemHints { Simple, Precise, Off };

@@ -52,6 +52,11 @@ set(sm_room_table "${CMAKE_CURRENT_SOURCE_DIR}/data/patch/maprando-locations.jso
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sm_room_table}")
 file(READ "${sm_room_table}" SM_ROOM_TABLE)
 configure_file(src/sm_room_table.h.in generated/sm_room_table.h @ONLY)
+set(sm_title_art "${CMAKE_CURRENT_SOURCE_DIR}/tools/maprando/src/quadm-title.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sm_title_art}")
+file(STRINGS "${sm_title_art}" sm_title_rows)
+string(JOIN "\",\n    \"" SM_TITLE_ROWS ${sm_title_rows})
+configure_file(src/sm_title_art.h.in generated/sm_title_art.h @ONLY)
 target_include_directories(quadm_core PUBLIC src PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 # PNG read/write for the stand-in sprite bank: stb_image (fetched by scripts/setup, pinned).

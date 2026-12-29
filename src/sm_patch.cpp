@@ -2,6 +2,7 @@
 // Port of the seed-dependent part of the Super Metroid apworld's writer (Archipelago 0.6.8
 // worlds/sm, VARIA randomizer rom/rompatcher.py, rom/ips.py, rom/rom.py; MIT / GPL-3.0).
 #include "sm_patch.h"
+#include "sm_title_art.h"
 #include "sprites.h"
 
 #include <algorithm>
@@ -918,6 +919,82 @@ void write_maprando_sprites(std::vector<uint8_t> &rom, const Json &game, const J
     rom[0x7FDE] = uint8_t(sum);  rom[0x7FDF] = uint8_t(sum >> 8);
 }
 
+// VARIA replaces the copyright spritemap, edits the gold logo and repacks the
+// title sprites. Restore those title resources from the player's unheadered ROM.
+// Its ROM has no bank $E9 for MapRandomizer's repacked graphics. Overlay just
+// the two rows of QUADM tiles in the title's WRAM buffer before the vanilla DMA.
+static void install_varia_title(std::vector<uint8_t> &rom, const std::vector<uint8_t> &vanilla) {
+    const size_t header = vanilla.size() % 0x400 == 0x200 ? 0x200 : 0;
+    auto restore = [&](uint32_t address, size_t size) {
+        const size_t pc = snes_to_pc(address);
+        if (pc + size > rom.size() || header + pc + size > vanilla.size()) fail("truncated title resources");
+        std::copy_n(vanilla.begin() + header + pc, size, rom.begin() + pc);
+    };
+    restore(0x9580D8, 0xA5E1 - 0x80D8);  // compressed title OBJ graphics
+    restore(0x8CE1E9, 512);              // title palette
+    restore(0x8C87A0, 3);                // first sprite in the original logo
+    restore(0x8BA0E3, 2);                // copyright, initial and steady frames
+    restore(0x8BA0E9, 2);
+
+    auto put = [&](uint32_t address, std::initializer_list<uint8_t> bytes) {
+        std::copy(bytes.begin(), bytes.end(), rom.begin() + snes_to_pc(address));
+    };
+    auto reserve = [&](uint32_t address, size_t size) {
+        const auto start = rom.begin() + snes_to_pc(address);
+        if (!std::all_of(start, start + size, [](uint8_t b) { return b == 0xFF; }))
+            fail("VARIA title patch overlaps occupied ROM space");
+    };
+    reserve(0x8BFC00, 512);
+    reserve(0x8BFF00, 0x60);
+    reserve(0x8CFF00, 22);
+    auto hook = [&](uint32_t address, std::initializer_list<uint8_t> expected,
+                    std::initializer_list<uint8_t> replacement) {
+        if (!std::equal(expected.begin(), expected.end(), rom.begin() + snes_to_pc(address)))
+            fail("unexpected VARIA title initializer");
+        put(address, replacement);
+    };
+    for (uint32_t address : {0x8B9B26, 0x8B9EBF})  // full intro and Start skip
+        hook(address, {0xA9,0,4,0x99,0xBD,0x1A}, {0x20,0,0xFF,0xEA,0xEA,0xEA});
+    // Set the gold logo's palette, then spawn the subtitle as a second cinematic object.
+    put(0x8BFF00, {0xA9,0,4,0x99,0xBD,0x1A, 0x5A,0xA0,0x10,0xFF,0x20,0x8A,0x93,0x7A,0x60});
+    put(0x8BFF10, {0x20,0xFF,0xD9,0x93,0x34,0xFF});
+    put(0x8BFF20, {0xA9,0x80,0,0x99,0x7D,0x1A, 0xA9,0x30,0,0x99,0x9D,0x1A,
+                   0xA9,0,8,0x99,0xBD,0x1A,0x60});
+    put(0x8BFF34, {1,0,0,0xFF,0xBC,0x94,0x34,0xFF});  // draw $8C:FF00 and loop
+    put(0x8CFF00, {4,0});
+    for (int i = 0; i < 4; ++i) {
+        const uint16_t x = 0x8000 | ((98 + i * 16 - 128) & 0x1FF);
+        put(0x8CFF02 + i * 5, {uint8_t(x), uint8_t(x >> 8), 37, uint8_t(0xA0 + i * 2), 0x28});
+    }
+
+    // $7F:5000 holds decompressed OBJ tiles. Copy the two 256-byte rows to
+    // tile $A0 and $B0, preserving X and replaying the displaced graphics-bank load.
+    hook(0x8B9BD9, {0xA9,0,0x95,0x85,0x48}, {0x20,0x40,0xFF,0xEA,0xEA});
+    put(0x8BFF40, {0xDA,0xA2,0xFE,0x00,             // PHX / LDX #$00FE
+                   0xBF,0x00,0xFC,0x8B,0x9F,0x00,0x64,0x7F,
+                   0xBF,0x00,0xFD,0x8B,0x9F,0x00,0x66,0x7F,
+                   0xCA,0xCA,0x10,0xEC,             // DEX / DEX / BPL loop
+                   0xFA,0xA9,0,0x95,0x85,0x48,0x60});
+    std::array<uint8_t, 512> tiles{};
+    static_assert(std::size(sm_title_rows) <= 16);
+    for (size_t y = 0; y < std::size(sm_title_rows); ++y) {
+        const auto row = sm_title_rows[y];
+        if (row.size() != 64) fail("invalid QuadM title row width");
+        for (size_t x = 0; x < row.size(); ++x) {
+            if (row[x] == '.') continue;
+            const auto ink = std::string_view("LMHs").find(row[x]);
+            if (ink == std::string_view::npos) fail("unknown QuadM title color");
+            const size_t tile = (y / 8) * 8 + x / 8;
+            for (int plane = 0; plane < 4; ++plane)
+                tiles[tile * 32 + (plane / 2) * 16 + (y % 8) * 2 + plane % 2] |=
+                    (((11 + ink) >> plane) & 1) << (7 - x % 8);
+        }
+    }
+    std::copy(tiles.begin(), tiles.end(), rom.begin() + snes_to_pc(0x8BFC00));
+    // OBJ palette 4, entries B through E, in the same order as the MapRandomizer subtitle.
+    put(0x8CE1E9 + 2 * 0xCB, {0x4E,0x4E,0x59,0x6B,0xDE,0x73,0x62,0x10});
+}
+
 // rompatcher.py's seed-dependent part plus QuadM's additions. Builds VARIA's item list
 // from the seed (other games' items aside), applies the template's patches in the
 // apworld's order (IPS files, inline records, sprite slices, the multiworld location table
@@ -1105,6 +1182,7 @@ bool patch_rom(const std::vector<uint8_t> &vanilla, const std::string &apworld_d
         if (rom.size() % 0x400 == 0x200) rom.erase(rom.begin(), rom.begin() + 0x200);
         apply_merged(patches, rom);
         write_standins(rom, foreign, static_cast<uint32_t>(tmpl["rando_item_table"].as_int()));
+        install_varia_title(rom, vanilla);
         // The SNES header checksum and its complement at $00:FFDC (LoROM, so file 0x7FDC).
         uint32_t crc = mirror_sum(rom.data(), rom.size());
         uint32_t inv = crc ^ 0xFFFF;

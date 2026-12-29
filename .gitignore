@@ -37,3 +37,4 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+/scripts/patches/mosaic/
