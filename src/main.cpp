@@ -1320,12 +1320,12 @@ private:
         if (g_slots[game].id == GameId::M3) {
             sm_setup_.open(from_next);
             screen_cursor_ = from_next ? sm_setup_.rows() : 0;
-        } else screen_cursor_ = preset_row();
+        } else screen_cursor_ = from_next ? (logic_game_ == 0 ? 2 : 1) : 0;
     }
     // The screen after the logic screens (or "choose the games" without them).
     void after_logic() {
-        screen_ = pooled(new_mode_) ? Screen::NewRelease : Screen::NewSlot;
-        screen_cursor_ = pooled(new_mode_) && !new_release_ ? 1 : 0;
+        if (pooled(new_mode_)) open_setting(Screen::NewRelease, new_release_ ? 0 : 1);
+        else open_new_slots(1);
     }
     // From "choose the games": the first logic screen, or what follows them.
     void first_logic() {
@@ -1361,10 +1361,10 @@ private:
             screen_cursor_ = 0;
             return;
         }
-        if (new_mode_ == Mode::SharedMajors) screen_ = Screen::NewFreed, screen_cursor_ = new_freed_ammo_ ? 1 : 0;
+        if (new_mode_ == Mode::SharedMajors) open_setting(Screen::NewFreed, new_freed_ammo_ ? 1 : 0);
         else if (new_mode_ == Mode::MultiWorldPool && asks_morph())
-            screen_ = Screen::NewMorph, screen_cursor_ = new_morph_anywhere_ ? 1 : 0;
-        else if (new_mode_ == Mode::MultiWorldPool) screen_ = Screen::NewRelease, screen_cursor_ = new_release_ ? 0 : 1;
+            open_setting(Screen::NewMorph, new_morph_anywhere_ ? 1 : 0);
+        else if (new_mode_ == Mode::MultiWorldPool) open_setting(Screen::NewRelease, new_release_ ? 0 : 1);
         else back_to_logic();
     }
 
@@ -2237,8 +2237,43 @@ private:
         bool enabled;
     };
 
+    // Single-setting pages keep the value independent of the highlighted row.
+    const char *single_setting() const {
+        switch (screen_) {
+        case Screen::NewMorph: return "Morph Ball";
+        case Screen::NewFreed: return "Freed checks";
+        case Screen::NewRelease: return "Items";
+        case Screen::ConfirmErase: return "Overwrite";
+        default: return nullptr;
+        }
+    }
+
+    void open_list(Screen screen, int row) {
+        screen_ = screen;
+        screen_cursor_ = row;
+    }
+
+    void open_new_slots(int slot) {
+        screen_ = Screen::NewSlot;
+        screen_cursor_ = slot - 1;
+    }
+
+    void open_setting(Screen screen, int value) {
+        screen_ = screen;
+        new_value_ = value;
+        screen_cursor_ = 0;
+    }
+
+    bool setup_selectors() const {
+        return single_setting() || screen_ == Screen::NewLogic;
+    }
+
+    static Choice selector(const std::string &label, const Choice &value) {
+        return {label + "  < " + value.label + " >", value.note, value.enabled};
+    }
+
     // The rows of the current title screen: label, value, and whether it can be chosen.
-    std::vector<Choice> screen_choices() const {
+    std::vector<Choice> screen_choices(bool values_only = false) const {
         std::vector<Choice> c;
         switch (screen_) {
         case Screen::Main:
@@ -2326,7 +2361,7 @@ private:
             break;
         case Screen::NewMorph:   // shared majors or multi-world pool with Zero Mission (DECISIONS.md #33, #41, #55)
             c = {{"Zero Mission's spot", "default: Brinstar Morph Ball, as in the original", true},
-                 {"Any game's sphere 1", "may be outside Zero Mission: see the warning", true}};
+                 {"Any game's sphere 1", "Warning: If Morph Ball is in another game, starting in Zero Mission leaves you unable to reach a save station. Start in another game to avoid a softlock.", true}};
             break;
         case Screen::NewFreed:   // shared majors (DECISIONS.md #41)
             c = {{"Empty", "default: the checks the extra copies leave hold nothing", true},
@@ -2338,7 +2373,7 @@ private:
                      {"Medium", "Normal logic and combat: some tricks (enemy freezes, shortcuts, Power Bomb skips)", true},
                      {"Hard", "Advanced logic: every trick, infinite bomb jumps, hazard runs, wall jumps, tricky shinesparks",
                       true},
-                     {std::string("Bosses required: ") + (new_logic_[0].bosses ? "on" : "off"),
+                     {new_logic_[0].bosses ? "On" : "Off",
                       "Mecha Ridley's door stays locked until Kraid, Ridley, Mother Brain and the Chozo Ghost are "
                       "defeated",
                       true}};
@@ -2358,7 +2393,12 @@ private:
                 c.push_back({"Continue", "", true});
                 break;
             }
-            c[size_t(preset_row())].label += " (chosen)";
+            {
+                const Choice difficulty = selector("Difficulty", c[size_t(preset_row())]);
+                if (logic_game_ == 0) c = {difficulty, selector("Bosses required", c.back())};
+                else c = {difficulty};
+                c.push_back({"Continue", "", true});
+            }
             break;
         case Screen::NewRelease:   // pooled modes only (DECISIONS.md #38)
             c = {{"Release", "default: its remaining items go to the other games", true},
@@ -2381,7 +2421,7 @@ private:
             break;
         case Screen::ConfirmErase:
             c = {{"No, keep slot " + std::to_string(load_slot_), "", true},
-                 {"Yes, erase slot " + std::to_string(load_slot_) + " in all four games", "", true}};
+                 {"Yes, erase slot " + std::to_string(load_slot_), "", true}};
             break;
         case Screen::LoadGame:
             for (const auto &g : g_slots) {
@@ -2405,7 +2445,29 @@ private:
         default:
             break;
         }
+        if (!values_only && single_setting()) {
+            const Choice &value = c.at(size_t(new_value_));
+            // Keep the Morph Ball travel warning visible through confirmation.
+            const bool warn = screen_ == Screen::NewMorph && new_value_ == 1;
+            return {selector(single_setting(), value), {"Continue", warn ? value.note : "", value.enabled}};
+        }
         return c;
+    }
+
+    void change_setup_value(int delta) {
+        if (single_setting()) {
+            const int count = int(screen_choices(true).size());
+            new_value_ = (new_value_ + delta + count) % count;
+
+        } else if (g_slots[logic_game_].id == GameId::M3) {
+            sm_setup_.change(screen_cursor_, delta);
+        } else if (screen_cursor_ == 0) {
+            const auto &presets = logic_presets_here();
+            const int count = int(presets.size());
+            new_logic_[logic_game_].preset = presets[(preset_row() + delta + count) % count];
+        } else {
+            new_logic_[logic_game_].bosses = !new_logic_[logic_game_].bosses;
+        }
     }
 
     enum class SlotState { Unavailable, Empty, Saved };
@@ -2556,10 +2618,13 @@ private:
         };
         if (edge(RETRO_DEVICE_ID_JOYPAD_UP) || (raw_up_ && !now_[RETRO_DEVICE_ID_JOYPAD_UP])) step(-1);
         if (edge(RETRO_DEVICE_ID_JOYPAD_DOWN) || (raw_down_ && !now_[RETRO_DEVICE_ID_JOYPAD_DOWN])) step(1);
-        if (screen_ == Screen::NewLogic && g_slots[logic_game_].id == GameId::M3) {
+        if (setup_selectors() && screen_cursor_ < n - 1 && c[screen_cursor_].enabled) {
             const int delta = int(raw_right_ || edge(RETRO_DEVICE_ID_JOYPAD_RIGHT)) -
                               int(raw_left_ || edge(RETRO_DEVICE_ID_JOYPAD_LEFT));
-            sm_setup_.change(screen_cursor_, delta);
+            if (delta) {
+                change_setup_value(delta);
+                return true;
+            }
         }
         if (screen_ == Screen::Options && screen_cursor_ == WindowSizeRow) {
             if (edge(RETRO_DEVICE_ID_JOYPAD_LEFT)) change_window_scale(-1);
@@ -2582,8 +2647,10 @@ private:
             else if (screen_ == Screen::InstallAm2r) screen_ = Screen::Options, screen_cursor_ = InstallAm2rRow;
             else if (screen_ == Screen::Controls) screen_ = Screen::Options, screen_cursor_ = ControlsRow;
             else if (screen_ == Screen::NewPlay) screen_ = Screen::Main, screen_cursor_ = 0;
-            else if (screen_ == Screen::NewMode) screen_ = Screen::NewPlay, screen_cursor_ = 0;
-            else if (screen_ == Screen::ApConnect) screen_ = Screen::NewPlay, screen_cursor_ = 1;
+            else if (screen_ == Screen::NewMode || screen_ == Screen::ApConnect) {
+                screen_cursor_ = screen_ == Screen::ApConnect ? 1 : 0;
+                screen_ = Screen::NewPlay;
+            }
             else if (screen_ == Screen::ApSeed) screen_ = Screen::ApConnect, screen_cursor_ = 3;
             else if (screen_ == Screen::ApJoin) {
                 stop_ap_session();
@@ -2592,34 +2659,41 @@ private:
                 screen_cursor_ = load_slot_ - 1;
             }
             else if (screen_ == Screen::NewGames && pooled(new_mode_))
-                screen_ = Screen::NewRegionHints, screen_cursor_ = static_cast<int>(new_item_hints_);
+                open_list(Screen::NewRegionHints, static_cast<int>(new_item_hints_));
             else if (screen_ == Screen::NewRegionHints || screen_ == Screen::NewGames)
-                screen_ = Screen::NewMode, screen_cursor_ = new_mode_ == Mode::SharedMajors ? 3 : new_mode_ == Mode::MultiWorldPool ? 2
-                                                           : new_mode_ == Mode::SingleWorldPool ? 1 : 0;
+                open_list(Screen::NewMode, static_cast<int>(new_mode_));
             else if (screen_ == Screen::NewLogic) {
                 if (g_slots[logic_game_].id == GameId::M3 && sm_setup_.back()) screen_cursor_ = sm_setup_.rows();
                 else previous_logic();
             }
             else if (screen_ == Screen::NewRelease) back_to_logic();
-            else if (screen_ == Screen::NewMorph) screen_ = Screen::NewRelease, screen_cursor_ = new_release_ ? 0 : 1;
+            else if (screen_ == Screen::NewMorph) open_setting(Screen::NewRelease, new_release_ ? 0 : 1);
             else if (screen_ == Screen::NewFreed) {
-                if (asks_morph()) screen_ = Screen::NewMorph, screen_cursor_ = new_morph_anywhere_ ? 1 : 0;
-                else screen_ = Screen::NewRelease, screen_cursor_ = new_release_ ? 0 : 1;
+                if (asks_morph()) open_setting(Screen::NewMorph, new_morph_anywhere_ ? 1 : 0);
+                else open_setting(Screen::NewRelease, new_release_ ? 0 : 1);
             }
             else if (screen_ == Screen::NewSlot) back_from_slot();
-            else if (screen_ == Screen::ConfirmErase) screen_ = Screen::NewSlot, screen_cursor_ = load_slot_ - 1;
+            else if (screen_ == Screen::ConfirmErase) open_new_slots(load_slot_);
             else if (screen_ == Screen::ConfirmRestart) open_game_picker(false), screen_cursor_ = 4;
             else if (screen_ == Screen::LoadSlot) screen_ = Screen::Main, screen_cursor_ = 1;
-            else if (screen_ == Screen::LoadGame)
-                screen_ = starting_ ? Screen::NewSlot : Screen::LoadSlot, screen_cursor_ = load_slot_ - 1;
+            else if (screen_ == Screen::LoadGame) {
+                if (starting_) open_new_slots(load_slot_);
+                else screen_ = Screen::LoadSlot, screen_cursor_ = load_slot_ - 1;
+            }
             return true;
         }
         if (!select || screen_cursor_ < 0 || screen_cursor_ >= n || !c[size_t(screen_cursor_)].enabled) return true;
+        if (setup_selectors() && screen_cursor_ < n - 1) {
+            screen_cursor_ = n - 1;
+            return true;
+        }
         switch (screen_) {
         case Screen::Main:
             if (screen_cursor_ == 3) return false;   // Quit Game
             if (screen_cursor_ == 0) {
                 sm_setup_ = SmSetup{};
+                new_mode_ = Mode::Vanilla;
+                games_initialized_ = false;
                 screen_ = Screen::NewPlay;
                 screen_cursor_ = 0;
             } else if (screen_cursor_ == 1) screen_ = Screen::LoadSlot, screen_cursor_ = 0;
@@ -2677,8 +2751,7 @@ private:
         case Screen::NewPlay:
             new_ap_ = screen_cursor_ == 1;
             if (!new_ap_) {
-                screen_ = Screen::NewMode;
-                screen_cursor_ = 0;
+                open_list(Screen::NewMode, static_cast<int>(new_mode_));
             } else {
                 load_ap_fields();
                 screen_ = Screen::ApConnect;   // on the first field still empty, else Connect
@@ -2690,8 +2763,7 @@ private:
             else start_ap_fetch();
             break;
         case Screen::ApSeed:
-            screen_ = Screen::NewSlot;
-            screen_cursor_ = 0;
+            open_new_slots(1);
             break;
         case Screen::ApJoin:
             if (screen_cursor_ == 0) {
@@ -2704,87 +2776,58 @@ private:
                 open_game_picker(std::exchange(ap_join_starting_, false));
             }
             break;
-        case Screen::NewMode:   // Vanilla, Single-world pool and Multi-world pool so far
-            new_mode_ = screen_cursor_ == 3 ? Mode::SharedMajors : screen_cursor_ == 2 ? Mode::MultiWorldPool
-                        : screen_cursor_ == 1 ? Mode::SingleWorldPool : Mode::Vanilla;
-            for (size_t i = 0; i < g_slots.size(); ++i) new_games_[i] = game_available(g_slots[i], new_mode_);
-            new_release_ = true;
-            new_morph_anywhere_ = false;
-            new_freed_ammo_ = false;
-            new_item_hints_ = ItemHints::Simple;
-            if (pooled(new_mode_)) {
-                screen_ = Screen::NewRegionHints;
-                screen_cursor_ = 0;
-            } else open_new_games();
+        case Screen::NewMode: {
+            const Mode mode = static_cast<Mode>(screen_cursor_);
+            if (!games_initialized_ || new_mode_ != mode) {
+                new_mode_ = mode;
+                for (size_t i = 0; i < g_slots.size(); ++i) new_games_[i] = game_available(g_slots[i], mode);
+                new_release_ = true;
+                new_morph_anywhere_ = false;
+                new_freed_ammo_ = false;
+                new_item_hints_ = ItemHints::Simple;
+                games_initialized_ = true;
+            }
+            if (pooled(mode)) open_list(Screen::NewRegionHints, static_cast<int>(new_item_hints_));
+            else open_new_games();
             break;
+        }
         case Screen::NewRegionHints:
             new_item_hints_ = static_cast<ItemHints>(screen_cursor_);
             open_new_games();
             break;
         case Screen::NewGames:
-            if (screen_cursor_ < 4) {
-                new_games_[size_t(screen_cursor_)] = !new_games_[size_t(screen_cursor_)];
-            } else {
-                first_logic();
-            }
+            if (size_t(screen_cursor_) < g_slots.size()) new_games_[screen_cursor_] = !new_games_[screen_cursor_];
+            else first_logic();
             break;
-        case Screen::NewLogic:   // the presets (A picks and goes on); Zero Mission's last row: the goal
-            if (g_slots[logic_game_].id == GameId::M3) {
-                if (screen_cursor_ < sm_setup_.rows()) ++screen_cursor_;
-                else if (sm_setup_.advance()) screen_cursor_ = 0;
-                else next_logic();
-            } else if (size_t(screen_cursor_) < logic_presets_here().size()) {
-                new_logic_[logic_game_].preset = logic_presets_here()[size_t(screen_cursor_)];
-                next_logic();
-            } else {
-                new_logic_[logic_game_].bosses = !new_logic_[logic_game_].bosses;
-            }
+        case Screen::NewLogic:
+            if (g_slots[logic_game_].id == GameId::M3 && sm_setup_.advance()) screen_cursor_ = 0;
+            else next_logic();
             break;
         case Screen::NewMorph:
-            new_morph_anywhere_ = screen_cursor_ == 1;
-            if (new_mode_ == Mode::SharedMajors) {
-                screen_ = Screen::NewFreed;
-                screen_cursor_ = new_freed_ammo_ ? 1 : 0;
-            } else {   // multi-world pool (#55)
-                screen_ = Screen::NewSlot;
-                screen_cursor_ = 0;
-            }
+            new_morph_anywhere_ = new_value_ == 1;
+            if (new_mode_ == Mode::SharedMajors) open_setting(Screen::NewFreed, new_freed_ammo_ ? 1 : 0);
+            else open_new_slots(1);
             break;
         case Screen::NewFreed:
-            new_freed_ammo_ = screen_cursor_ == 1;
-            screen_ = Screen::NewSlot;
-            screen_cursor_ = 0;
+            new_freed_ammo_ = new_value_ == 1;
+            open_new_slots(1);
             break;
         case Screen::NewRelease:
-            new_release_ = screen_cursor_ == 0;
-            if (new_mode_ == Mode::SharedMajors) {
-                screen_ = asks_morph() ? Screen::NewMorph : Screen::NewFreed;
-                screen_cursor_ = asks_morph() ? (new_morph_anywhere_ ? 1 : 0) : (new_freed_ammo_ ? 1 : 0);
-            } else if (asks_morph()) {   // multi-world pool with Zero Mission (#55)
-                screen_ = Screen::NewMorph;
-                screen_cursor_ = new_morph_anywhere_ ? 1 : 0;
-            } else {
-                screen_ = Screen::NewSlot;
-                screen_cursor_ = 0;
-            }
+            new_release_ = new_value_ == 0;
+            if (asks_morph()) open_setting(Screen::NewMorph, new_morph_anywhere_ ? 1 : 0);
+            else if (new_mode_ == Mode::SharedMajors) open_setting(Screen::NewFreed, new_freed_ammo_ ? 1 : 0);
+            else open_new_slots(1);
             break;
         case Screen::NewSlot:
             load_slot_ = screen_cursor_ + 1;
-            if (!slot_progress(load_slot_).empty()) {   // in use: confirm first, default No
-                screen_ = Screen::ConfirmErase;
-                screen_cursor_ = 0;
-            } else {
-                begin_new_slot();
-            }
+            if (!slot_progress(load_slot_).empty()) open_setting(Screen::ConfirmErase, 0);
+            else begin_new_slot();
             break;
         case Screen::ConfirmErase:
-            if (screen_cursor_ == 1) {
+            if (new_value_ == 1) {
                 erase_quadm_slot(load_slot_);
                 begin_new_slot();
-            } else {
-                screen_ = Screen::NewSlot;
-                screen_cursor_ = load_slot_ - 1;
-            }
+            } else open_new_slots(load_slot_);
             break;
         case Screen::LoadSlot: {
             load_slot_ = screen_cursor_ + 1;
@@ -2815,7 +2858,7 @@ private:
             }
             break;
         case Screen::LoadGame: {
-            if (screen_cursor_ == 4) {   // Restart this seed: confirm first, default No
+            if (!starting_ && screen_cursor_ == 4) {   // Restart this seed: confirm first, default No
                 screen_ = Screen::ConfirmRestart;
                 screen_cursor_ = 0;
                 break;
@@ -2850,8 +2893,8 @@ private:
         SDL_SetRenderScale(renderer_, scale, scale);
         // A line of text centred across the window; too long for it, it wraps at spaces onto more
         // centred lines. Returns the y below the last line.
-        auto centered = [&](float y, const std::string &t, float size = 1.0f) {
-            SDL_SetRenderScale(renderer_, scale * size, scale * size);
+        auto centered = [&](float y, const std::string &t, float size = 1.0f, bool measure_only = false) {
+            if (!measure_only) SDL_SetRenderScale(renderer_, scale * size, scale * size);
             const size_t width = size_t(std::max(10.0f, (vw / size) * 0.94f / 8.0f));
             std::string rest = t;
             while (true) {
@@ -2866,11 +2909,11 @@ private:
                     rest.clear();
                 }
                 const float x = (vw / size - float(line.size()) * 8.0f) / 2.0f;
-                SDL_RenderDebugText(renderer_, x, y / size, line.c_str());
+                if (!measure_only) SDL_RenderDebugText(renderer_, x, y / size, line.c_str());
                 y += 12.0f * size;
                 if (rest.empty()) break;
             }
-            SDL_SetRenderScale(renderer_, scale, scale);
+            if (!measure_only) SDL_SetRenderScale(renderer_, scale, scale);
             return y;
         };
         if (screen_ == Screen::Credits) {
@@ -2918,8 +2961,17 @@ private:
             auto right_text = [&](float yy, const std::string &t) {
                 SDL_RenderDebugText(renderer_, right - float(t.size()) * kChar, yy, t.c_str());
             };
+            // Leave a blank row before Continue when the wrapped detail still fits above the footer.
+            bool pad_continue = false;
+            if (setup_selectors() || screen_ == Screen::ApSeed) {
+                float detail_height = 0;
+                for (const Choice &row : c)
+                    if (!row.note.empty()) detail_height = std::max(detail_height, 8.0f + centered(0, row.note, 1, true));
+                pad_continue = y + kRow * float(c.size() + 1) + detail_height <= vh - 12.0f;
+            }
             std::string chosen_note;
             for (int i = 0; i < int(c.size()); ++i) {
+                if ((pad_continue || screen_ == Screen::NewGames) && i == int(c.size()) - 1) y += kRow;
                 if (screen_ == Screen::LoadGame && i == int(g_slots.size())) y += kRow;   // gap before Restart this seed
                 if (screen_ == Screen::Options && i >= ControlsRow) y += kRow;
                 const bool sel = i == (screen_ == Screen::Bind ? bind_row_ : screen_cursor_);
@@ -2987,7 +3039,8 @@ private:
                 y += kRow + (rows - 1.0f) * kLine;
             }
             if (describe && !chosen_note.empty()) {
-                SDL_SetRenderDrawColor(renderer_, 170, 170, 190, 255);
+                if (screen_ == Screen::NewMorph && new_value_ == 1) SDL_SetRenderDrawColor(renderer_, 255, 170, 90, 255);
+                else SDL_SetRenderDrawColor(renderer_, 170, 170, 190, 255);
                 y = centered(y + 8.0f, chosen_note);
             }
             return y;
@@ -3106,15 +3159,7 @@ private:
             const float top = centered(heading_y, new_mode_ == Mode::SharedMajors
                                                       ? "New Game: where Morph Ball goes (one copy for every game)"
                                                       : "New Game: Zero Mission's Morph Ball") + 6.0f;
-            const float end = list(top, screen_choices(), true);   // only the chosen row's note
-            if (screen_cursor_ == 1) {   // the risk of the second choice (the user, 2026-11-19)
-                const float y = end + 6.0f;
-                SDL_SetRenderDrawColor(renderer_, 255, 170, 90, 255);
-                float w = centered(y, "Warning: Zero Mission's travel point needs Morph Ball.");
-                w = centered(w, "Start in Zero Mission without it, with Morph Ball in another game,");
-                w = centered(w, "and you will not be able to reach a save station: a softlock.");
-                centered(w, "Start in another game to be safe.");
-            }
+            list(top, screen_choices(), true);
             break;
         }
         case Screen::NewFreed:
@@ -3218,7 +3263,7 @@ private:
         centered(footer_y, screen_ == Screen::Working ? "Please wait"
                              : screen_ == Screen::Title ? "Enter / Start"
                              : screen_ == Screen::Bind ? "Binding an input another button has swaps the two"
-                             : screen_ == Screen::NewLogic && g_slots[logic_game_].id == GameId::M3 ? "Left/Right: change   A: next   B: back"
+                             : setup_selectors() ? "L/R: change  A/Enter: next  B: back"
                                                         : "A/Start: select   B: back");
         if (screen_ == Screen::Main) {
             const std::string release = "v" + version_;
@@ -4335,6 +4380,8 @@ private:
     uint64_t test_chord_since_ = 0;  // controller test: Start + Select held since (ms)
     bool ignore_until_released_ = false;
     int screen_cursor_ = 0;
+    int new_value_ = 0;
+    bool games_initialized_ = false;
     int load_slot_ = 1;
     bool starting_ = false;   // game picker opened from New Game
     Mode new_mode_ = Mode::Vanilla;

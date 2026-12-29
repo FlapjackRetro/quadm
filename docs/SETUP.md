@@ -130,7 +130,10 @@ keeps that setup and uses it for both AM2R versions.
 
 ## 6. Starting a new game
 
-Choose **New Game** on the main menu. The screens follow in order; B always goes back one.
+Choose **New Game** on the main menu. On setup pages, use Up/Down to highlight a setting and Left/Right to change its value.
+Press A or Enter on a setting to jump to **Continue**, then press it again to advance. On the **How to play**,
+**Choose a mode**, **Item hints**, save slot, and starting game lists, use Up/Down and press A or Enter
+once to pick the highlighted entry. B goes back one screen.
 
 1. **How to play**: **Local Play** (default; a seed made on your computer) or **Archipelago**
    (join a multiworld room, section 9).
@@ -156,7 +159,7 @@ Choose **New Game** on the main menu. The screens follow in order; B always goes
    Launch with `quadm.exe --sphere-hints` to also show **Hint: next item** in the travel hub.
    This optional hint works with any of the three settings. Select it once for an area and again
    for the item and its exact location.
-3. **Games**: switch each game on or off with A, then **Continue**. The pooled modes (multi-world
+3. **Games**: use Up/Down to highlight a game and A or Enter to toggle it. Choose **Continue** when ready. The pooled modes (multi-world
    and shared majors) need at least two games. A game is greyed out when QuadM doesn't have it,
    or (for AM2R) when the AM2R that mode needs isn't installed.
 4. **Logic**, one screen per game you play in a randomized mode: how much the game may ask of you
