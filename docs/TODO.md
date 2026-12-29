@@ -160,7 +160,7 @@ also prints a crash report (exception, module offsets) on Windows.
   `dbeaac351c4e758970c51db5951c11ac9299ca4c`. With that checkout beside QuadM and Rust
   installed, run `.\scripts\build-maprando.ps1` and build QuadM normally. The helper reads
   the upstream data locally during generation and ROM writing. The build script prepares the
-  pinned submodules and vanilla Mosaic patches. Old slots and Archipelago seeds retain their writer.
+  pinned submodules, vanilla Mosaic patches, and offline Small, Familiar, Standard and Wild layouts. Options can refresh all four local pools using the player's GPU. Old slots and Archipelago seeds retain their writer.
 
   After AM2R logic, the Super Metroid backend picker defaults to VARIA Randomizer with Regular
   difficulty. Selecting experimental MapRandomizer opens its three setup pages. Left and Right cycle the highlighted setting.
@@ -169,7 +169,9 @@ also prints a crash report (exception, module offsets) on Windows.
   and Normal, with Default quality of life, Bosses objectives, the vanilla map, Ammo doors,
   a ship start, and Save the animals set to No. QoL sets the item markers: Off uses Simple, Low uses Uniques, Default uses 3-Tiered, and
   High and Max use 4-Tiered. Infant Metroids and Metroid DNA use the small missile dot in every tier.
-  Other layouts are candidates for later playtesting.
+  Use `--m3-skill basic --m3-layout familiar` to select Familiar from the CLI. Layout choices are
+  `vanilla`, `small`, `familiar`, `standard` and `wild`. Small uses only pickups and objectives present in the layout.
+  The [pickup room reference](SM_PICKUP_ROOMS.md) pairs VARIA and MapRandomizer names by physical check.
   For example, `quadm-seed --m3-skill very-hard --m3-progression tricky m3` selects
   Very Hard skill and Tricky progression for a local Super Metroid seed. Single-world seeds
   use the native item placements. Pooled seeds use the inventories from MapRandomizer's route

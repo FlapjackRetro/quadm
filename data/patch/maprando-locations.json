@@ -1,402 +1,1002 @@
 {
  "491980": {
   "id": 0,
-  "name": "Power Bomb (Crateria surface)"
+  "name": "Power Bomb (Crateria surface)",
+  "room_address": 496554,
+  "varia_room": "Crateria Power Bomb Room",
+  "maprando_room": "Crateria Power Bomb Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 28,
+  "maprando_node_id": 2
  },
  "492008": {
   "id": 1,
-  "name": "Missile (outside Wrecked Ship bottom)"
+  "name": "Missile (outside Wrecked Ship bottom)",
+  "room_address": 496638,
+  "varia_room": "West Ocean",
+  "maprando_room": "West Ocean",
+  "maprando_node": "Bottom Left Underwater Item",
+  "maprando_room_id": 32,
+  "maprando_node_id": 11
  },
  "492014": {
   "id": 2,
-  "name": "Missile (outside Wrecked Ship top)"
+  "name": "Missile (outside Wrecked Ship top)",
+  "room_address": 496638,
+  "varia_room": "West Ocean",
+  "maprando_room": "West Ocean",
+  "maprando_node": "Top Hidden Item (Above Trippers)",
+  "maprando_room_id": 32,
+  "maprando_node_id": 9
  },
  "492020": {
   "id": 3,
-  "name": "Missile (outside Wrecked Ship middle)"
+  "name": "Missile (outside Wrecked Ship middle)",
+  "room_address": 496638,
+  "varia_room": "West Ocean",
+  "maprando_room": "West Ocean",
+  "maprando_node": "Left Morph Maze Item",
+  "maprando_room_id": 32,
+  "maprando_node_id": 10
  },
  "492104": {
   "id": 4,
-  "name": "Missile (Crateria moat)"
+  "name": "Missile (Crateria moat)",
+  "room_address": 497151,
+  "varia_room": "The Moat",
+  "maprando_room": "The Moat",
+  "maprando_node": "Item",
+  "maprando_room_id": 7,
+  "maprando_node_id": 3
  },
  "492132": {
   "id": 5,
-  "name": "Energy Tank, Gauntlet"
+  "name": "Energy Tank, Gauntlet",
+  "room_address": 497243,
+  "varia_room": "Gauntlet Energy Tank Room",
+  "maprando_room": "Gauntlet Energy Tank Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 31,
+  "maprando_node_id": 3
  },
  "492526": {
   "id": 6,
-  "name": "Missile (Crateria bottom)"
+  "name": "Missile (Crateria bottom)",
+  "room_address": 497500,
+  "varia_room": "Pit Room",
+  "maprando_room": "Pit Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 12,
+  "maprando_node_id": 3
  },
  "492548": {
   "id": 7,
-  "name": "Bomb"
+  "name": "Bomb",
+  "room_address": 497668,
+  "varia_room": "Bomb Torizo Room",
+  "maprando_room": "Bomb Torizo Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 19,
+  "maprando_node_id": 2
  },
  "492594": {
   "id": 8,
-  "name": "Energy Tank, Terminator"
+  "name": "Energy Tank, Terminator",
+  "room_address": 497933,
+  "varia_room": "Terminator Room",
+  "maprando_room": "Terminator Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 20,
+  "maprando_node_id": 3
  },
  "492644": {
   "id": 9,
-  "name": "Missile (Crateria gauntlet right)"
+  "name": "Missile (Crateria gauntlet right)",
+  "room_address": 498109,
+  "varia_room": "Green Pirates Shaft",
+  "maprando_room": "Green Pirates Shaft",
+  "maprando_node": "Right Item",
+  "maprando_room_id": 21,
+  "maprando_node_id": 6
  },
  "492650": {
   "id": 10,
-  "name": "Missile (Crateria gauntlet left)"
+  "name": "Missile (Crateria gauntlet left)",
+  "room_address": 498109,
+  "varia_room": "Green Pirates Shaft",
+  "maprando_room": "Green Pirates Shaft",
+  "maprando_node": "Left Item",
+  "maprando_room_id": 21,
+  "maprando_node_id": 5
  },
  "492664": {
   "id": 11,
-  "name": "Super Missile (Crateria)"
+  "name": "Super Missile (Crateria)",
+  "room_address": 498169,
+  "varia_room": "Crateria Super Room",
+  "maprando_room": "Climb Supers Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 29,
+  "maprando_node_id": 3
  },
  "492678": {
   "id": 12,
-  "name": "Missile (Crateria middle)"
+  "name": "Missile (Crateria middle)",
+  "room_address": 498320,
+  "varia_room": "The Final Missile",
+  "maprando_room": "230 Missile Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 17,
+  "maprando_node_id": 2
  },
  "492716": {
   "id": 13,
-  "name": "Power Bomb (green Brinstar bottom)"
+  "name": "Power Bomb (green Brinstar bottom)",
+  "room_address": 498393,
+  "varia_room": "Green Brinstar Main Shaft",
+  "maprando_room": "Green Brinstar Main Shaft",
+  "maprando_node": "Right Etecoon Shaft - Item",
+  "maprando_room_id": 44,
+  "maprando_node_id": 11
  },
  "492772": {
   "id": 14,
-  "name": "Super Missile (pink Brinstar)"
+  "name": "Super Missile (pink Brinstar)",
+  "room_address": 498523,
+  "varia_room": "Spore Spawn Super Room",
+  "maprando_room": "Spore Spawn Super Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 63,
+  "maprando_node_id": 3
  },
  "492824": {
   "id": 15,
-  "name": "Missile (green Brinstar below super missile)"
+  "name": "Missile (green Brinstar below super missile)",
+  "room_address": 498632,
+  "varia_room": "Early Supers Room",
+  "maprando_room": "Early Supers Room",
+  "maprando_node": "Lower Item",
+  "maprando_room_id": 45,
+  "maprando_node_id": 3
  },
  "492830": {
   "id": 16,
-  "name": "Super Missile (green Brinstar top)"
+  "name": "Super Missile (green Brinstar top)",
+  "room_address": 498632,
+  "varia_room": "Early Supers Room",
+  "maprando_room": "Early Supers Room",
+  "maprando_node": "Top Left Item",
+  "maprando_room_id": 45,
+  "maprando_node_id": 4
  },
  "492844": {
   "id": 17,
-  "name": "Reserve Tank, Brinstar"
+  "name": "Reserve Tank, Brinstar",
+  "room_address": 498695,
+  "varia_room": "Brinstar Reserve Tank Room",
+  "maprando_room": "Brinstar Reserve Tank Room",
+  "maprando_node": "Chozo Item",
+  "maprando_room_id": 46,
+  "maprando_node_id": 2
  },
  "492850": {
   "id": 18,
-  "name": "Missile (green Brinstar behind missile)"
+  "name": "Missile (green Brinstar behind missile)",
+  "room_address": 498695,
+  "varia_room": "Brinstar Reserve Tank Room",
+  "maprando_room": "Brinstar Reserve Tank Room",
+  "maprando_node": "Right Hidden Item",
+  "maprando_room_id": 46,
+  "maprando_node_id": 4
  },
  "492856": {
   "id": 19,
-  "name": "Missile (green Brinstar behind reserve tank)"
+  "name": "Missile (green Brinstar behind reserve tank)",
+  "room_address": 498695,
+  "varia_room": "Brinstar Reserve Tank Room",
+  "maprando_room": "Brinstar Reserve Tank Room",
+  "maprando_node": "Middle Visible Item",
+  "maprando_room_id": 46,
+  "maprando_node_id": 3
  },
  "493064": {
   "id": 21,
-  "name": "Missile (pink Brinstar top)"
+  "name": "Missile (pink Brinstar top)",
+  "room_address": 498969,
+  "varia_room": "Big Pink",
+  "maprando_room": "Big Pink",
+  "maprando_node": "Top Item (Above Hopper Pit)",
+  "maprando_room_id": 59,
+  "maprando_node_id": 10
  },
  "493070": {
   "id": 22,
-  "name": "Missile (pink Brinstar bottom)"
+  "name": "Missile (pink Brinstar bottom)",
+  "room_address": 498969,
+  "varia_room": "Big Pink",
+  "maprando_room": "Big Pink",
+  "maprando_node": "Middle Item",
+  "maprando_room_id": 59,
+  "maprando_node_id": 11
  },
  "493076": {
   "id": 23,
-  "name": "Charge Beam"
+  "name": "Charge Beam",
+  "room_address": 498969,
+  "varia_room": "Big Pink",
+  "maprando_room": "Big Pink",
+  "maprando_node": "Bottom Chozo Item",
+  "maprando_room_id": 59,
+  "maprando_node_id": 12
  },
  "493148": {
   "id": 24,
-  "name": "Power Bomb (pink Brinstar)"
+  "name": "Power Bomb (pink Brinstar)",
+  "room_address": 499217,
+  "varia_room": "Pink Brinstar Power Bomb Room",
+  "maprando_room": "Mission Impossible Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 60,
+  "maprando_node_id": 3
  },
  "493174": {
   "id": 25,
-  "name": "Missile (green Brinstar pipe)"
+  "name": "Missile (green Brinstar pipe)",
+  "room_address": 499282,
+  "varia_room": "Green Hill Zone",
+  "maprando_room": "Green Hill Zone",
+  "maprando_node": "Item (Through the Pipe)",
+  "maprando_room_id": 54,
+  "maprando_node_id": 4
  },
  "493278": {
   "id": 26,
-  "name": "Morphing Ball"
+  "name": "Morphing Ball",
+  "room_address": 499359,
+  "varia_room": "Morph Ball Room",
+  "maprando_room": "Morph Ball Room",
+  "maprando_node": "Right Item",
+  "maprando_room_id": 38,
+  "maprando_node_id": 4
  },
  "493388": {
   "id": 27,
-  "name": "Power Bomb (blue Brinstar)"
+  "name": "Power Bomb (blue Brinstar)",
+  "room_address": 499359,
+  "varia_room": "Morph Ball Room",
+  "maprando_room": "Morph Ball Room",
+  "maprando_node": "Left Item",
+  "maprando_room_id": 38,
+  "maprando_node_id": 5
  },
  "493464": {
   "id": 28,
-  "name": "Missile (blue Brinstar middle)"
+  "name": "Missile (blue Brinstar middle)",
+  "room_address": 499556,
+  "varia_room": "Blue Brinstar Energy Tank Room",
+  "maprando_room": "Blue Brinstar Energy Tank Room",
+  "maprando_node": "Right Item",
+  "maprando_room_id": 41,
+  "maprando_node_id": 4
  },
  "493470": {
   "id": 29,
-  "name": "Energy Tank, Brinstar Ceiling"
+  "name": "Energy Tank, Brinstar Ceiling",
+  "room_address": 499556,
+  "varia_room": "Blue Brinstar Energy Tank Room",
+  "maprando_room": "Blue Brinstar Energy Tank Room",
+  "maprando_node": "Hidden Ceiling Item",
+  "maprando_room_id": 41,
+  "maprando_node_id": 3
  },
  "493506": {
   "id": 30,
-  "name": "Energy Tank, Etecoons"
+  "name": "Energy Tank, Etecoons",
+  "room_address": 499729,
+  "varia_room": "Etecoon Energy Tank Room",
+  "maprando_room": "Etecoon Energy Tank Room",
+  "maprando_node": "Top Item",
+  "maprando_room_id": 51,
+  "maprando_node_id": 5
  },
  "493520": {
   "id": 31,
-  "name": "Super Missile (green Brinstar bottom)"
+  "name": "Super Missile (green Brinstar bottom)",
+  "room_address": 499793,
+  "varia_room": "Etecoon Super Room",
+  "maprando_room": "Etecoon Super Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 52,
+  "maprando_node_id": 2
  },
  "493562": {
   "id": 33,
-  "name": "Energy Tank, Waterway"
+  "name": "Energy Tank, Waterway",
+  "room_address": 499922,
+  "varia_room": "Waterway Energy Tank Room",
+  "maprando_room": "Waterway Energy Tank Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 65,
+  "maprando_node_id": 2
  },
  "493570": {
   "id": 34,
-  "name": "Missile (blue Brinstar bottom)"
+  "name": "Missile (blue Brinstar bottom)",
+  "room_address": 499975,
+  "varia_room": "First Missile Room",
+  "maprando_room": "First Missile Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 40,
+  "maprando_node_id": 2
  },
  "493604": {
   "id": 35,
-  "name": "Energy Tank, Brinstar Gate"
+  "name": "Energy Tank, Brinstar Gate",
+  "room_address": 500059,
+  "varia_room": "Hopper Energy Tank Room",
+  "maprando_room": "Wave Gate Energy Tank Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 62,
+  "maprando_node_id": 2
  },
  "493622": {
   "id": 36,
-  "name": "Missile (blue Brinstar top)"
+  "name": "Missile (blue Brinstar top)",
+  "room_address": 500184,
+  "varia_room": "Billy Mays Room",
+  "maprando_room": "Billy Mays Room",
+  "maprando_node": "Pedestal Item",
+  "maprando_room_id": 43,
+  "maprando_node_id": 2
  },
  "493628": {
   "id": 37,
-  "name": "Missile (blue Brinstar behind missile)"
+  "name": "Missile (blue Brinstar behind missile)",
+  "room_address": 500184,
+  "varia_room": "Billy Mays Room",
+  "maprando_room": "Billy Mays Room",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 43,
+  "maprando_node_id": 3
  },
  "493686": {
   "id": 38,
-  "name": "X-Ray Scope"
+  "name": "X-Ray Scope",
+  "room_address": 500430,
+  "varia_room": "X-Ray Scope Room",
+  "maprando_room": "X-Ray Scope Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 68,
+  "maprando_node_id": 2
  },
  "493770": {
   "id": 39,
-  "name": "Power Bomb (red Brinstar sidehopper room)"
+  "name": "Power Bomb (red Brinstar sidehopper room)",
+  "room_address": 500604,
+  "varia_room": "Beta Power Bomb Room",
+  "maprando_room": "Beta Power Bomb Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 77,
+  "maprando_node_id": 2
  },
  "493838": {
   "id": 40,
-  "name": "Power Bomb (red Brinstar spike room)"
+  "name": "Power Bomb (red Brinstar spike room)",
+  "room_address": 500654,
+  "varia_room": "Alpha Power Bomb Room",
+  "maprando_room": "Alpha Power Bomb Room",
+  "maprando_node": "Chozo Item",
+  "maprando_room_id": 76,
+  "maprando_node_id": 2
  },
  "493844": {
   "id": 41,
-  "name": "Missile (red Brinstar spike room)"
+  "name": "Missile (red Brinstar spike room)",
+  "room_address": 500654,
+  "varia_room": "Alpha Power Bomb Room",
+  "maprando_room": "Alpha Power Bomb Room",
+  "maprando_node": "Hidden Left Item",
+  "maprando_room_id": 76,
+  "maprando_node_id": 3
  },
  "493934": {
   "id": 42,
-  "name": "Spazer"
+  "name": "Spazer",
+  "room_address": 500807,
+  "varia_room": "Spazer Room",
+  "maprando_room": "Spazer Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 71,
+  "maprando_node_id": 2
  },
  "493980": {
   "id": 43,
-  "name": "Energy Tank, Kraid"
+  "name": "Energy Tank, Kraid",
+  "room_address": 500913,
+  "varia_room": "Warehouse Energy Tank Room",
+  "maprando_room": "Warehouse Energy Tank Room",
+  "maprando_node": "Hidden Ceiling Item",
+  "maprando_room_id": 80,
+  "maprando_node_id": 2
  },
  "494060": {
   "id": 44,
-  "name": "Missile (Kraid)"
+  "name": "Missile (Kraid)",
+  "room_address": 500954,
+  "varia_room": "Warehouse Keyhunter Room",
+  "maprando_room": "Warehouse Kihunter Room",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 81,
+  "maprando_node_id": 4
  },
  "494282": {
   "id": 48,
-  "name": "Varia Suit"
+  "name": "Varia Suit",
+  "room_address": 501474,
+  "varia_room": "Varia Suit Room",
+  "maprando_room": "Varia Suit Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 85,
+  "maprando_node_id": 2
  },
  "494308": {
   "id": 49,
-  "name": "Missile (lava room)"
+  "name": "Missile (lava room)",
+  "room_address": 501640,
+  "varia_room": "Cathedral",
+  "maprando_room": "Cathedral",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 91,
+  "maprando_node_id": 3
  },
  "494372": {
   "id": 50,
-  "name": "Ice Beam"
+  "name": "Ice Beam",
+  "room_address": 501904,
+  "varia_room": "Ice Beam Room",
+  "maprando_room": "Ice Beam Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 109,
+  "maprando_node_id": 2
  },
  "494406": {
   "id": 51,
-  "name": "Missile (below Ice Beam)"
+  "name": "Missile (below Ice Beam)",
+  "room_address": 502008,
+  "varia_room": "Crumble Shaft",
+  "maprando_room": "Crumble Shaft",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 111,
+  "maprando_node_id": 3
  },
  "494500": {
   "id": 52,
-  "name": "Energy Tank, Crocomire"
+  "name": "Energy Tank, Crocomire",
+  "room_address": 502157,
+  "varia_room": "Crocomire's Room",
+  "maprando_room": "Crocomire's Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 122,
+  "maprando_node_id": 3
  },
  "494508": {
   "id": 53,
-  "name": "Hi-Jump Boots"
+  "name": "Hi-Jump Boots",
+  "room_address": 502245,
+  "varia_room": "Hi Jump Boots Room",
+  "maprando_room": "Hi Jump Boots Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 89,
+  "maprando_node_id": 2
  },
  "494528": {
   "id": 54,
-  "name": "Missile (above Crocomire)"
+  "name": "Missile (above Crocomire)",
+  "room_address": 502286,
+  "varia_room": "Crocomire Escape",
+  "maprando_room": "Crocomire Escape",
+  "maprando_node": "Item",
+  "maprando_room_id": 121,
+  "maprando_node_id": 3
  },
  "494566": {
   "id": 55,
-  "name": "Missile (Hi-Jump Boots)"
+  "name": "Missile (Hi-Jump Boots)",
+  "room_address": 502337,
+  "varia_room": "Hi Jump Energy Tank Room",
+  "maprando_room": "Hi Jump Energy Tank Room",
+  "maprando_node": "Top Left Item",
+  "maprando_room_id": 88,
+  "maprando_node_id": 4
  },
  "494572": {
   "id": 56,
-  "name": "Energy Tank (Hi-Jump Boots)"
+  "name": "Energy Tank (Hi-Jump Boots)",
+  "room_address": 502337,
+  "varia_room": "Hi Jump Energy Tank Room",
+  "maprando_room": "Hi Jump Energy Tank Room",
+  "maprando_node": "Top Right Item",
+  "maprando_room_id": 88,
+  "maprando_node_id": 3
  },
  "494596": {
   "id": 57,
-  "name": "Power Bomb (Crocomire)"
+  "name": "Power Bomb (Crocomire)",
+  "room_address": 502494,
+  "varia_room": "Post Crocomire Power Bomb Room",
+  "maprando_room": "Post Crocomire Power Bomb Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 124,
+  "maprando_node_id": 2
  },
  "494612": {
   "id": 58,
-  "name": "Missile (below Crocomire)"
+  "name": "Missile (below Crocomire)",
+  "room_address": 502587,
+  "varia_room": "Post Crocomire Missile Room",
+  "maprando_room": "Cosine Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 126,
+  "maprando_node_id": 2
  },
  "494634": {
   "id": 59,
-  "name": "Missile (Grapple Beam)"
+  "name": "Missile (Grapple Beam)",
+  "room_address": 502671,
+  "varia_room": "Post Crocomire Jump Room",
+  "maprando_room": "Indiana Jones Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 127,
+  "maprando_node_id": 3
  },
  "494646": {
   "id": 60,
-  "name": "Grapple Beam"
+  "name": "Grapple Beam",
+  "room_address": 502827,
+  "varia_room": "Grapple Beam Room",
+  "maprando_room": "Grapple Beam Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 128,
+  "maprando_node_id": 3
  },
  "494654": {
   "id": 61,
-  "name": "Reserve Tank, Norfair"
+  "name": "Reserve Tank, Norfair",
+  "room_address": 502874,
+  "varia_room": "Norfair Reserve Tank Room",
+  "maprando_room": "Norfair Reserve Tank Room",
+  "maprando_node": "Chozo Ball Item",
+  "maprando_room_id": 99,
+  "maprando_node_id": 2
  },
  "494660": {
   "id": 62,
-  "name": "Missile (Norfair Reserve Tank)"
+  "name": "Missile (Norfair Reserve Tank)",
+  "room_address": 502874,
+  "varia_room": "Norfair Reserve Tank Room",
+  "maprando_room": "Norfair Reserve Tank Room",
+  "maprando_node": "Hidden Platform Item",
+  "maprando_room_id": 99,
+  "maprando_node_id": 3
  },
  "494674": {
   "id": 63,
-  "name": "Missile (bubble Norfair green door)"
+  "name": "Missile (bubble Norfair green door)",
+  "room_address": 502915,
+  "varia_room": "Green Bubbles Missile Room",
+  "maprando_room": "Green Bubbles Tunnel",
+  "maprando_node": "Item",
+  "maprando_room_id": 98,
+  "maprando_node_id": 3
  },
  "494694": {
   "id": 64,
-  "name": "Missile (bubble Norfair)"
+  "name": "Missile (bubble Norfair)",
+  "room_address": 502963,
+  "varia_room": "Bubble Mountain",
+  "maprando_room": "Bubble Mountain",
+  "maprando_node": "Bottom Right Item",
+  "maprando_room_id": 97,
+  "maprando_node_id": 8
  },
  "494708": {
   "id": 65,
-  "name": "Missile (Speed Booster)"
+  "name": "Missile (Speed Booster)",
+  "room_address": 503024,
+  "varia_room": "Speed Booster Hall",
+  "maprando_room": "Speed Booster Hall",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 101,
+  "maprando_node_id": 3
  },
  "494722": {
   "id": 66,
-  "name": "Speed Booster"
+  "name": "Speed Booster",
+  "room_address": 503067,
+  "varia_room": "Speed Booster Room",
+  "maprando_room": "Speed Booster Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 102,
+  "maprando_node_id": 2
  },
  "494780": {
   "id": 67,
-  "name": "Missile (Wave Beam)"
+  "name": "Missile (Wave Beam)",
+  "room_address": 503213,
+  "varia_room": "Double Chamber",
+  "maprando_room": "Double Chamber",
+  "maprando_node": "Item",
+  "maprando_room_id": 104,
+  "maprando_node_id": 4
  },
  "494794": {
   "id": 68,
-  "name": "Wave Beam"
+  "name": "Wave Beam",
+  "room_address": 503262,
+  "varia_room": "Wave Beam Room",
+  "maprando_room": "Wave Beam Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 105,
+  "maprando_node_id": 2
  },
  "495214": {
   "id": 70,
-  "name": "Missile (Gold Torizo)"
+  "name": "Missile (Gold Torizo)",
+  "room_address": 504451,
+  "varia_room": "Golden Torizo's Room",
+  "maprando_room": "Golden Torizo's Room",
+  "maprando_node": "Top Left Item",
+  "maprando_room_id": 150,
+  "maprando_node_id": 3
  },
  "495220": {
   "id": 71,
-  "name": "Super Missile (Gold Torizo)"
+  "name": "Super Missile (Gold Torizo)",
+  "room_address": 504451,
+  "varia_room": "Golden Torizo's Room",
+  "maprando_room": "Golden Torizo's Room",
+  "maprando_node": "Hidden Right Item",
+  "maprando_room_id": 150,
+  "maprando_node_id": 4
  },
  "495408": {
   "id": 73,
-  "name": "Missile (Mickey Mouse room)"
+  "name": "Missile (Mickey Mouse room)",
+  "room_address": 504842,
+  "varia_room": "Mickey Mouse Room",
+  "maprando_room": "Mickey Mouse Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 144,
+  "maprando_node_id": 3
  },
  "495562": {
   "id": 74,
-  "name": "Missile (lower Norfair above fire flea room)"
+  "name": "Missile (lower Norfair above fire flea room)",
+  "room_address": 505104,
+  "varia_room": "Lower Norfair Spring Ball Maze Room",
+  "maprando_room": "Lower Norfair Spring Ball Maze",
+  "maprando_node": "Item",
+  "maprando_room_id": 146,
+  "maprando_node_id": 4
  },
  "495570": {
   "id": 75,
-  "name": "Power Bomb (lower Norfair above fire flea room)"
+  "name": "Power Bomb (lower Norfair above fire flea room)",
+  "room_address": 505178,
+  "varia_room": "Lower Norfair Escape Power Bomb Room",
+  "maprando_room": "The Jail",
+  "maprando_node": "Item",
+  "maprando_room_id": 147,
+  "maprando_node_id": 3
  },
  "495808": {
   "id": 76,
-  "name": "Power Bomb (Power Bombs of shame)"
+  "name": "Power Bomb (Power Bombs of shame)",
+  "room_address": 505301,
+  "varia_room": "Wasteland",
+  "maprando_room": "Wasteland",
+  "maprando_node": "Item",
+  "maprando_room_id": 138,
+  "maprando_node_id": 3
  },
  "495872": {
   "id": 77,
-  "name": "Missile (lower Norfair near Wave Beam)"
+  "name": "Missile (lower Norfair near Wave Beam)",
+  "room_address": 505430,
+  "varia_room": "Three Muskateers' Room",
+  "maprando_room": "Three Musketeers' Room",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 148,
+  "maprando_node_id": 3
  },
  "495880": {
   "id": 78,
-  "name": "Energy Tank, Ridley"
+  "name": "Energy Tank, Ridley",
+  "room_address": 505496,
+  "varia_room": "Ridley Tank Room",
+  "maprando_room": "Ridley Tank Room",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 143,
+  "maprando_node_id": 2
  },
  "495888": {
   "id": 79,
-  "name": "Screw Attack"
+  "name": "Screw Attack",
+  "room_address": 505537,
+  "varia_room": "Screw Attack Room",
+  "maprando_room": "Screw Attack Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 151,
+  "maprando_node_id": 4
  },
  "496004": {
   "id": 80,
-  "name": "Energy Tank, Firefleas"
+  "name": "Energy Tank, Firefleas",
+  "room_address": 505582,
+  "varia_room": "Lower Norfair Fireflea Room",
+  "maprando_room": "Lower Norfair Fireflea Room",
+  "maprando_node": "Firefleas Item",
+  "maprando_room_id": 145,
+  "maprando_node_id": 4
  },
  "508517": {
   "id": 128,
-  "name": "Missile (Wrecked Ship middle)"
+  "name": "Missile (Wrecked Ship middle)",
+  "room_address": 510710,
+  "varia_room": "Wrecked Ship Main Shaft",
+  "maprando_room": "Wrecked Ship Main Shaft",
+  "maprando_node": "Item",
+  "maprando_room_id": 155,
+  "maprando_node_id": 8
  },
  "508649": {
   "id": 129,
-  "name": "Reserve Tank, Wrecked Ship"
+  "name": "Reserve Tank, Wrecked Ship",
+  "room_address": 510350,
+  "varia_room": "Bowling Alley",
+  "maprando_room": "Bowling Alley",
+  "maprando_node": "Top Right Item",
+  "maprando_room_id": 161,
+  "maprando_node_id": 5
  },
  "508655": {
   "id": 130,
-  "name": "Missile (Gravity Suit)"
+  "name": "Missile (Gravity Suit)",
+  "room_address": 510350,
+  "varia_room": "Bowling Alley",
+  "maprando_room": "Bowling Alley",
+  "maprando_node": "Bottom Chozo Item",
+  "maprando_room_id": 161,
+  "maprando_node_id": 4
  },
  "508697": {
   "id": 131,
-  "name": "Missile (Wrecked Ship top)"
+  "name": "Missile (Wrecked Ship top)",
+  "room_address": 510638,
+  "varia_room": "Wrecked Ship East Missile Room",
+  "maprando_room": "Robot Assembly Line",
+  "maprando_node": "Item",
+  "maprando_room_id": 168,
+  "maprando_node_id": 2
  },
  "508727": {
   "id": 132,
-  "name": "Energy Tank, Wrecked Ship"
+  "name": "Energy Tank, Wrecked Ship",
+  "room_address": 511015,
+  "varia_room": "Wrecked Ship Energy Tank Room",
+  "maprando_room": "Wrecked Ship Energy Tank Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 167,
+  "maprando_node_id": 2
  },
  "508759": {
   "id": 133,
-  "name": "Super Missile (Wrecked Ship left)"
+  "name": "Super Missile (Wrecked Ship left)",
+  "room_address": 511400,
+  "varia_room": "Wrecked Ship West Super Room",
+  "maprando_room": "Wrecked Ship West Super Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 159,
+  "maprando_node_id": 2
  },
  "508773": {
   "id": 134,
-  "name": "Right Super, Wrecked Ship"
+  "name": "Right Super, Wrecked Ship",
+  "room_address": 511473,
+  "varia_room": "Wrecked Ship East Super Room",
+  "maprando_room": "Wrecked Ship East Super Room",
+  "maprando_node": "Item (Behind the Bomb Wall)",
+  "maprando_room_id": 163,
+  "maprando_node_id": 2
  },
  "508781": {
   "id": 135,
-  "name": "Gravity Suit"
+  "name": "Gravity Suit",
+  "room_address": 511552,
+  "varia_room": "Gravity Suit Room",
+  "maprando_room": "Gravity Suit Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 162,
+  "maprando_node_id": 3
  },
  "508983": {
   "id": 136,
-  "name": "Missile (green Maridia shinespark)"
+  "name": "Missile (green Maridia shinespark)",
+  "room_address": 511945,
+  "varia_room": "Main Street",
+  "maprando_room": "Main Street",
+  "maprando_node": "Speed Blocked Item",
+  "maprando_room_id": 172,
+  "maprando_node_id": 6
  },
  "508989": {
   "id": 137,
-  "name": "Super Missile (green Maridia)"
+  "name": "Super Missile (green Maridia)",
+  "room_address": 511945,
+  "varia_room": "Main Street",
+  "maprando_room": "Main Street",
+  "maprando_node": "Morph Tunnel Item",
+  "maprando_room_id": 172,
+  "maprando_node_id": 7
  },
  "509053": {
   "id": 138,
-  "name": "Energy Tank, Mama turtle"
+  "name": "Energy Tank, Mama turtle",
+  "room_address": 512085,
+  "varia_room": "Mama Turtle Room",
+  "maprando_room": "Mama Turtle Room",
+  "maprando_node": "Top Item",
+  "maprando_room_id": 178,
+  "maprando_node_id": 2
  },
  "509059": {
   "id": 139,
-  "name": "Missile (green Maridia tatori)"
+  "name": "Missile (green Maridia tatori)",
+  "room_address": 512085,
+  "varia_room": "Mama Turtle Room",
+  "maprando_room": "Mama Turtle Room",
+  "maprando_node": "Hidden Right Item",
+  "maprando_room_id": 178,
+  "maprando_node_id": 3
  },
  "509103": {
   "id": 140,
-  "name": "Super Missile (yellow Maridia)"
+  "name": "Super Missile (yellow Maridia)",
+  "room_address": 512315,
+  "varia_room": "Watering Hole",
+  "maprando_room": "Watering Hole",
+  "maprando_node": "Left Item",
+  "maprando_room_id": 181,
+  "maprando_node_id": 2
  },
  "509109": {
   "id": 141,
-  "name": "Missile (yellow Maridia super missile)"
+  "name": "Missile (yellow Maridia super missile)",
+  "room_address": 512315,
+  "varia_room": "Watering Hole",
+  "maprando_room": "Watering Hole",
+  "maprando_node": "Right Item",
+  "maprando_room_id": 181,
+  "maprando_node_id": 3
  },
  "509235": {
   "id": 142,
-  "name": "Missile (yellow Maridia false wall)"
+  "name": "Missile (yellow Maridia false wall)",
+  "room_address": 512477,
+  "varia_room": "Pseudo Plasma Spark Room",
+  "maprando_room": "The Beach",
+  "maprando_node": "Hidden Item",
+  "maprando_room_id": 179,
+  "maprando_node_id": 3
  },
  "509273": {
   "id": 143,
-  "name": "Plasma Beam"
+  "name": "Plasma Beam",
+  "room_address": 512682,
+  "varia_room": "Plasma Room",
+  "maprando_room": "Plasma Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 219,
+  "maprando_node_id": 2
  },
  "509405": {
   "id": 144,
-  "name": "Missile (left Maridia sand pit room)"
+  "name": "Missile (left Maridia sand pit room)",
+  "room_address": 513263,
+  "varia_room": "West Sand Hole",
+  "maprando_room": "West Sand Pit",
+  "maprando_node": "Top Left - Left Item",
+  "maprando_room_id": 209,
+  "maprando_node_id": 3
  },
  "509411": {
   "id": 145,
-  "name": "Reserve Tank, Maridia"
+  "name": "Reserve Tank, Maridia",
+  "room_address": 513263,
+  "varia_room": "West Sand Hole",
+  "maprando_room": "West Sand Pit",
+  "maprando_node": "Top Left - Right Item",
+  "maprando_room_id": 209,
+  "maprando_node_id": 4
  },
  "509419": {
   "id": 146,
-  "name": "Missile (right Maridia sand pit room)"
+  "name": "Missile (right Maridia sand pit room)",
+  "room_address": 513310,
+  "varia_room": "East Sand Hole",
+  "maprando_room": "East Sand Pit",
+  "maprando_node": "Top Left Item",
+  "maprando_room_id": 208,
+  "maprando_node_id": 3
  },
  "509425": {
   "id": 147,
-  "name": "Power Bomb (right Maridia sand pit room)"
+  "name": "Power Bomb (right Maridia sand pit room)",
+  "room_address": 513310,
+  "varia_room": "East Sand Hole",
+  "maprando_room": "East Sand Pit",
+  "maprando_node": "Right Item",
+  "maprando_room_id": 208,
+  "maprando_node_id": 4
  },
  "509443": {
   "id": 148,
-  "name": "Missile (pink Maridia)"
+  "name": "Missile (pink Maridia)",
+  "room_address": 513447,
+  "varia_room": "Aqueduct",
+  "maprando_room": "Aqueduct",
+  "maprando_node": "Top Right Left Item",
+  "maprando_room_id": 183,
+  "maprando_node_id": 7
  },
  "509449": {
   "id": 149,
-  "name": "Super Missile (pink Maridia)"
+  "name": "Super Missile (pink Maridia)",
+  "room_address": 513447,
+  "varia_room": "Aqueduct",
+  "maprando_room": "Aqueduct",
+  "maprando_node": "Top Right Right Item",
+  "maprando_room_id": 183,
+  "maprando_node_id": 8
  },
  "509669": {
   "id": 150,
-  "name": "Spring Ball"
+  "name": "Spring Ball",
+  "room_address": 513744,
+  "varia_room": "Spring Ball Room",
+  "maprando_room": "Spring Ball Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 223,
+  "maprando_node_id": 2
  },
  "509773": {
   "id": 151,
-  "name": "Missile (Draygon)"
+  "name": "Missile (Draygon)",
+  "room_address": 513935,
+  "varia_room": "The Precious Room",
+  "maprando_room": "The Precious Room",
+  "maprando_node": "Top Right Hidden Item",
+  "maprando_room_id": 192,
+  "maprando_node_id": 3
  },
  "509781": {
   "id": 152,
-  "name": "Energy Tank, Botwoon"
+  "name": "Energy Tank, Botwoon",
+  "room_address": 514020,
+  "varia_room": "Botwoon Energy Tank Room",
+  "maprando_room": "Botwoon Energy Tank Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 186,
+  "maprando_node_id": 5
  },
  "509863": {
   "id": 154,
-  "name": "Space Jump"
+  "name": "Space Jump",
+  "room_address": 514474,
+  "varia_room": "Space Jump Room",
+  "maprando_room": "Space Jump Room",
+  "maprando_node": "Item",
+  "maprando_room_id": 194,
+  "maprando_node_id": 2
  }
 }

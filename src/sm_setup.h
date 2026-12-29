@@ -18,7 +18,7 @@ class SmSetup {
     Picker pickers_[10] = {
         {"Backend", {
             {"VARIA Randomizer", "Use QuadM's original Super Metroid backend. Pick a VARIA skill preset and defeat the four main bosses to open Tourian."},
-            {"MapRandomizer (Experimental)", "Choose skill and item pacing separately. Customize objectives, door locks, and the escape on the vanilla map."}}},
+            {"MapRandomizer (Experimental)", "Choose skill and item pacing separately. Shuffled layouts use local map pools. Generate a new batch in Options."}}},
         {"Skill assumptions", {
             {"Basic", "Wall jumps, shinesparks, frozen enemies as platforms, and heat runs with energy to spare."},
             {"Medium", "Adds one-tap shortcharges, short bomb climbs, and underwater crouch and Spring Ball jumps."},
@@ -45,13 +45,18 @@ class SmSetup {
             {"Pirates", "Clear the pirates in Pit Room, Baby Kraid Room, Plasma Room, and Metal Pirates Room."},
             {"Metroids", "Clear the Metroids in all four Tourian Metroid rooms."},
             {"Random", "The seed chooses four objectives from across the categories."}}, 1},
-        {"Map layout", {{"Vanilla", "Rooms keep their original positions and connections. Vanilla is the only layout available."}}},
+        {"Map layout", {
+            {"Vanilla", "Rooms keep their original positions and connections."},
+            {"Small", "A shorter shuffled map. Omitted rooms have no checks or pickup hints. Map stations use your MapRandomizer settings."},
+            {"Familiar", "Shuffles the full map. The ship and bosses stay in their home areas. Heated rooms favor Norfair and water rooms favor Maridia."},
+            {"Standard", "Shuffles the full map with short return paths. The ship stays in Crateria and Mother Brain stays in Tourian."},
+            {"Wild", "Shuffles the full map with longer return paths and more variation in area sizes. Bundled maps keep the ship and Mother Brain in their home areas."}}},
         {"Doors", {
             {"Blue", "Uses blue doors wherever MapRandomizer would place an ammo or beam lock."},
             {"Ammo", "Distributes red Missile, green Super Missile, and yellow Power Bomb locks."},
             {"Beam", "Mixes ammo locks with doors that require a specific beam."}}, 1},
         {"Start location", {
-            {"Ship", "Start at Samus's ship in Crateria."},
+            {"Ship", "Start at Samus's ship in the Landing Site."},
             {"Random", "The generator chooses a starting location and checks progression from there."}}},
         {"Save the animals", {
             {"No", "The escape route goes straight to the ship."},
@@ -120,7 +125,8 @@ public:
             result.preset = pickers_[Skill].value().name;
             result.progression = pickers_[Progression].value().name;
             result.map = {pickers_[Quality].value().name, pickers_[Objectives].value().name,
-                          pickers_[Doors].value().name, pickers_[Start].value().name, pickers_[Animals].value().name};
+                          pickers_[Doors].value().name, pickers_[Start].value().name, pickers_[Animals].value().name,
+                          pickers_[Layout].value().name};
         }
         return result;
     }

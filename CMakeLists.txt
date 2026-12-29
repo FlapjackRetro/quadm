@@ -47,7 +47,12 @@ add_library(quadm_core STATIC
   src/wsclient.cpp
   src/archipelago.cpp
   src/sha256.cpp)
-target_include_directories(quadm_core PUBLIC src)
+# Embed both sets of room labels so older seeds and ledgers can still use their original keys.
+set(sm_room_table "${CMAKE_CURRENT_SOURCE_DIR}/data/patch/maprando-locations.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sm_room_table}")
+file(READ "${sm_room_table}" SM_ROOM_TABLE)
+configure_file(src/sm_room_table.h.in generated/sm_room_table.h @ONLY)
+target_include_directories(quadm_core PUBLIC src PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 # PNG read/write for the stand-in sprite bank: stb_image (fetched by scripts/setup, pinned).
 set(QUADM_STB_IMAGE "${CMAKE_SOURCE_DIR}/deps/src/stb/stb_image.h")

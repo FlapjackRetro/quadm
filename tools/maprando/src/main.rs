@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+mod map_pool;
 mod pickup_messages;
 mod title;
 use anyhow::{Context, Result, ensure};
 use maprando::customize::{CustomizeSettings, TileTheme};
 use maprando::difficulty::{get_full_global, get_link_difficulty_length};
+use maprando::map_repository::{
+    HttpMapRepository, MapPoolConfig, MapPoolsConfig, MapRepository, PregeneratedMapRepository,
+};
 use maprando::patch::{Rom, apply_ips_patch, get_room_state_ptrs, make_rom_with_pickups, snes2pc};
 use maprando::preset::PresetData;
 use maprando::randomize::{
-    Randomization, Randomizer, get_difficulty_tiers, get_objectives, randomize_doors,
+    Randomization, Randomizer, assign_map_areas, get_difficulty_tiers, get_objectives,
+    randomize_doors,
 };
 use maprando::settings::{MapPreset, RandomizerSettings, StartLocationMode};
-use maprando_game::{GameData, Item, Map};
+use maprando_game::{GameData, Item};
+use rand::seq::SliceRandom;
 use rand::{RngCore, SeedableRng};
 use serde_json::{Value, json};
 use std::{
@@ -29,6 +35,7 @@ fn read_json(path: &Path) -> Result<Value> {
 
 fn item_name(item: Item) -> Result<&'static str> {
     Ok(match item {
+        Item::Nothing => "Nothing",
         Item::Bombs => "Bomb",
         Item::HiJump => "Hi-Jump Boots",
         Item::XRayScope => "X-Ray Scope",
@@ -55,7 +62,7 @@ fn generate(
     addresses: &Value,
     options: &Value,
 ) -> Result<Value> {
-    let presets = PresetData::load(
+    let mut presets = PresetData::load(
         Path::new("data/tech_data.json"),
         Path::new("data/notable_data.json"),
         Path::new("data/presets"),
@@ -79,9 +86,36 @@ fn generate(
     settings.item_progression_settings = serde_json::from_value(read_json(
         &Path::new("data/presets/item-progression").join(format!("{progression}.json")),
     )?)?;
-    settings.map_settings.preset = Some(MapPreset::Vanilla);
-    settings.map_settings.source = "vanilla".into();
-    settings.map_settings.area_assignment = None;
+    let layout = options["layout"].as_str().unwrap_or("Vanilla");
+    let (preset, pool) = match layout {
+        "Vanilla" => (MapPreset::Vanilla, "vanilla"),
+        "Small" => (MapPreset::Small, "quadm-v119-small"),
+        "Familiar" => (MapPreset::Familiar, "quadm-v124-familiar"),
+        "Standard" => (MapPreset::Standard, "quadm-v119-standard"),
+        "Wild" => (MapPreset::Wild, "quadm-v119-wild"),
+        other => anyhow::bail!("Unsupported map layout: {other}"),
+    };
+    let shuffled = preset != MapPreset::Vanilla;
+    let fresh = match options["source"].as_str().unwrap_or("Local") {
+        "Fresh" => true,
+        "Local" => false,
+        other => anyhow::bail!("Unsupported map source: {other}"),
+    };
+    ensure!(!fresh || shuffled, "Fresh maps require a shuffled layout");
+    if shuffled {
+        // Upstream v119 pool area indices acquire their final names during generation.
+        // Familiar is already labeled by Fresh. Preserve existing Small seed generation.
+        if !fresh && matches!(preset, MapPreset::Standard | MapPreset::Wild) {
+            presets.map_pool_presets.insert(preset, pool.into());
+            presets.fresh_map_generation = false;
+        }
+        settings.map_settings = presets.map_settings_from_preset(preset);
+        settings.map_settings.source = if fresh { "Fresh" } else { pool }.into();
+    } else {
+        settings.map_settings.preset = Some(MapPreset::Vanilla);
+        settings.map_settings.source = "vanilla".into();
+        settings.map_settings.area_assignment = None;
+    }
     settings.quality_of_life_settings = presets
         .quality_of_life_presets
         .iter()
@@ -119,123 +153,236 @@ fn generate(
         &presets.tech_by_difficulty["Implicit"],
         &presets.notables_by_difficulty["Implicit"],
     );
-    let map: Map =
-        serde_json::from_value(read_json(Path::new("../maps/vanilla/vanilla_map.json"))?)?;
     let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
-    for attempt in 1..=256 {
-        let objectives = get_objectives(&settings, Some(&map), data, &mut rng);
-        let doors = randomize_doors(data, &map, &settings, &objectives, rng.next_u32() as usize);
-        let randomizer = Randomizer::new(
-            &map,
-            &doors,
-            objectives,
-            &settings,
-            &tiers,
-            data,
-            &data.base_links_data,
-            &mut rng,
-        );
-        let Ok((mut plan, spoiler)) = randomizer.randomize(
-            attempt,
-            rng.next_u32() as usize,
-            seed as u32 as usize,
-            false,
-        ) else {
-            continue;
-        };
-        // The web generator includes wall-clock time in this display name.
-        // QuadM regenerates seeds offline; identify this placement deterministically.
-        plan.seed_name = format!("QM{:08X}", plan.seed);
-        let mut locations = json!({});
-        let mut placements = json!({});
-        let mut pool = BTreeMap::<String, usize>::new();
-        let mut acquired = BTreeMap::<String, usize>::new();
-        let mut gates = BTreeMap::new();
-        let mut spheres = vec![];
-        let mut helpers = json!({});
-        // All cross-game checks use the generated route's inventory gates from this origin.
-        let origin = if plan.start_location.name == "Ship" {
-            "Landing Site"
+    // Basic + Ship can be impossible on a particular shuffled layout. Try other
+    // layouts as well as other doors and item placements.
+    const FRESH_SERVER: &str = "127.0.0.1:5000";
+    let repository: Option<Box<dyn MapRepository>> = if fresh {
+        Some(Box::new(HttpMapRepository::new(
+            FRESH_SERVER,
+            &presets.skill_presets,
+        )?))
+    } else if shuffled {
+        Some(Box::new(
+            PregeneratedMapRepository::new(&MapPoolsConfig {
+                preset_fallbacks: BTreeMap::new(),
+                pools: vec![MapPoolConfig {
+                    name: pool.into(),
+                    display_name: layout.into(),
+                    base_url: None,
+                    small_map: preset == MapPreset::Small,
+                }],
+            })
+            .with_context(|| {
+                format!("{layout} map pool unavailable; run scripts/build-maprando.ps1")
+            })?,
+        ))
+    } else {
+        None
+    };
+    // A pool read supplies many maps. Fresh returns one candidate per request.
+    let (batch_limit, attempts_per_map) = match (shuffled, fresh) {
+        (_, true) => (32, 32),
+        (true, false) => (4, 8),
+        (false, false) => (1, 256),
+    };
+    let mut personal = if shuffled && !fresh {
+        if let Some(dir) = options["pool_dir"].as_str() {
+            map_pool::load(Path::new(dir), layout)?
         } else {
-            &plan.start_location.name
-        };
-        let mut regions = json!({(origin): {"exits": []}});
-        let mut goal = None;
-        for step in spoiler.summary {
-            let gate = format!("MapRando step {}", step.step);
-            helpers[&gate] = inventory_rule(&acquired);
-            let mut sphere = vec![];
-            for check in step.items {
-                let node = (check.location.room_id, check.location.node_id);
-                let pointer = data.node_ptr_map[&node];
-                let record = &addresses[pointer.to_string()];
-                let name = record["name"].as_str().context("Unmapped MapRando PLM")?;
-                let item: Item = serde_json::from_value(json!(check.item))?;
-                let label = item_name(item)?;
-                ensure!(
-                    gates.insert(node, gate.clone()).is_none(),
-                    "Duplicate check in MapRandomizer route"
-                );
-                *acquired.entry(label.into()).or_default() += 1;
-                sphere.push(format!("m3:{name}"));
-            }
-            if step
-                .flags
-                .iter()
-                .any(|flag| serde_json::to_value(flag).unwrap()["flag"] == "f_DefeatedMotherBrain")
-            {
-                goal = Some(gate);
-            }
-            if !sphere.is_empty() {
-                spheres.push(sphere);
+            None
+        }
+    } else {
+        None
+    };
+    let personal_batches = usize::from(personal.is_some());
+    let bundled_settings = settings.map_settings.clone();
+    let (mut plan, spoiler) = 'placement: {
+        for batch in 0..batch_limit + personal_batches {
+            let maps = if let Some(mut maps) = personal.take() {
+                settings.map_settings = maprando::map_settings::MapSettings::from_preset(preset);
+                settings.map_settings.source = map_pool::SOURCE.into();
+                maps.shuffle(&mut rng);
+                maps
+            } else {
+                settings.map_settings = bundled_settings.clone();
+                let batch_seed = (seed as usize).wrapping_add(batch - personal_batches);
+                match &repository {
+                    Some(repo) => match repo.get_map_batch(batch_seed, &settings, data) {
+                        Ok(maps) => maps,
+                        // The pinned HTTP client reports an empty GPU batch as an error.
+                        Err(e)
+                            if fresh
+                                && e.to_string()
+                                    == "Map generation server returned no valid maps" =>
+                        {
+                            continue;
+                        }
+                        Err(e) if fresh => anyhow::bail!(
+                            "Fresh generator at {FRESH_SERVER}: {e:#}. Run scripts/start-fresh-maps.ps1 or choose Local."
+                        ),
+                        Err(e) => return Err(e),
+                    },
+                    None => vec![serde_json::from_value(read_json(Path::new(
+                        "../maps/vanilla/vanilla_map.json",
+                    ))?)?],
+                }
+            };
+            for mut map in maps {
+                if shuffled && !assign_map_areas(&mut map, &settings, rng.next_u32() as usize, data)
+                {
+                    continue;
+                }
+                // A personal batch is much smaller than a bundled pool. Try more
+                // door and item placements before discarding one of its layouts.
+                let attempts = if batch < personal_batches {
+                    32
+                } else {
+                    attempts_per_map
+                };
+                for attempt in 1..=attempts {
+                    let objectives = get_objectives(&settings, Some(&map), data, &mut rng);
+                    let doors = randomize_doors(
+                        data,
+                        &map,
+                        &settings,
+                        &objectives,
+                        rng.next_u32() as usize,
+                    );
+                    let randomizer = Randomizer::new(
+                        &map,
+                        &doors,
+                        objectives,
+                        &settings,
+                        &tiers,
+                        data,
+                        &data.base_links_data,
+                        &mut rng,
+                    );
+                    if let Ok(result) = randomizer.randomize(
+                        attempt,
+                        rng.next_u32() as usize,
+                        seed as u32 as usize,
+                        false,
+                    ) {
+                        break 'placement result;
+                    }
+                }
             }
         }
-        // The spoiler only lists pickups used in progression. The rest are accessible
-        // with the final traversal inventory and must never gate that inventory.
-        let last = "Final inventory";
-        let mut tail = vec![];
-        for (i, loc) in spoiler.all_items.iter().enumerate() {
-            let key = (loc.location.room_id, loc.location.node_id);
-            ensure!(key == data.item_locations[i], "MapRando item order changed");
-            let record = &addresses[data.node_ptr_map[&key].to_string()];
-            let name = record["name"]
-                .as_str()
-                .context("Unmapped MapRandomizer PLM")?;
-            let area = &loc.location.area;
-            if regions.get(area).is_none() {
-                regions[area] = json!({"hint":area,"exits":[]});
-                regions[origin]["exits"]
-                    .as_array_mut()
-                    .unwrap()
-                    .push(json!({"name":area,"to":area,"rule":true}));
-            }
-            let label = item_name(plan.item_placement[i])?;
-            let gate = gates.get(&key).map(String::as_str).unwrap_or(last);
-            locations[name] = json!({"region":area,"id":record["id"],"rule":{"helper":gate}});
-            if gate == last {
-                locations[name]["excluded"] = json!(true);
-                tail.push(format!("m3:{name}"));
-            }
-            placements[name] = json!({"game":"m3","item":label});
-            *pool.entry(label.into()).or_default() += 1;
+        anyhow::bail!(
+            "MapRandomizer exhausted placement attempts for {skill} / {progression} / {}",
+            settings.map_settings.label()
+        )
+    };
+    // The web generator includes wall-clock time in this display name.
+    // QuadM regenerates seeds offline; identify this placement deterministically.
+    plan.seed_name = format!("QM{:08X}", plan.seed);
+    let mut locations = json!({});
+    let mut placements = json!({});
+    let mut pool = BTreeMap::<String, usize>::new();
+    let mut acquired = BTreeMap::<String, usize>::new();
+    let mut gates = BTreeMap::new();
+    let mut spheres = vec![];
+    let mut helpers = json!({});
+    // All cross-game checks use the generated route's inventory gates from this origin.
+    let origin = if plan.start_location.name == "Ship" {
+        "Landing Site"
+    } else {
+        &plan.start_location.name
+    };
+    let mut regions = json!({(origin): {"exits": []}});
+    let mut goal = None;
+    for step in spoiler.summary {
+        let gate = format!("MapRando step {}", step.step);
+        helpers[&gate] = inventory_rule(&acquired);
+        let mut sphere = vec![];
+        for check in step.items {
+            let node = (check.location.room_id, check.location.node_id);
+            let pointer = data.node_ptr_map[&node];
+            let record = &addresses[pointer.to_string()];
+            let name = record["name"].as_str().context("Unmapped MapRando PLM")?;
+            let item: Item = serde_json::from_value(json!(check.item))?;
+            let label = item_name(item)?;
+            ensure!(
+                gates.insert(node, gate.clone()).is_none(),
+                "Duplicate check in MapRandomizer route"
+            );
+            *acquired.entry(label.into()).or_default() += 1;
+            sphere.push(format!("m3:{name}"));
         }
+        if step
+            .flags
+            .iter()
+            .any(|flag| serde_json::to_value(flag).unwrap()["flag"] == "f_DefeatedMotherBrain")
+        {
+            goal = Some(gate);
+        }
+        if !sphere.is_empty() {
+            spheres.push(sphere);
+        }
+    }
+    // The spoiler only lists pickups used in progression. The rest are accessible
+    // with the final traversal inventory and must never gate that inventory.
+    let last = "Final inventory";
+    let mut tail = vec![];
+    for (i, loc) in spoiler.all_items.iter().enumerate() {
+        let key = (loc.location.room_id, loc.location.node_id);
+        ensure!(key == data.item_locations[i], "MapRando item order changed");
+        if !plan.map.room_mask[data.room_idx_by_id[&key.0]] {
+            ensure!(
+                plan.item_placement[i] == Item::Nothing,
+                "Item placed in an omitted room"
+            );
+            continue;
+        }
+        let record = &addresses[data.node_ptr_map[&key].to_string()];
+        let name = record["name"]
+            .as_str()
+            .context("Unmapped MapRandomizer PLM")?;
         ensure!(
-            placements.as_object().unwrap().len() == 100,
-            "Expected all 100 Super Metroid checks"
+            record["maprando_room_id"].as_u64() == Some(key.0 as u64)
+                && record["maprando_node_id"].as_u64() == Some(key.1 as u64),
+            "Pickup identity disagrees with the room table at {name}"
         );
-        if !tail.is_empty() {
-            helpers[last] = inventory_rule(&acquired);
-            spheres.push(tail);
+        let area = &loc.location.area;
+        if regions.get(area).is_none() {
+            regions[area] = json!({"hint":area,"exits":[]});
+            regions[origin]["exits"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"name":area,"to":area,"rule":true}));
         }
-        locations["Mother Brain"] = json!({"id":null,"event":"Mother Brain","region":origin,"rule":{"helper":goal.context("No Mother Brain traversal")?}});
-        let logic = json!({"format":1,"game":"m3","title":"Super Metroid","source":{"world_version":"MapRandomizer v124"},
+        let label = item_name(plan.item_placement[i])?;
+        let gate = gates.get(&key).map(String::as_str).unwrap_or(last);
+        locations[name] = json!({"region":area,"id":record["id"],"rule":{"helper":gate}});
+        if gate == last {
+            locations[name]["excluded"] = json!(true);
+            tail.push(format!("m3:{name}"));
+        }
+        placements[name] = json!({"game":"m3","item":label});
+        *pool.entry(label.into()).or_default() += 1;
+    }
+    ensure!(
+        placements.as_object().unwrap().len()
+            == data
+                .item_locations
+                .iter()
+                .filter(|(room, _)| plan.map.room_mask[data.room_idx_by_id[room]])
+                .count(),
+        "Exported check count differs from physical pickups"
+    );
+    if !tail.is_empty() {
+        helpers[last] = inventory_rule(&acquired);
+        spheres.push(tail);
+    }
+    locations["Mother Brain"] = json!({"id":null,"event":"Mother Brain","region":origin,"rule":{"helper":goal.context("No Mother Brain traversal")?}});
+    let logic = json!({"format":1,"game":"m3","title":"Super Metroid","source":{"world_version":"MapRandomizer v124"},
             "start":{"region":origin,"inventory":[]},"goal":{"item":"Mother Brain"},
             "items":{"pool":pool},"helpers":helpers,"regions":regions,"locations":locations});
-        return Ok(
-            json!({"revision":REVISION, "plan":plan, "settings":settings, "logic":logic, "placements":placements, "spheres":spheres}),
-        );
-    }
-    anyhow::bail!("MapRandomizer exhausted 256 placement attempts")
+    Ok(
+        json!({"revision":REVISION, "plan":plan, "settings":settings, "logic":logic, "placements":placements, "spheres":spheres}),
+    )
 }
 
 // Reuse the three upstream item containers reserved for collectible wall jump.
@@ -370,6 +517,17 @@ mod marker_tests {
 
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().collect();
+    if args.get(1).is_some_and(|op| op == "refresh-pools") {
+        ensure!(
+            args.len() == 4,
+            "Expected QuadM root and map pool directory"
+        );
+        if let Err(error) = map_pool::refresh(Path::new(&args[2]), Path::new(&args[3])) {
+            eprintln!("Refresh failed: {error}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     ensure!(
         args.len() == 8,
         "Expected data directory, work directory, address table, operation, seed, skill and progression"
@@ -400,7 +558,17 @@ fn main() -> Result<()> {
         let settings: RandomizerSettings =
             serde_json::from_value(seed["maprando"]["settings"].clone())?;
         ensure!(
-            settings.version == 124 && settings.map_settings.is_vanilla(),
+            settings.version == 124
+                && (settings.map_settings.is_vanilla()
+                    || matches!(
+                        settings.map_settings.source.as_str(),
+                        map_pool::SOURCE
+                            | "Fresh"
+                            | "quadm-v119-small"
+                            | "quadm-v124-familiar"
+                            | "quadm-v119-standard"
+                            | "quadm-v119-wild"
+                    )),
             "Incompatible MapRandomizer seed"
         );
         if let Some(rows) = seed["credits"].as_object() {
@@ -421,13 +589,24 @@ fn main() -> Result<()> {
             "Incomplete MapRandomizer item plan"
         );
         for (i, loc) in data.item_locations.iter().enumerate() {
+            if plan.map.room_mask.get(data.room_idx_by_id[&loc.0]) == Some(&false) {
+                ensure!(
+                    plan.item_placement[i] == Item::Nothing,
+                    "Omitted room contains a pickup"
+                );
+                pickups.push(Item::Nothing);
+                continue;
+            }
             let key = data.node_ptr_map[loc].to_string();
             let name = addresses[&key]["name"].as_str().context("Missing check")?;
             let p = &seed["placements"][name];
             ensure!(p.is_object(), "Missing placement at {name}");
             let owner = p["game"].as_str().context("Missing pickup owner")?;
             let item = p["item"].as_str().context("Missing pickup item")?;
-            if owner != "m3" {
+            if owner == "m3" && item == "Nothing" {
+                plan.item_placement[i] = Item::Nothing;
+                pickups.push(Item::Nothing);
+            } else if owner != "m3" {
                 foreign = true;
                 plan.item_placement[i] = foreign_marker(owner, item);
                 pickups.push(Item::WallJump);

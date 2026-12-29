@@ -164,7 +164,14 @@ Choose **New Game** on the main menu. The screens follow in order; B always goes
    - Zero Mission: Easy, **Medium**, Hard; plus **Bosses required** (on: Mecha Ridley's door
      stays locked until Kraid, Ridley, Mother Brain and the Chozo Ghost are defeated).
    - AM2R: **Medium**, Hard.
-   - Super Metroid: Newbie, Casual, **Regular**, Veteran, Expert, Master (VARIA's presets).
+   - Super Metroid defaults to VARIA, with Newbie, Casual, **Regular**, Veteran, Expert and Master.
+     Experimental MapRandomizer defaults to **Vanilla**, which keeps the original room connections.
+     **Small** shortens the game by omitting rooms and their checks and pickup hints. **Familiar**
+     shuffles the full map while keeping the ship and bosses in their home areas. **Standard**
+     keeps the ship in Crateria and Mother Brain in Tourian and favors short return paths. **Wild**
+     allows longer return paths and more variation in area sizes. Map stations provide the
+     information enabled by the MapRandomizer settings. Hints and spoiler logs use the selected
+     backend's room names. [Super Metroid room reference](SM_PICKUP_ROOMS.md)
    - Fusion: Easy, **Medium**, Hard.
 5. **When you finish a game** (pooled modes): **Release** (default; the items still in that game
    go to your other games) or **Keep** (you may need to go back into a finished game for another
@@ -180,6 +187,14 @@ Choose **New Game** on the main menu. The screens follow in order; B always goes
    its own title screen, where you start a new file as usual.
 
 Each randomized slot gets a spoiler log, `userdata\slots\slot<N>.spoiler.txt`, if you need it.
+
+### Refreshing the Super Metroid map pools
+
+MapRandomizer selects shuffled layouts from local pools. To generate a new batch, open **Options → Refresh SM map pools → Generate 64 maps**. QuadM runs the GPU generator, shows how many layouts are ready, and estimates the remaining time. Allow about five minutes on an RTX 5080 with the model installed. On later visits the confirmation screen shows how long the last successful refresh took on your machine. Other GPUs and first-time setup can take longer.
+
+The standard Windows setup requires Docker Desktop running with the WSL 2 Linux engine and NVIDIA GPU support. QuadM builds the local GPU image on the first refresh, which downloads several GB. A checkout with a configured native GPU runtime can use it directly. [Docker GPU setup](https://docs.docker.com/desktop/features/gpu/)
+
+Each refresh installs 16 layouts apiece for **Small**, **Familiar**, **Standard**, and **Wild** in `userdata/map-pools/pool-v1.json`. QuadM replaces the previous batch after the entire new batch is ready. New seeds try the refreshed layouts first and can use the bundled pool if placement needs another map. Vanilla keeps its original layout. An existing seed file contains its own map. To reproduce a shuffled world after refreshing, use the saved `.seed.json`.
 
 ## 7. Moving between games
 

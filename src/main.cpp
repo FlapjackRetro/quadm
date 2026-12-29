@@ -392,6 +392,7 @@ public:
         SDL_GetWindowSize(SDL_GetRenderWindow(renderer_), &hub_w_, &hub_h_);
         dirs_ = find_data_dirs();
         version_ = randomize::release_version(dirs_, QUADM_VERSION);
+        dirs_.map_pools = (data_root() / "map-pools").string();
         dirs_.sprites = (save_dir_.parent_path() / "sprites").string();   // userdata/sprites
     }
 
@@ -930,7 +931,7 @@ public:
 
     // --- volume (the emulated games; AM2R plays its own sound) ------------------------------------
     // Options starts with one volume row for each of the three emulated games.
-    enum OptionsRow { ControlsRow = 3, WindowSizeRow, InstallAm2rRow };
+    enum OptionsRow { ControlsRow = 3, WindowSizeRow, InstallAm2rRow, RefreshMapsRow };
 
     void open_options() {
         screen_ = Screen::Options;
@@ -1050,7 +1051,7 @@ public:
 private:
     // --- title screen, main menu, Load Game ------------------------------------------------------
     enum class Screen { None, Title, Main, NewPlay, ApConnect, ApWorking, ApSeed, ApJoin, NewMode, NewRegionHints, NewGames, NewRelease, NewMorph, NewFreed, NewSlot, ConfirmErase, ConfirmRestart, LoadSlot, LoadGame, Options, Controls, Bind, NewLogic,
-                        ControllerTest, Working, InstallAm2r, Credits, MissionComplete };
+                        ControllerTest, Working, InstallAm2r, RefreshMaps, Credits, MissionComplete };
 
     static const char *short_name(GameId id) {
         switch (id) {
@@ -1769,12 +1770,13 @@ private:
             if (!p.is_object() || !ledger_.add(tag, n)) continue;
             grew = true;
             const auto &hints = region_hints_.at(tag, n);
+            const std::string label = randomize::location_label(mw_seed_, tag, n);
             if (p["game"].as_string() == "ap")   // another player's (#62)
                 std::fprintf(stderr, "delivery: %s found %s's %s at %s\n", delivery::game_title(tag),
-                             p["player"].as_string().c_str(), p["item"].as_string().c_str(), n.c_str());
+                             p["player"].as_string().c_str(), p["item"].as_string().c_str(), label.c_str());
             else if (!hints.empty() || p["shared"].is_string() || p["game"].as_string() != tag) {
                 std::fprintf(stderr, "delivery: %s found %s at %s\n", delivery::game_title(tag),
-                             delivery::found_item_label(p).c_str(), n.c_str());
+                             delivery::found_item_label(p).c_str(), label.c_str());
             }
             // Keep the box directly below the check that triggered it, even for a native pickup.
             print_terminal_hints(hints);
@@ -2251,6 +2253,11 @@ private:
             c.push_back({"Window size", window_size_note(), true});
             c.push_back({"Install AM2R", menu_open_ ? "main menu only" : am2r_install_note(),
                          !menu_open_ && !tool_path("quadm-install-am2r").empty()});
+            c.push_back({"Refresh SM map pools", "MapRandomizer", !tool_path("quadm-maprando").empty()});
+            break;
+        case Screen::RefreshMaps:
+            c = {{"Generate 64 maps", "16 each for Small, Familiar, Standard and Wild. Replaces your previous batch.", true},
+                 {"Back", "Keep the current maps.", true}};
             break;
         case Screen::InstallAm2r:   // #45: the player may want only one of the two
             c = {{"Both", "vanilla AM2R for Vanilla games, Multisquared for the randomized modes", true},
@@ -2571,6 +2578,7 @@ private:
                 if (menu_open_) screen_ = Screen::None;   // return to Options in the travel hub
                 else screen_ = Screen::Main, screen_cursor_ = 2;
             }
+            else if (screen_ == Screen::RefreshMaps) screen_ = Screen::Options, screen_cursor_ = RefreshMapsRow;
             else if (screen_ == Screen::InstallAm2r) screen_ = Screen::Options, screen_cursor_ = InstallAm2rRow;
             else if (screen_ == Screen::Controls) screen_ = Screen::Options, screen_cursor_ = ControlsRow;
             else if (screen_ == Screen::NewPlay) screen_ = Screen::Main, screen_cursor_ = 0;
@@ -2622,7 +2630,29 @@ private:
             if (screen_cursor_ == ControlsRow) screen_ = Screen::Controls, screen_cursor_ = 0;
             else if (screen_cursor_ == InstallAm2rRow)
                 screen_ = Screen::InstallAm2r, screen_cursor_ = installed_am2r_choice();
+            else if (screen_cursor_ == RefreshMapsRow) {
+                unsigned seconds = 0;
+                std::ifstream timing(fs::path(dirs_.map_pools) / "last-refresh-seconds");
+                refresh_estimate_ = timing >> seconds && seconds > 0
+                    ? "Last refresh took " + std::to_string(seconds / 60) + " min " + std::to_string(seconds % 60) + " sec."
+                    : "About 5 min on an RTX 5080.";
+                screen_ = Screen::RefreshMaps;
+                screen_cursor_ = 0;
+            }
             break;
+        case Screen::RefreshMaps: {
+            const bool generate = screen_cursor_ == 0;
+            screen_ = Screen::Options;
+            screen_cursor_ = RefreshMapsRow;
+            if (generate) {
+                const fs::path root = fs::absolute(dirs_.logic).parent_path().parent_path();
+                run_tool("quadm-maprando", {"refresh-pools", root.string(), fs::absolute(dirs_.map_pools).string()},
+                         "Refreshing SM map pools", [this](int code) {
+                             status_ = code == 0 ? "64 new SM maps ready" : tool_line_;
+                         });
+            }
+            break;
+        }
         case Screen::InstallAm2r:
             install_am2r(screen_cursor_);
             break;
@@ -3115,6 +3145,16 @@ private:
             float y = centered(heading_y, "Slot " + std::to_string(load_slot_) + " progress: " + slot_progress(load_slot_));
             y = centered(y, "Overwrite it? This erases file " + std::to_string(load_slot_) + " in all four games.");
             list(y + 8.0f, screen_choices());
+            break;
+        }
+        case Screen::RefreshMaps: {
+            SDL_SetRenderDrawColor(renderer_, 200, 200, 220, 255);
+            float y = centered(heading_y, "Refresh SM map pools");
+            y = centered(y + 6, refresh_estimate_);
+            y = centered(y, "Slower GPUs can take longer.");
+            y = centered(y, "NVIDIA GPU and Docker or native setup.");
+            y = centered(y, "First setup downloads several GB.");
+            list(y + 8, screen_choices(), true);
             break;
         }
         case Screen::InstallAm2r:
@@ -4318,6 +4358,7 @@ private:
     std::array<bool, 4> new_games_{true, true, true, true};   // New Game: the games played (#40)
     std::array<randomize::LogicChoice, 4> new_logic_{};   // New Game: each game's logic preset (#48, #49)
     SmSetup sm_setup_;
+    std::string refresh_estimate_;
     size_t logic_game_ = 0;                               // the game the logic screen is for
     SeedRecord seed_;         // the playing slot's record
     int play_slot_ = 0;       // QuadM slot being played; 0 = development path (no record)

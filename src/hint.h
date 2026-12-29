@@ -55,6 +55,7 @@ struct Hint {
     int sphere = 0;              // 1-based
     std::string at;              // game tag of the location
     std::string location;        // its name in that game's logic
+    std::string label;           // backend room label for display; location is the ledger key
     std::string area;            // the area it is in ("Golden Temple", "Green/Pink Brinstar")
     std::string owner, item;     // the item and its own game
     bool major = false;

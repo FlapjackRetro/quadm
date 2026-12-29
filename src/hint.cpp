@@ -61,7 +61,7 @@ static std::string exact_location(const std::string &at, const std::string &area
         for (char &c : t) c = char(std::tolower(static_cast<unsigned char>(c)));
         return t;
     };
-    const bool named = lower(location).find(lower(area)) != std::string::npos;
+    const bool named = area.empty() || (at != "m3" && lower(location).find(lower(area)) != std::string::npos);
     return std::string(delivery::game_title(at)) + ", " + (named ? location : area + ": " + location);
 }
 
@@ -115,7 +115,7 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
             }
             auto destination = [&] {
                 const std::string area = hint_region(tag, location, doc);
-                if (precise) return exact_location(tag, area, location);
+                if (precise) return exact_location(tag, area, randomize::location_label(seed, tag, location));
                 std::string where = delivery::game_title(tag);
                 if (!area.empty()) where += ", " + area;
                 return where;
@@ -129,6 +129,8 @@ bool RegionHints::load(const std::string &logic_dir, const Json &seed, std::stri
             auto add = [&](const std::string &owner, const std::string &item) {
                 const Json &check = vanilla[owner][item];
                 if (!check.is_string()) return;
+                const Json &mr = seed["games"][owner]["maprando"];
+                if (mr.is_object() && !mr["logic"]["locations"].contains(check.as_string())) return;
                 std::string label = labeled_item_name(owner, item);
                 if (group.is_string()) label = (name == "Spazer" ? "Spazer / Wide Beam" : name) + " (Shared)";
                 const bool plural = name == "Bombs" || name == "Hi-Jump Boots";
@@ -221,7 +223,7 @@ std::string Hint::soft() const {
 std::string Hint::where() const {
     // the area, unless the location's name already says it ("Golden Temple: Spider Ball",
     // "Missile (Wrecked Ship middle)")
-    return exact_location(at, area, location);
+    return exact_location(at, area, label.empty() ? location : label);
 }
 
 // (hint.h) The item and its exact location.
@@ -415,6 +417,7 @@ Hint Hints::next(const Json &seed, const delivery::Ledger &ledger) const {
     h.tier = pick_tier;
     h.at = pick->at;
     h.location = pick->location;
+    h.label = randomize::location_label(seed, h.at, h.location);
     h.area = areas_.at(pick->at).at(pick->location);
     h.owner = pick->owner;
     h.item = pick->item;

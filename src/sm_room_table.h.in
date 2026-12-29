@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+namespace quadm::randomize {
+inline constexpr char kSmRoomTable[] = R"quadm(@SM_ROOM_TABLE@)quadm";
+}

@@ -7,6 +7,7 @@
 #include "fill.h"
 #include "logic.h"
 #include "maprando.h"
+#include "sm_room_table.h"
 #include "mf_patch.h"
 #include "mzm_patch.h"
 #include "seed.h"
@@ -204,6 +205,31 @@ std::string seed_logic_file(const Json &seed, const std::string &tag) {
     return f.is_string() && !f.as_string().empty() ? f.as_string() : tag + ".json";
 }
 
+std::string location_label(const Json &seed, const std::string &tag, const std::string &location) {
+    if (tag != "m3") return location;
+    struct Labels { std::string varia, maprando; };
+    static const auto labels = [] {
+        const Json table = Json::parse(kSmRoomTable);
+        std::map<int, int> pickups;
+        for (const auto &entry : table.members()) ++pickups[entry.second["room_address"].as_int()];
+        std::map<std::string, Labels> out;
+        for (const auto &entry : table.members()) {
+            const Json &row = entry.second;
+            const auto &key = row["name"].as_string();
+            Labels names{row["varia_room"].as_string(), row["maprando_room"].as_string()};
+            if (pickups[row["room_address"].as_int()] > 1) {
+                names.varia += " / " + key;
+                names.maprando += " / " + row["maprando_node"].as_string();
+            }
+            out.emplace(key, std::move(names));
+        }
+        return out;
+    }();
+    const auto it = labels.find(location);
+    if (it == labels.end()) return location;
+    return seed["games"]["m3"]["maprando"].is_object() ? it->second.maprando : it->second.varia;
+}
+
 bool read_seed_logic(const std::string &dir, const Json &seed, const std::string &tag, Json &doc, std::string &err) {
     const Json &embedded = seed["games"][tag]["maprando"]["logic"];
     if (tag == "m3" && embedded.is_object()) { doc = embedded; return true; }
@@ -239,7 +265,7 @@ bool make_seed_file(const Dirs &dirs, uint64_t seed, const std::array<bool, 4> &
         const std::string progression = logic[2].progression.empty()
             ? (sm_choice == "maprando-technical" ? "Technical" : "Normal") : logic[2].progression;
         if (!maprando::generate(dirs, seed_text, skill, progression, logic[2].map, mr, err)) return false;
-        if (log) log->push_back("Super Metroid: MapRandomizer, vanilla map, " + skill + " skill, " + progression + " progression");
+        if (log) log->push_back("Super Metroid: MapRandomizer, " + logic[2].map.layout + " map, " + skill + " skill, " + progression + " progression");
     }
     const bool only_maprando = mr.is_object() && !rand[0] && !rand[1] && !rand[3];
     std::vector<std::vector<std::string>> spheres;
@@ -375,7 +401,7 @@ bool spoiler_text(const Dirs &dirs, const Json &seed, std::string &out, std::str
             const auto &settings = g["maprando"]["settings"];
             o += "M3 logic: MapRandomizer (" + settings["skill_assumption_settings"]["preset"].as_string() +
                  " / " + settings["item_progression_settings"]["preset"].as_string() +
-                 ", vanilla map, " + settings["quality_of_life_settings"]["item_markers"].as_string() + " item markers)\n";
+                 ", " + settings["map_settings"]["preset"].as_string() + " map, " + settings["quality_of_life_settings"]["item_markers"].as_string() + " item markers)\n";
             const auto &quality = g["maprando"]["quality_preset"];
             o += "  Quality of life: " + (quality.is_string() ? quality.as_string() : std::string("Default")) +
                  ", objectives: " + settings["objective_settings"]["preset"].as_string() +
@@ -449,7 +475,7 @@ bool spoiler_text(const Dirs &dirs, const Json &seed, std::string &out, std::str
             const std::string tag = r.substr(0, c), loc = r.substr(c + 1);
             const Json &p = seed["games"][tag]["placements"][loc];
             if (!p.is_object() || !prog[p["game"].as_string()].count(p["item"].as_string())) continue;
-            lines += "  " + label(tag) + "  " + loc + ": " + item_text(p) + "\n";
+            lines += "  " + label(tag) + "  " + location_label(seed, tag, loc) + ": " + item_text(p) + "\n";
         }
         if (!lines.empty()) o += "\nSphere " + std::to_string(n) + "\n" + lines;
     }
@@ -457,7 +483,7 @@ bool spoiler_text(const Dirs &dirs, const Json &seed, std::string &out, std::str
     for (const auto &[tag, g] : seed["games"].members()) {
         if (!g["randomized"].as_bool()) continue;
         o += "\n" + label(tag) + " " + titles.at(tag) + "\n";
-        for (const auto &[loc, p] : g["placements"].members()) o += "  " + loc + ": " + item_text(p) + "\n";
+        for (const auto &[loc, p] : g["placements"].members()) o += "  " + location_label(seed, tag, loc) + ": " + item_text(p) + "\n";
     }
     out = std::move(o);
     return true;

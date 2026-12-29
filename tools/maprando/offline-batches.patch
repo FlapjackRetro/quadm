@@ -1,0 +1,18 @@
+--- a/rust/maprando/src/map_repository.rs
++++ b/rust/maprando/src/map_repository.rs
+@@ -432,6 +432,15 @@
+             || self.difficulty_bins.last().unwrap().0.clone(),
+             |pair| pair[0].0.clone(),
+         ))
++    }
++
++    // Offline batch jobs use the same wire format and room normalization as the server.
++    pub fn batch_request(&self, settings: &RandomizerSettings) -> Result<serde_json::Value> {
++        Ok(serde_json::to_value(self.generate_request(settings)?)?)
++    }
++
++    pub fn batch_maps(response: serde_json::Value, game_data: &GameData) -> Result<Vec<Map>> {
++        Self::response_to_maps(serde_json::from_value(response)?, game_data)
+     }
+ 
+     fn generate_request(&self, settings: &RandomizerSettings) -> Result<GenerateRequest> {

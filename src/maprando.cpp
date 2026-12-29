@@ -103,6 +103,9 @@ bool generate(const randomize::Dirs &dirs, const std::string &seed, const std::s
               Json &result, std::string &error) try {
     Work work;
     Json choices = Json::object();
+    choices.set("layout", options.layout);
+    choices.set("source", options.source);
+    choices.set("pool_dir", fs::absolute(dirs.map_pools).string());
     choices.set("quality", options.quality);
     choices.set("objectives", options.objectives);
     choices.set("doors", options.doors);

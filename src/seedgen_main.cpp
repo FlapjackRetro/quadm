@@ -60,12 +60,14 @@ int main(int argc, char **argv) {
         else if (a == "--m2-logic" && i + 1 < argc) logic[1].preset = argv[++i];   // medium | hard (#57)
         else if (a == "--m3-logic" && i + 1 < argc) logic[2].preset = argv[++i];
         else if (a == "--m3-skill" || a == "--m3-progression" || a == "--m3-qol" ||
-                 a == "--m3-objectives" || a == "--m3-doors" || a == "--m3-start" || a == "--m3-animals") {
+                 a == "--m3-map-source" || a == "--m3-layout" || a == "--m3-objectives" || a == "--m3-doors" || a == "--m3-start" || a == "--m3-animals") {
             auto &sm = logic[2];
             std::string *target;
             std::vector<std::string> options;
             if (a == "--m3-skill") { target = &sm.preset; options = randomize::logic_presets("m3"); }
             else if (a == "--m3-progression") { target = &sm.progression; options = randomize::sm_progression_presets(); }
+            else if (a == "--m3-map-source") { target = &sm.map.source; options = {"Local", "Fresh"}; }
+            else if (a == "--m3-layout") { target = &sm.map.layout; options = {"Vanilla", "Small", "Familiar", "Standard", "Wild"}; }
             else if (a == "--m3-qol") { target = &sm.map.quality; options = {"Off", "Low", "Default", "High", "Max"}; }
             else if (a == "--m3-objectives") {
                 target = &sm.map.objectives; options = {"None", "Bosses", "Minibosses", "Chozos", "Pirates", "Metroids", "Random"};
@@ -86,7 +88,7 @@ int main(int argc, char **argv) {
         else if (a == "--no-release") release = false;   // multi: finished games keep other games' items
         else if (a == "--early-anywhere") early_anywhere = true;   // multi: ZM's Morph Ball in any game too
         else if (a == "-h" || a == "--help") {
-            std::printf("usage: quadm-seed [--logic DIR] [--seed N] [--out FILE] [--spoiler FILE | --no-spoiler] [--multi | --shared [--freed-ammo]] [--early-anywhere] [--no-release] [--m1-logic easy|medium|hard] [--m1-bosses] [--m2-logic medium|hard] [--m3-logic newbie|casual|regular|veteran|expert|master] [--m3-qol off|low|default|high|max] [--m3-objectives none|bosses|minibosses|chozos|pirates|metroids|random] [--m3-doors blue|ammo|beam] [--m3-start ship|random] [--m3-animals no|yes|random] [--m3-skill basic|medium|hard|very-hard|expert|extreme] [--m3-progression normal|tricky|technical|challenge] [--m4-logic easy|medium|hard] [m1 m2 m3 m4]\n       quadm-seed --from SEEDFILE --spoiler FILE\n       quadm-seed --from SEEDFILE --hint CHECKS.json\n");
+            std::printf("usage: quadm-seed [--logic DIR] [--seed N] [--out FILE] [--spoiler FILE | --no-spoiler] [--multi | --shared [--freed-ammo]] [--early-anywhere] [--no-release] [--m1-logic easy|medium|hard] [--m1-bosses] [--m2-logic medium|hard] [--m3-logic newbie|casual|regular|veteran|expert|master] [--m3-layout vanilla|small|familiar|standard|wild] [--m3-map-source local|fresh] [--m3-qol off|low|default|high|max] [--m3-objectives none|bosses|minibosses|chozos|pirates|metroids|random] [--m3-doors blue|ammo|beam] [--m3-start ship|random] [--m3-animals no|yes|random] [--m3-skill basic|medium|hard|very-hard|expert|extreme] [--m3-progression normal|tricky|technical|challenge] [--m4-logic easy|medium|hard] [m1 m2 m3 m4]\n       quadm-seed --from SEEDFILE --spoiler FILE\n       quadm-seed --from SEEDFILE --hint CHECKS.json\n");
             return 0;
         } else games.push_back(a);
     }
@@ -102,6 +104,12 @@ int main(int argc, char **argv) {
             std::fprintf(stderr, "unknown game %s (m1, m2, m3, m4)\n", g.c_str());
             return 2;
         }
+
+    if (logic[2].map.source == "Fresh" &&
+        (logic[2].map.layout == "Vanilla" || !randomize::logic_file("m3", logic[2]).empty() || !randomized[2])) {
+        std::fprintf(stderr, "Fresh maps require a shuffled layout and the MapRandomizer Super Metroid backend.\n");
+        return 2;
+    }
 
     Json doc;
     std::string err;

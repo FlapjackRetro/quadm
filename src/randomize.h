@@ -20,7 +20,11 @@ struct Dirs {
     std::string patch = "data/patch";
     std::string deps = "deps/src";
     std::string sprites;   // the stand-in sprite bank (userdata/sprites, DECISIONS.md #31); empty: none
+    std::string map_pools = "userdata/map-pools";
 };
+
+// Display only. Placement lookup, hint triggers and the ledger keep the canonical check key.
+std::string location_label(const Json &seed, const std::string &tag, const std::string &location);
 
 std::string release_version(const Dirs &dirs, const std::string &build_version);
 
@@ -45,7 +49,7 @@ struct LogicChoice {
     bool bosses = false;    // Zero Mission: Mecha Ridley's door needs the bosses
     struct MapOptions {
         std::string quality = "Default", objectives = "Bosses", doors = "Ammo";
-        std::string start = "Ship", animals = "No";
+        std::string start = "Ship", animals = "No", layout = "Vanilla", source = "Local";
     };
     std::string progression{}; // MapRandomizer item progression, default Normal
     MapOptions map{};

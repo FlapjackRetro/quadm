@@ -1,0 +1,21 @@
+{
+  "host": "0.0.0.0",
+  "port": 5000,
+  "device": "cuda:0",
+  "compile_model": false,
+  "gpu_memory_fraction": 0.5,
+  "autocast": true,
+  "verify_outcome_consistency": false,
+  "gpu_prefetch_batches": 1,
+  "num_warmup_requests": 0,
+  "prefetch_capacity": 32,
+  "prefetch_initial_target": 32,
+  "prefetch_low_capacity_fraction": 0.5,
+  "prefetch_refill_batches": 2,
+  "prefetch_max_queues": 4,
+  "foreground_max_batches": 3,
+  "room_set": "room_definitions/zebes.json",
+  "num_environments": 32,
+  "pipeline_groups": 1,
+  "num_threads": 8
+}

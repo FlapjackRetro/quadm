@@ -1311,20 +1311,30 @@ static void test_sm_setup() {
     const auto defaults = wizard.choice();
     CHECK(defaults.preset == "Basic" && defaults.progression == "Normal");
     CHECK(defaults.map.quality == "Default" && defaults.map.objectives == "Bosses");
-    CHECK(defaults.map.doors == "Ammo" && defaults.map.start == "Ship" && defaults.map.animals == "No");
+    CHECK(defaults.map.layout == "Vanilla" && defaults.map.doors == "Ammo" && defaults.map.start == "Ship" && defaults.map.animals == "No");
     wizard.change(2, -1);
     CHECK(wizard.choice().map.quality == "Low");
     CHECK(wizard.advance());
+    CHECK(wizard.rows() == 3 && wizard.choice().map.source == "Local");
     wizard.change(0, -1);
     wizard.change(1, 1);
     wizard.change(2, 1);
-    CHECK(wizard.label(1).find("Vanilla") != std::string::npos);
+    CHECK(wizard.label(1).find("Small") != std::string::npos);
+    CHECK(wizard.rows() == 3 && wizard.choice().map.source == "Local");
+    for (const char *layout : {"Familiar", "Standard", "Wild", "Vanilla", "Small"}) {
+        wizard.change(1, 1);
+        CHECK(wizard.choice().map.layout == layout);
+        CHECK(wizard.choice().map.source == "Local");
+    }
+    wizard.change(1, -1);
+    CHECK(wizard.choice().map.layout == "Vanilla");
+    wizard.change(1, 1);
     CHECK(wizard.advance());
     wizard.change(0, 1);
     wizard.change(1, -1);
     CHECK(!wizard.advance());
     const auto map = wizard.choice().map;
-    CHECK(map.objectives == "None" && map.doors == "Beam" && map.start == "Random" && map.animals == "Random");
+    CHECK(map.layout == "Small" && map.objectives == "None" && map.doors == "Beam" && map.start == "Random" && map.animals == "Random");
     CHECK(wizard.back() && wizard.back() && wizard.back());
     wizard.change(0, -1);
     CHECK(wizard.advance() && wizard.rows() == 1 && wizard.choice().preset == "regular");
@@ -1355,7 +1365,7 @@ static void test_maprando_seeds() {
         if (shared) {
             choices[2].preset = "Very Hard";
             choices[2].progression = "Technical";
-            choices[2].map = {"High", "Chozos", "Beam", "Random", "Yes"};
+            choices[2].map = {"High", "Chozos", "Beam", "Random", "Yes", "Small"};
         }
         const std::array<bool, 4> games{shared, shared, true, shared};
         randomize::SharedOptions opts;
@@ -1368,9 +1378,10 @@ static void test_maprando_seeds() {
             return;
         }
         const auto &m3 = seed["games"]["m3"];
-        CHECK(m3["placements"].size() == 100 && m3["logic"]["backend"].as_string() == "maprando");
+        CHECK(shared ? (m3["placements"].size() > 0 && m3["placements"].size() < 100) : m3["placements"].size() == 100);
+        CHECK(m3["logic"]["backend"].as_string() == "maprando");
         const auto &settings = m3["maprando"]["settings"];
-        CHECK(settings["map_settings"]["source"].as_string() == "vanilla" &&
+        CHECK(settings["map_settings"]["preset"].as_string() == (shared ? "Small" : "Vanilla") &&
               settings["quality_of_life_settings"]["item_markers"].as_string() == (shared ? "4-Tiered" : "3-Tiered"));
         CHECK(settings["item_progression_settings"]["preset"].as_string() == (shared ? "Technical" : "Normal"));
         CHECK(settings["skill_assumption_settings"]["preset"].as_string() == (shared ? "Very Hard" : "Basic"));
@@ -1387,6 +1398,9 @@ static void test_maprando_seeds() {
             if (p["game"].as_string() != "m3") foreign = true;
         }
         CHECK(foreign == shared);
+        CHECK(randomize::location_label(seed, "m3", "Missile (Crateria middle)") == "230 Missile Room");
+        CHECK(randomize::location_label(Json::object(), "m3", "Missile (Crateria middle)") == "The Final Missile");
+        CHECK(randomize::location_label(seed, "m3", "Morphing Ball") == "Morph Ball Room / Right Item");
         if (!shared) {
             Json replay;
             CHECK(randomize::make_seed_file(dirs, 4660, games, "test", replay, error, nullptr, true, false,
@@ -1394,6 +1408,14 @@ static void test_maprando_seeds() {
         }
         hint::RegionHints hints;
         CHECK(hints.load(dirs.logic, seed, error) && randomize::spoiler_text(dirs, seed, spoiler, error));
+        if (shared) {
+            Json vanilla;
+            CHECK(read_json_file(dirs.logic + "/vanilla_hint_checks.json", vanilla, error));
+            for (const auto &entry : vanilla["m3"].members()) {
+                const auto &check = entry.second.as_string();
+                if (!m3["placements"].contains(check)) CHECK(hints.at("m3", check).empty());
+            }
+        }
         CHECK(spoiler.find(shared ? "MapRandomizer (Very Hard / Technical" : "MapRandomizer (Basic / Normal") != std::string::npos);
     }
 }
@@ -1509,7 +1531,7 @@ static void test_region_hints() {
     CHECK((stations.at(ops) == std::vector<std::string>{"Infant Metroid 1/3 is in Super Metroid, Crateria.",
         "Infant Metroid 2/3 is in Fusion, Main Deck.", "Infant Metroid 3/3 is in Fusion, Main Deck."}));
     const std::vector<std::string> simple_pb = {"Power Bomb Data (M4) is in Super Metroid, Norfair."};
-    const std::vector<std::string> precise_pb = {"Power Bomb Data (M4) is in Super Metroid, Norfair: Ice Beam."};
+    const std::vector<std::string> precise_pb = {"Power Bomb Data (M4) is in Super Metroid, Norfair: Ice Beam Room."};
     CHECK(stations.at(nexus) == simple_pb);
     auto only = [&](const std::string &tag, const std::string &check, const std::string &text) {
         CHECK(hints.at(tag, check) == std::vector<std::string>{text});
@@ -1525,7 +1547,7 @@ static void test_region_hints() {
         "Level 1 Keycard (M4) is in Fusion, Main Deck.", "Level 2 Keycard (M4) is in Super Metroid, Crateria.",
         "Level 3 Keycard (M4) is in Fusion, Sector 2 (TRO).", "Level 4 Keycard (M4) is in Fusion, Sector 3 (PYR)."};
     const std::vector<std::string> precise_cards = {
-        "Level 1 Keycard (M4) is in Fusion, Main Deck -- Cubby Hole.", "Level 2 Keycard (M4) is in Super Metroid, Crateria: Bomb.",
+        "Level 1 Keycard (M4) is in Fusion, Main Deck -- Cubby Hole.", "Level 2 Keycard (M4) is in Super Metroid, Crateria: Bomb Torizo Room.",
         "Level 3 Keycard (M4) is in Fusion, Sector 2 (TRO) -- Level 1 Security Room.",
         "Level 4 Keycard (M4) is in Fusion, Sector 3 (PYR) -- Level 2 Security Room."};
     check_terminals(simple_cards);
@@ -1537,7 +1559,7 @@ static void test_region_hints() {
     seed.set("hint_detail", "precise");
     CHECK(hints.load(logic, seed, err));
     only("m3", "Plasma Beam", "Plasma Beam (M3) is in Fusion, Sector 2 (TRO) -- Kago Room.");
-    CHECK(stations.at(ops).front() == "Infant Metroid 1/3 is in Super Metroid, Crateria: Morphing Ball.");
+    CHECK(stations.at(ops).front() == "Infant Metroid 1/3 is in Super Metroid, Crateria: Morph Ball Room / Morphing Ball.");
     CHECK(stations.at(nexus) == precise_pb);
     check_terminals(precise_cards);
     seed.set("mode", "shared_majors");
