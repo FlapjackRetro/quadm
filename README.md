@@ -40,6 +40,8 @@ Linux users will be provided their own release at a future date.
 QuadM is built and playtested. See [docs/BUILD.md](docs/BUILD.md). Current development is targeting QoL improvments 
 as well as optimizing the experience of the randomizer progression.
 
+Exploring adding MapRandomizer as an alternative Super Metroid backend.
+
 Future goal will be to rebuild on the individual disassembly of each game to port the games to PC, no emulator.
 
 ## Legal model
